@@ -134,7 +134,7 @@ export default function PageHeader({
               <LeagueToggle />
             </div>
             <div className={styles['nav-season-selector']}>
-              <SeasonSelector className="page-header-season-selector" />
+              <SeasonSelector className="page-header-select" />
             </div>
             <div className={styles['nav-secondary-utility']}>
               {isShareablePage && <ShareButton />}

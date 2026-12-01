@@ -148,24 +148,24 @@
 
 /* The global header passes this host hook because CSS module class names are
    private to their owning file. */
-:global(.page-header-season-selector) {
+:global(.page-header-select) {
   margin: 0;
   padding: 0;
 }
 
-:global(.page-header-season-selector) .season-field {
+:global(.page-header-select) .season-field {
   height: 36px;
   padding: 0 var(--ds-space-2);
   background: rgba(255, 255, 255, 0.14);
   border-color: rgba(255, 255, 255, 0.45);
 }
 
-:global(.page-header-season-selector) .season-field__label,
-:global(.page-header-season-selector) .season-field__chevron {
+:global(.page-header-select) .season-field__label,
+:global(.page-header-select) .season-field__chevron {
   color: rgba(255, 255, 255, 0.78);
 }
 
-:global(.page-header-season-selector) .season-field__button {
+:global(.page-header-select) .season-field__button {
   color: rgba(255, 255, 255, 0.95);
   font-size: 0.92rem;
 }
@@ -174,7 +174,7 @@
    league toggle and destination pills, so it is visually hidden (screen
    readers still announce it). */
 @media (max-width: 1199px) {
-  :global(.page-header-season-selector) .season-field__label {
+  :global(.page-header-select) .season-field__label {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -188,18 +188,18 @@
   /* The phone app bar also holds the back button, league toggle, and account
      controls, so the pill fits its flex slot instead of overflowing onto its
      neighbours; the value ellipsizes if the slot is narrower than it. */
-  :global(.page-header-season-selector) {
+  :global(.page-header-select) {
     min-width: 0;
   }
 
-  :global(.page-header-season-selector) .season-field {
+  :global(.page-header-select) .season-field {
     height: 44px;
     max-width: 100%;
     min-width: 0;
     box-sizing: border-box;
   }
 
-  :global(.page-header-season-selector) .season-field__button {
+  :global(.page-header-select) .season-field__button {
     max-width: 100%;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -236,7 +236,7 @@
 
 /* On the translucent-primary nav bar the blue ring alone blends in (light
    theme), so a light halo fills the offset gap to separate it from the bar. */
-:global(.page-header-season-selector)
+:global(.page-header-select)
   .season-field:has(.season-field__button:focus-visible) {
   box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.95);
 }
