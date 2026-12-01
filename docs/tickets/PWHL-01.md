@@ -2,14 +2,15 @@
 
 Delivery rules: [development workflow](../agent-development.md).
 
-**Status:** IDEA — Requested 2026-11-15 ("can we plug PWHL data in like we do
-with AHL"). Frontend.
+**Status:** ACTIVE — Requested 2026-11-15 ("can we plug PWHL data in like we do
+with AHL"). Started 2026-12-01 by the Product Owner. Frontend.
 
 **Goal:** A visitor can switch the site's main league view to the PWHL and
 see PWHL standings, schedule, games, teams, rosters, players and stat leaders,
 the same way the AHL works today.
 
-**Dependencies:** API-PWHL-01 deployed. Builds on AHL-01.
+**Dependencies:** API-PWHL-01 (DONE, HockeyStatsAPI main `0ab9cf1`; not yet
+deployed with a PWHL key). Builds on AHL-01.
 
 **Read:** [AHL-01](AHL-01.md) decisions; `react/src/lib/league.ts`,
 `react/src/lib/LeagueContext.tsx`, `react/src/components/LeagueToggle.tsx`,
@@ -38,6 +39,19 @@ files).
   (HockeyTech id). Logos are at `assets.leaguestat.com/pwhl/logos/<id>.png`
   (Minnesota's is `.jpg`). Teams are in Eastern and Western conferences. The
   feed has no team colors.
+- 2026-12-01 (Product Owner, start): frontend only, no API changes. Build and
+  test the PWHL view first against a small mock (phase 1), because the
+  deployed API has no PWHL key yet; switch to the live API (phase 2) once the
+  Product Owner sets `PWHL_FEED_KEY` on the dev server. The mock answers
+  `league=pwhl` requests in the AHL response shapes, is on only when
+  `VITE_PWHL_MOCK=true` in a non-production build, never in a production
+  build, and adds no dependency. Keeping or removing the flag after phase 2
+  is a Product Owner choice.
+- 2026-12-01 (Product Owner, start): toggle with three leagues and the
+  standings points note are still open. The PM recommendation is
+  implemented for review (sliding toggle NHL / AHL / PWHL; one-line legend
+  under PWHL standings) and needs explicit confirmation from the 360px and
+  desktop screenshots.
 
 **Scope:**
 
