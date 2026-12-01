@@ -1,5 +1,10 @@
 const { test, expect } = await import(process.env.SPOTTER_TEST_MODULE);
 import { routeAhlApi } from '../src/test/fixtures/ahlLeague.mjs';
+import {
+  chooseLeague,
+  expectLeague,
+  openLeaguePill,
+} from '../src/test/fixtures/leaguePicker.mjs';
 
 // The NHL/AHL/PWHL toggle. The app is served with VITE_PWHL_MOCK=true, so
 // every `league=pwhl` call is answered by src/lib/pwhlMock.ts. NHL calls fall
@@ -21,12 +26,9 @@ async function markDocument(page) {
 
 const hasMarker = (page) => page.evaluate(() => window.__pwhl01Marker);
 
-const leagueToggle = (page) =>
-  page.getByRole('group', { name: 'League' }).first();
-
 /** Clicks a league button and waits for the URL to say where it went. */
 async function switchLeague(page, label, urlPattern) {
-  await leagueToggle(page).getByRole('button', { name: label }).click();
+  await chooseLeague(page, label);
   await expect(page).toHaveURL(urlPattern);
 }
 
@@ -111,25 +113,70 @@ for (const { name, size } of VIEWPORTS) {
   });
 }
 
-test.describe('PWHL toggle, phone layout', () => {
+test.describe('PWHL league pill, phone layout', () => {
   test.use({ viewport: { width: 360, height: 800 } });
 
-  test('PWHL-01 Verify: the three league buttons fit the phone screen without sideways scroll', async ({
+  /** Expects the element's box to sit fully inside the 360px viewport. */
+  async function expectFullyOnScreen(locator) {
+    await expect(locator).toBeVisible();
+    const box = await locator.boundingBox();
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(360);
+  }
+
+  /** Expects the pill's text to be shown in full, not cut by an ellipsis. */
+  async function expectNotTruncated(locator) {
+    const isCut = await locator.evaluate(
+      (element) => element.scrollWidth > element.clientWidth,
+    );
+    expect(isCut).toBe(false);
+  }
+
+  test('PWHL-01 Verify: the league pill and the season pill fit the phone screen on the team page', async ({
     page,
   }) => {
-    await page.goto('./#/standings?league=pwhl');
-    for (const label of ['NHL', 'AHL', 'PWHL']) {
-      const button = leagueToggle(page).getByRole('button', { name: label });
-      await expect(button).toBeVisible();
-      const box = await button.boundingBox();
-      expect(box.x).toBeGreaterThanOrEqual(0);
-      expect(box.x + box.width).toBeLessThanOrEqual(360);
-    }
-    await expect(standingsTeamLogo(page, 'Sceptres')).toBeVisible();
+    await page.goto('./#/team/TOR?league=pwhl');
+    await expect(
+      page.getByRole('heading', { name: 'Toronto Sceptres', level: 1 }),
+    ).toBeVisible();
+
+    const pills = page.locator('.page-header-select');
+    const leaguePill = pills.filter({ hasText: 'League' }).getByRole('button');
+    const seasonPill = pills.filter({ hasText: 'Season' }).getByRole('button');
+    await expect(leaguePill).toHaveText('PWHL');
+    await expect(seasonPill).toHaveText('2026–27');
+    await expectFullyOnScreen(leaguePill);
+    await expectFullyOnScreen(seasonPill);
+    await expectNotTruncated(leaguePill);
+    await expectNotTruncated(seasonPill);
+    await expect(page.getByRole('group', { name: 'League' })).toHaveCount(0);
+
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - window.innerWidth,
     );
     expect(overflow).toBeLessThanOrEqual(0);
+  });
+
+  test('PWHL-01 Verify: the league pill lists NHL, AHL and PWHL and switches without a reload', async ({
+    page,
+  }) => {
+    await routeAhlApi(page);
+    await page.goto('./#/standings');
+    await expect(standingsTeamLogo(page, 'Maple Leafs')).toBeVisible();
+    await markDocument(page);
+
+    const listbox = await openLeaguePill(page);
+    await expect(listbox.getByRole('option')).toHaveText([
+      'NHL',
+      'AHL',
+      'PWHL',
+    ]);
+    await listbox.getByRole('option', { name: 'AHL', exact: true }).click();
+
+    await expect(page).toHaveURL(/league=ahl/);
+    await expectLeague(page, 'AHL');
+    await expect(standingsTeamLogo(page, 'Marlies')).toBeVisible();
+    expect(await hasMarker(page)).toBe(true);
   });
 });
 
@@ -137,9 +184,7 @@ test('PWHL-01 Verify: a PWHL link opens the PWHL and the device remembers it', a
   page,
 }) => {
   await page.goto('./#/standings?league=pwhl');
-  await expect(
-    leagueToggle(page).getByRole('button', { name: 'PWHL' }),
-  ).toHaveAttribute('aria-pressed', 'true');
+  await expectLeague(page, 'PWHL');
 
   await page.goto('./#/standings');
   await expect(page).toHaveURL(/league=pwhl/);
