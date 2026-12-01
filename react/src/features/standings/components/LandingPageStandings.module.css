@@ -202,6 +202,15 @@
   box-shadow: var(--ds-elevation-1);
 }
 
+.standings-points-note {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  line-height: 1.25;
+  text-align: center;
+}
+
 .standings-clinch-legend:focus-visible {
   outline: 3px solid color-mix(in srgb, var(--color-primary) 60%, transparent);
   outline-offset: 2px;

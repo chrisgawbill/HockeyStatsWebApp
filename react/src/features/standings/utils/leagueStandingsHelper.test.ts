@@ -1,5 +1,6 @@
 import { CreateLeagueStandingsArray } from '@/features/standings/utils/leagueStandingsHelper';
 import { standingsTeam as team } from '@/test/fixtures/standings';
+import { makeStanding } from '@/lib/pwhlMock';
 import { describe, expect, it } from 'vitest';
 
 describe('CreateLeagueStandingsArray', () => {
@@ -19,5 +20,13 @@ describe('CreateLeagueStandingsArray', () => {
     ]);
     expect(ahlTeam.conferenceName).toBe('Eastern');
     expect(ahlTeam.divisionName).toBe('North');
+  });
+
+  it('shows a PWHL team with no games yet at a 0 points percentage', () => {
+    const [pwhlTeam] = CreateLeagueStandingsArray([
+      makeStanding('TOR', 'Eastern'),
+    ]);
+    expect(pwhlTeam.pointsPercentage).toBe(0);
+    expect(pwhlTeam.conferenceName).toBe('Eastern');
   });
 });

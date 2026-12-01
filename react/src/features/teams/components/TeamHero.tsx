@@ -93,9 +93,12 @@ export default function TeamHero({ team }: TeamHeroProps) {
             <span className={styles['team-hero__badge']}>
               #{team.conferenceRank} {team.conference} Conference
             </span>
-            <span className={styles['team-hero__badge']}>
-              #{team.divisionRank} {team.division}
-            </span>
+            {/* PWHL divisions are its conferences, so the conference badge says it all. */}
+            {league !== 'pwhl' && (
+              <span className={styles['team-hero__badge']}>
+                #{team.divisionRank} {team.division}
+              </span>
+            )}
             {/* The playoff line is the NHL's eighth conference seed. */}
             {league === 'nhl' && (
               <span

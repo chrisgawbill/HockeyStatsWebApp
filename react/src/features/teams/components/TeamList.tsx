@@ -41,6 +41,8 @@ export default function TeamList() {
   const { league } = useLeague();
   // Playoff seeds and lottery odds follow NHL rules.
   const hasPlayoffAndLottery = league === 'nhl';
+  // PWHL divisions are its conferences, so it has no Division dropdown.
+  const hasDivisions = league !== 'pwhl';
 
   const resetFilters = () => {
     setSearch('');
@@ -68,7 +70,7 @@ export default function TeamList() {
         {
           search,
           conference,
-          division,
+          division: hasDivisions ? division : 'All',
           filter,
           sortBy,
         },
@@ -76,6 +78,7 @@ export default function TeamList() {
       ),
     [
       league,
+      hasDivisions,
       conference,
       division,
       filter,
@@ -141,19 +144,21 @@ export default function TeamList() {
                 <option>Western</option>
               </select>
             </label>
-            <label>
-              <span>Division</span>
-              <select
-                value={division}
-                onChange={(event) => setDivision(event.target.value)}
-              >
-                <option>All</option>
-                <option>Atlantic</option>
-                <option>{league === 'ahl' ? 'North' : 'Metropolitan'}</option>
-                <option>Central</option>
-                <option>Pacific</option>
-              </select>
-            </label>
+            {hasDivisions && (
+              <label>
+                <span>Division</span>
+                <select
+                  value={division}
+                  onChange={(event) => setDivision(event.target.value)}
+                >
+                  <option>All</option>
+                  <option>Atlantic</option>
+                  <option>{league === 'ahl' ? 'North' : 'Metropolitan'}</option>
+                  <option>Central</option>
+                  <option>Pacific</option>
+                </select>
+              </label>
+            )}
             <label>
               <span>Sort</span>
               <select

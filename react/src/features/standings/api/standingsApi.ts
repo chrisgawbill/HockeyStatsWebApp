@@ -11,7 +11,7 @@ export interface StandingsTeamDto {
   losses: number;
   otLosses: number;
   points: number;
-  pointPctg: number;
+  pointPctg: number | null; // null before a team's first game
   leagueSequence: number;
   conferenceSequence: number;
   divisionSequence: number;

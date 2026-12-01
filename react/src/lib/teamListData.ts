@@ -1,7 +1,8 @@
 import type { League } from '@/lib/league';
 import { ahlTeamList } from '@/lib/ahlTeamListData';
+import { pwhlTeamList } from '@/lib/pwhlTeamListData';
 
-/** One club in a league's local team list; AHL clubs have a logo but no colors. */
+/** One club in a league's local team list; AHL and PWHL clubs have a logo but no colors. */
 export interface ClubListEntry {
   id: number;
   fullName: string;
@@ -250,7 +251,6 @@ export function getTeamList(league: League): ClubListEntry[] {
     case 'ahl':
       return ahlTeamList;
     case 'pwhl':
-      // The PWHL list is added in this ticket.
-      return [];
+      return pwhlTeamList;
   }
 }
