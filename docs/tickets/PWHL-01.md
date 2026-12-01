@@ -59,13 +59,16 @@ files).
   the Conference filter offers All / Eastern / Western. A null point
   percentage (before a team's first game) shows as 0, as it already did for
   the AHL. PWHL favorite controls render nothing until PWHL-02.
-- 2026-12-01 (PM finding, needs Product Owner choice): at 360px the three-way
-  toggle fits the list pages, but on team and game pages (back arrow shown)
-  the season selector shrinks to "2026…" in every league's view, NHL and AHL
-  included. Options: (A) keep the sliding toggle and accept that; (B) the
-  ticket's fallback, a compact league select in the phone top bar and the
-  toggle on desktop; (C) keep the toggle and shorten the phone season label.
-  PM recommends B.
+- 2026-12-01 (PM finding): at 360px the three-way toggle fits the list
+  pages, but on team and game pages (back arrow shown) the season selector
+  shrinks to "2026…" in every league's view. Options shown to the Product
+  Owner as 360px mockups: (A) keep the sliding toggle; (B) a compact league
+  pill on phones and the toggle on desktop; (C) keep the toggle and shorten
+  the phone season label to "26–27".
+- 2026-12-01 (Product Owner): option B. On phones (the header's phone
+  layout, up to 576px) the league is a compact pill like the season pill
+  ("PWHL ▾") that opens a list of NHL / AHL / PWHL; desktop and tablet keep
+  the sliding toggle. Switching on a phone takes two taps.
 - 2026-12-01 (PM finding, needs Product Owner choice): the roster tab knows
   only C/L/R/D/G, so a roster player sent as `F` is left out. The API ticket
   saw `F` in the stat tables; whether the PWHL roster sends it is checked in
