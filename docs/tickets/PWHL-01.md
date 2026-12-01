@@ -53,6 +53,25 @@ files).
   under PWHL standings) and needs explicit confirmation from the 360px and
   desktop screenshots.
 
+- 2026-12-01 (PM implementation, open to Product Owner change): the PWHL's
+  divisions are its conferences, so the PWHL view has no standings Division
+  view, no team-list Division dropdown and no division badge on team pages;
+  the Conference filter offers All / Eastern / Western. A null point
+  percentage (before a team's first game) shows as 0, as it already did for
+  the AHL. PWHL favorite controls render nothing until PWHL-02.
+- 2026-12-01 (PM finding, needs Product Owner choice): at 360px the three-way
+  toggle fits the list pages, but on team and game pages (back arrow shown)
+  the season selector shrinks to "2026…" in every league's view, NHL and AHL
+  included. Options: (A) keep the sliding toggle and accept that; (B) the
+  ticket's fallback, a compact league select in the phone top bar and the
+  toggle on desktop; (C) keep the toggle and shorten the phone season label.
+  PM recommends B.
+- 2026-12-01 (PM finding, needs Product Owner choice): the roster tab knows
+  only C/L/R/D/G, so a roster player sent as `F` is left out. The API ticket
+  saw `F` in the stat tables; whether the PWHL roster sends it is checked in
+  phase 2. If it does, options: list `F` players with the centres, or add a
+  plain Forwards group (lines are projected from L/C/R).
+
 **Scope:**
 
 - `League` becomes `'nhl' | 'ahl' | 'pwhl'`. `parseLeague`,
@@ -84,7 +103,19 @@ parameter, PWHL logos for a shared tri-code, and switch targets with three
 leagues. Browser spec switching NHL → AHL → PWHL on standings, schedule and a
 team page at desktop and phone widths. Spotter run.
 
-**Evidence:** none yet.
+**Evidence:** 2026-12-01, HockeyStatsWebApp commit `d3d4180` (branch
+`ccr-50ba0d77-wyvfm0`; part 1 `bc1d880`).
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| `pnpm tsc`, `pnpm format:check`, `pnpm build` | PASS | Clean on `d3d4180`. |
+| `pnpm test` | PASS | 73 files, 359 tests. New: league parsing and storage for `pwhl`, `league=pwhl` API parameter, switch targets with three leagues (PWHL `TOR` stays, `BUF` goes to the team list), PWHL `TOR` logo is `pwhl/logos/6.png` and differs from the Leafs' and Marlies', MIN `.jpg`, default accent for PWHL `TOR`, mock answers, null point percentage. No existing assertion changed or edited. |
+| Mock gate | PASS | `pnpm build` and `VITE_PWHL_MOCK=true pnpm build`: no mock code in `dist`; `VITE_PWHL_MOCK=true pnpm build --mode pwhl-mock`: mock chunk present. `src/lib/pwhlMock.ts` is 239 lines after `pnpm format`. |
+| Browser spec `react/qa/pwhl-league.spec.mjs` | NOT RUN | Written (8 tests, `node --check` passes); browser runs are Spotter's. |
+| PM local look (dev server with the mock, not Spotter) | PASS with finding | PWHL standings, team list and Toronto Sceptres page render from the mock at 360px and 1280px with no sideways scroll; the team/game-page season-label finding is under Decisions. |
+| Spotter on the pushed branch | NOT RUN | Pending hand-off of `d3d4180`. |
+| NHL and AHL unchanged, mock on and off | NOT RUN (browser) | Unit tests pass; NHL requests carry no `league`; the mock answers only `league=pwhl`. Spotter checks it with `league-toggle.spec.mjs` and the other specs. |
+| Live API (phase 2) | NOT RUN | Waits for `PWHL_FEED_KEY` on the dev server. |
 
 **Release follow-ups:** deploy API-PWHL-01 before this ships (Product Owner).
 Check 2026-27 standings and game pages once PWHL games start on 2026-12-04.
