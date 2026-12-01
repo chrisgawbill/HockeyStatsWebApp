@@ -106,17 +106,19 @@ parameter, PWHL logos for a shared tri-code, and switch targets with three
 leagues. Browser spec switching NHL → AHL → PWHL on standings, schedule and a
 team page at desktop and phone widths. Spotter run.
 
-**Evidence:** 2026-12-01, HockeyStatsWebApp commit `d3d4180` (branch
-`ccr-50ba0d77-wyvfm0`; part 1 `bc1d880`).
+**Evidence:** 2026-12-01, HockeyStatsWebApp commit `c5bc53c` (branch
+`ccr-50ba0d77-wyvfm0`; part 1 `bc1d880`, part 2 `d3d4180`, phone league
+pill `c5bc53c`).
 
 | Check | Result | Evidence |
 | --- | --- | --- |
-| `pnpm tsc`, `pnpm format:check`, `pnpm build` | PASS | Clean on `d3d4180`. |
+| `pnpm tsc`, `pnpm format:check`, `pnpm build` | PASS | Clean on `c5bc53c`. |
 | `pnpm test` | PASS | 73 files, 359 tests. New: league parsing and storage for `pwhl`, `league=pwhl` API parameter, switch targets with three leagues (PWHL `TOR` stays, `BUF` goes to the team list), PWHL `TOR` logo is `pwhl/logos/6.png` and differs from the Leafs' and Marlies', MIN `.jpg`, default accent for PWHL `TOR`, mock answers, null point percentage. No existing assertion changed or edited. |
 | Mock gate | PASS | `pnpm build` and `VITE_PWHL_MOCK=true pnpm build`: no mock code in `dist`; `VITE_PWHL_MOCK=true pnpm build --mode pwhl-mock`: mock chunk present. `src/lib/pwhlMock.ts` is 239 lines after `pnpm format`. |
-| Browser spec `react/qa/pwhl-league.spec.mjs` | NOT RUN | Written (8 tests, `node --check` passes); browser runs are Spotter's. |
-| PM local look (dev server with the mock, not Spotter) | PASS with finding | PWHL standings, team list and Toronto Sceptres page render from the mock at 360px and 1280px with no sideways scroll; the team/game-page season-label finding is under Decisions. |
-| Spotter on the pushed branch | NOT RUN | Pending hand-off of `d3d4180`. |
+| Browser spec `react/qa/pwhl-league.spec.mjs` | NOT RUN | Written (8 tests, `node --check` passes); browser runs are Spotter's. Specs pick the league through `src/test/fixtures/leaguePicker.mjs` (toggle above 576px, pill at or below). |
+| AHL-01 spec wiring (`react/qa/league-toggle.spec.mjs`) | Edited, NOT RUN | Only the toggle wiring changed, assertions keep their meaning: import of `chooseLeague`/`expectLeague` added; the `leagueToggle` locator removed; its three clicks (AHL, NHL, NHL) became `chooseLeague(page, ...)`; the AHL `aria-pressed` check became `expectLeague(page, 'AHL')`. |
+| PM local look (dev server with the mock, not Spotter) | PASS | On `c5bc53c` at 360px: the league pill and "2026–27" show in full on NHL, AHL and PWHL team pages and PWHL standings, signed out and signed in (bell shown), with no sideways scroll; picking AHL in the pill switches to `league=ahl`. At 1280px the sliding toggle is unchanged. PWHL standings, team list and Toronto Sceptres page render from the mock. |
+| Spotter on the pushed branch | NOT RUN | Pending hand-off of `c5bc53c`. |
 | NHL and AHL unchanged, mock on and off | NOT RUN (browser) | Unit tests pass; NHL requests carry no `league`; the mock answers only `league=pwhl`. Spotter checks it with `league-toggle.spec.mjs` and the other specs. |
 | Live API (phase 2) | NOT RUN | Waits for `PWHL_FEED_KEY` on the dev server. |
 
