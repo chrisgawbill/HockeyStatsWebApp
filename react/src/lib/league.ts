@@ -1,13 +1,13 @@
 import { getTeamList } from '@/lib/teamListData';
 
 /** The leagues the site can show. NHL is the default everywhere. */
-export type League = 'nhl' | 'ahl';
+export type League = 'nhl' | 'ahl' | 'pwhl';
 
 const REMEMBERED_LEAGUE_KEY = 'hockeystats:league';
 
 /** Returns the league a `?league=` value names, or null for anything else. */
 export function parseLeague(value: string | null): League | null {
-  return value === 'nhl' || value === 'ahl' ? value : null;
+  return value === 'nhl' || value === 'ahl' || value === 'pwhl' ? value : null;
 }
 
 /** The league this device last chose; NHL when none was saved or storage fails. */
@@ -33,18 +33,20 @@ export function rememberLeague(league: League): void {
 
 /**
  * The `league` query value an API call sends: none for the NHL, so NHL
- * requests stay exactly as they were before the AHL existed.
+ * requests stay exactly as they were before other leagues existed.
  */
-export function getLeagueQueryValue(league: League): 'ahl' | undefined {
-  return league === 'ahl' ? 'ahl' : undefined;
+export function getLeagueQueryValue(
+  league: League,
+): Exclude<League, 'nhl'> | undefined {
+  return league === 'nhl' ? undefined : league;
 }
 
-/** Appends `?league=ahl` to a path for the AHL; NHL paths stay as they were. */
+/** Appends `?league=<league>` to a path for any non-NHL league; NHL paths stay as they were. */
 export function withLeagueQuery(path: string, league: League): string {
-  return league === 'ahl' ? `${path}?league=ahl` : path;
+  return league === 'nhl' ? path : `${path}?league=${league}`;
 }
 
-/** Pages with no AHL version: the matchup page, comparison, favorites and Rink Quest. */
+/** Pages with no non-NHL version: the matchup page, comparison, favorites and Rink Quest. */
 const NHL_ONLY_PATHS = [
   '/matchup',
   '/compare',
@@ -71,7 +73,7 @@ export function getLeagueSwitchPath(
     return hasTeam ? null : '/teamList';
   }
   if (
-    nextLeague === 'ahl' &&
+    nextLeague !== 'nhl' &&
     NHL_ONLY_PATHS.some((path) => pathname.startsWith(path))
   ) {
     return '/';

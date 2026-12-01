@@ -4,7 +4,7 @@ import { useLeague } from '@/lib/LeagueContext';
 import { League, getLeagueSwitchPath } from '@/lib/league';
 
 /**
- * Header switch between the NHL and AHL views of the site. Keeps the visitor
+ * Header switch between the NHL, AHL and PWHL views of the site. Keeps the visitor
  * on the same page, or on the nearest list page when it has no twin in the
  * other league.
  */
@@ -26,6 +26,7 @@ export default function LeagueToggle() {
       options={[
         { label: 'NHL', value: 'nhl' },
         { label: 'AHL', value: 'ahl' },
+        { label: 'PWHL', value: 'pwhl' },
       ]}
       value={league}
       onChange={switchLeague}

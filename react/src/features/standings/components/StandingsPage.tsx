@@ -122,7 +122,7 @@ export default function StandingsPage() {
               ))}
             </div>
             {/* The race panel uses NHL wild-card rules. */}
-            {league === 'ahl' ? null : loadingListOfGamesData ? (
+            {league !== 'nhl' ? null : loadingListOfGamesData ? (
               <p
                 className={`${styles['playoff-race-loading']} ds-enter ds-enter-fade`}
               >

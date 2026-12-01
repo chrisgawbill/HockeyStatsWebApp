@@ -15,13 +15,13 @@ import {
 import { League } from '@/lib/league';
 
 /**
- * Fetches a game's boxscore and landing payloads together. The AHL has no
- * landing payload (scoring summary, three stars), so it gets null.
+ * Fetches a game's boxscore and landing payloads together. Other leagues have
+ * no landing payload (scoring summary, three stars), so they get null.
  */
 function fetchGameDetail(gameId: string, league: League) {
   return Promise.all([
     GetGameDetails(Number(gameId), league),
-    league === 'ahl' ? null : GetGameLanding(Number(gameId)),
+    league === 'nhl' ? GetGameLanding(Number(gameId)) : null,
   ]);
 }
 

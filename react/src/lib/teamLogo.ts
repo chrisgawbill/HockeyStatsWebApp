@@ -1,17 +1,20 @@
+import type { League } from '@/lib/league';
+import { getTeamList } from '@/lib/teamListData';
 import type { Theme } from '@/lib/themeSchedule';
-import { ahlTeamList } from '@/lib/ahlTeamListData';
 
 /**
  * Returns the team's logo: the NHL one drawn for the current theme's
- * background, or the AHL club's single logo ('' for an unknown AHL code).
+ * background, or the club's single logo in any other league ('' for an unknown code).
  */
 export function getTeamLogoUrl(
   triCode: string,
   theme: Theme,
-  league: 'nhl' | 'ahl' = 'nhl',
+  league: League = 'nhl',
 ): string {
-  if (league === 'ahl') {
-    return ahlTeamList.find((team) => team.triCode === triCode)?.logo ?? '';
+  if (league !== 'nhl') {
+    return (
+      getTeamList(league).find((team) => team.triCode === triCode)?.logo ?? ''
+    );
   }
   const logoVariant = theme === 'dark' ? 'dark' : 'light';
   return `https://assets.nhle.com/logos/nhl/svg/${triCode}_${logoVariant}.svg`;

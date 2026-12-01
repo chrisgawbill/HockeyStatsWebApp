@@ -1,3 +1,5 @@
+import type { League } from '@/lib/league';
+
 /**
  * Where a game link goes. A game that has not started previews on the
  * head-to-head page (`/matchup?teamA=<away>&teamB=<home>&game=<id>`); every
@@ -52,7 +54,7 @@ export function getMatchupPreviewPath({
 export function getGamePath(
   game: GameLinkFacts,
   now: Date = new Date(),
-  league: 'nhl' | 'ahl' = 'nhl',
+  league: League = 'nhl',
 ): string {
   return league === 'nhl' && isPreviewGame(game.gameState, game.startTime, now)
     ? getMatchupPreviewPath(game)

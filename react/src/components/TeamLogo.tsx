@@ -1,9 +1,10 @@
+import type { League } from '@/lib/league';
 import { getTeamLogoUrl } from '@/lib/teamLogo';
 import { useTheme } from '@/lib/ThemeContext';
 
 export interface TeamLogoProps {
   triCode: string;
-  league?: 'nhl' | 'ahl';
+  league?: League;
   className?: string;
 }
 

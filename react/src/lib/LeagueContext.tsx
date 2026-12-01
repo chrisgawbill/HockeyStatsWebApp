@@ -20,19 +20,23 @@ const LeagueContext = createContext<{
 } | null>(null);
 
 /**
- * Bare navigations drop `?league=ahl`; puts it back without adding a history
- * entry so an AHL visitor stays in the AHL. NHL URLs carry no league.
+ * Bare navigations drop `?league=`; puts it back without adding a history
+ * entry so an AHL or PWHL visitor stays in their league. NHL URLs carry no
+ * league.
  */
-function useCarryAhlInUrl(urlLeague: League | null, rememberedLeague: League) {
+function useCarryNonNhlLeagueInUrl(
+  urlLeague: League | null,
+  rememberedLeague: League,
+) {
   const [, setSearchParams] = useSearchParams();
   const location = useLocation();
 
   useEffect(() => {
-    if (!urlLeague && rememberedLeague === 'ahl') {
+    if (!urlLeague && rememberedLeague !== 'nhl') {
       setSearchParams(
         (currentParams) => {
           const nextParams = new URLSearchParams(currentParams);
-          nextParams.set('league', 'ahl');
+          nextParams.set('league', rememberedLeague);
           return nextParams;
         },
         { replace: true, state: location.state },
@@ -44,7 +48,7 @@ function useCarryAhlInUrl(urlLeague: League | null, rememberedLeague: League) {
 
 /**
  * Holds the league the site shows (NHL by default). A valid `?league=` wins,
- * so shared AHL links open in the AHL; otherwise the league this device last
+ * so shared AHL or PWHL links open in that league; otherwise the league this device last
  * chose is used. Must live inside HashRouter; league-dependent data providers
  * nest inside it so they re-fetch on change.
  */
@@ -67,7 +71,7 @@ function LeagueProvider({ children }: { children: ReactNode }) {
       rememberLeague(urlLeague);
     }
   }, [urlLeague]);
-  useCarryAhlInUrl(urlLeague, rememberedLeague);
+  useCarryNonNhlLeagueInUrl(urlLeague, rememberedLeague);
 
   /**
    * Switches league, keeping the other query params. The visitor stays on the
@@ -76,15 +80,15 @@ function LeagueProvider({ children }: { children: ReactNode }) {
    */
   const setLeague = useCallback(
     (nextLeague: League, pathname = location.pathname) => {
-      // The URL's league wins, so an AHL switch is remembered once its URL
+      // The URL's league wins, so a non-NHL switch is remembered once its URL
       // lands; the NHL one, whose URL carries no league, is remembered here.
       if (nextLeague === 'nhl') {
         setRememberedLeague('nhl');
         rememberLeague('nhl');
       }
       const nextParams = new URLSearchParams(location.search);
-      if (nextLeague === 'ahl') nextParams.set('league', 'ahl');
-      else nextParams.delete('league');
+      if (nextLeague === 'nhl') nextParams.delete('league');
+      else nextParams.set('league', nextLeague);
       navigate({ pathname, search: nextParams.toString() });
     },
     [location.pathname, location.search, navigate],

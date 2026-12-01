@@ -18,6 +18,7 @@ import { League } from '@/lib/league';
 const METRO_OR_NORTH_DIVISION: Record<League, string> = {
   nhl: 'Metropolitan',
   ahl: 'North',
+  pwhl: 'North',
 };
 
 export interface StandingsData {

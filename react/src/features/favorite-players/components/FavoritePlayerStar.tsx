@@ -71,7 +71,8 @@ export default function FavoritePlayerStar({
     return () => window.clearTimeout(hideMessageTimer);
   }, [message]);
 
-  if (isSignedIn && !available) return null;
+  // The API has no PWHL favorites yet (PWHL-02).
+  if (league === 'pwhl' || (isSignedIn && !available)) return null;
 
   const respondToStarPress = async (event: MouseEvent<HTMLButtonElement>) => {
     event.preventDefault();

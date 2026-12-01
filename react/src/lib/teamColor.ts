@@ -1,3 +1,4 @@
+import type { League } from '@/lib/league';
 import { getTeamList } from '@/lib/teamListData';
 import type { Theme } from '@/lib/themeSchedule';
 
@@ -7,7 +8,7 @@ import type { Theme } from '@/lib/themeSchedule';
  */
 export function getTeamPrimaryColor(
   abbrev?: string,
-  league: 'nhl' | 'ahl' = 'nhl',
+  league: League = 'nhl',
 ): string {
   const normalizedAbbrev = abbrev?.toUpperCase();
   return (
@@ -23,7 +24,7 @@ export function getTeamPrimaryColor(
 export function getTeamAccentColor(
   abbrev: string | undefined,
   theme: Theme,
-  league: 'nhl' | 'ahl' = 'nhl',
+  league: League = 'nhl',
 ): string {
   const primaryColor = getTeamPrimaryColor(abbrev, league);
   return theme === 'dark' ? toDarkModeAccentColor(primaryColor) : primaryColor;
