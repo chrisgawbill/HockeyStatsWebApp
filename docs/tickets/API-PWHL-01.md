@@ -2,11 +2,12 @@
 
 Delivery rules: [development workflow](../agent-development.md).
 
-**Status:** ACTIVE — Requested 2026-11-15 ("research PWHL free APIs … can we
+**Status:** DONE — Requested 2026-11-15 ("research PWHL free APIs … can we
 plug PWHL data in like we do with AHL"; "save the fixtures and write the
-tickets"). Started 2026-11-16 ("Start API-PWHL-01"). Implemented and verified on
-HockeyStatsAPI branch `ccr-50ba0d77-wyvfm0` (`3a6e343`); awaiting Product
-Owner acceptance before the pull request. HockeyStatsAPI.
+tickets"). Started 2026-11-16 ("Start API-PWHL-01"). Implemented and verified at
+HockeyStatsAPI `3a6e343`; accepted by the Product Owner 2026-12-01
+("accepted, open the PR and merge it"). Release follow-ups below are still
+open. HockeyStatsAPI.
 
 **Goal:** The web app can ask the same read routes for PWHL data with
 `league=pwhl` and get the response shape it already reads for the NHL and
@@ -151,6 +152,11 @@ README "AHL data" section becomes "HockeyTech leagues (AHL, PWHL)".
 | Live PWHL refresh (feed key in `.env` only) | PASS | Seasons 1-11 stored with 2025-26 preseason 7 under `20252026`, plus 12 teams, 12 games of the current pre-season and 3 reports. `?season=20252026`: 8 teams, Montréal and Boston 62 points, 0.68889. 141 games, with game 326 an `SO` final. The live boxscore 326 lists defenders as `D` (7 and 6). The stats version answers from the stored reports. |
 | Stats version with no database (QA) | NOT RUN | It answers 500 without a database both before and after the change. It is covered by the live run above. |
 | README and `.env.example` | PASS | The section is now "HockeyTech leagues (AHL, PWHL)". `PWHL_FEED_KEY` and `PWHL_CLIENT_CODE` are documented, and no key is committed. |
+
+2026-12-01 (live, before the season starts): the 2026-27 standings already
+answer with 12 teams, 6 each in the Eastern and Western conferences, ranked 1-6.
+Until a team plays, its point percentage is `null` (the feed sends no value),
+as it is for the AHL.
 
 Known side effect of the preseason rule: the AHL's 2017-18 exhibition season
 (2018-02-13 to 2018-09-29) is now filed under `20182019`. The 2025-26 PWHL
