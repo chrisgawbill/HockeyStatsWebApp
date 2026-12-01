@@ -17,4 +17,8 @@ describe('league team lookups', () => {
     expect(getTeamPrimaryColor('TOR')).not.toBe('#1f5f99');
     expect(getTeamPrimaryColor('TOR', 'ahl')).toBe('#1f5f99');
   });
+
+  it('has no PWHL logo for an unknown code', () => {
+    expect(getTeamLogoUrl('XXX', 'light', 'pwhl')).toBe('');
+  });
 });

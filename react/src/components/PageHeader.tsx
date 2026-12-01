@@ -34,8 +34,10 @@ const NAV_ITEMS = [
   { label: 'Team List', path: '/teamList', icon: <UsersIcon /> },
   { label: 'Rink Quest', path: '/board-game', icon: <StickPuckIcon /> },
 ];
-/** Rink Quest plays with NHL teams, so the AHL view leaves it out. */
-const AHL_NAV_ITEMS = NAV_ITEMS.filter(({ path }) => path !== '/board-game');
+/** Rink Quest plays with NHL teams, so every other league's view leaves it out. */
+const NON_NHL_NAV_ITEMS = NAV_ITEMS.filter(
+  ({ path }) => path !== '/board-game',
+);
 
 /** Back arrow shown on team and game pages; the header renders two layouts of it. */
 function HeaderBackButton({ onClick }: { onClick: () => void }) {
@@ -73,7 +75,7 @@ export default function PageHeader({
   const navigate = useNavigate();
   const navRef = useRef<HTMLElement>(null);
   const { league } = useLeague();
-  const navItems = league === 'ahl' ? AHL_NAV_ITEMS : NAV_ITEMS;
+  const navItems = league === 'nhl' ? NAV_ITEMS : NON_NHL_NAV_ITEMS;
   const mobileNavRef = useRef<HTMLElement>(null);
 
   useNavSystemBarColor(navRef);

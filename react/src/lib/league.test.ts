@@ -5,6 +5,7 @@ import {
   parseLeague,
   readRememberedLeague,
   rememberLeague,
+  withLeagueQuery,
 } from '@/lib/league';
 
 /** A minimal in-memory localStorage. */
@@ -64,5 +65,48 @@ describe('league', () => {
     expect(getLeagueSwitchPath('/game/2026020001', 'ahl')).toBe('/schedule');
     expect(getLeagueSwitchPath('/compare', 'ahl')).toBe('/');
     expect(getLeagueSwitchPath('/compare', 'nhl')).toBeNull();
+  });
+
+  it('parses pwhl', () => {
+    expect(parseLeague('pwhl')).toBe('pwhl');
+    expect(parseLeague('PWHL')).toBeNull();
+  });
+
+  it('remembers pwhl across reads', () => {
+    vi.stubGlobal('localStorage', createStorage());
+    rememberLeague('pwhl');
+    expect(readRememberedLeague()).toBe('pwhl');
+  });
+
+  it('sends a league to the API for every non-NHL league', () => {
+    expect(getLeagueQueryValue('pwhl')).toBe('pwhl');
+    expect(getLeagueQueryValue('nhl')).toBeUndefined();
+  });
+
+  it('appends ?league= to paths for non-NHL leagues only', () => {
+    expect(withLeagueQuery('/x', 'nhl')).toBe('/x');
+    expect(withLeagueQuery('/x', 'ahl')).toBe('/x?league=ahl');
+    expect(withLeagueQuery('/x', 'pwhl')).toBe('/x?league=pwhl');
+  });
+
+  it('moves a visitor off pages the PWHL does not have', () => {
+    for (const nextLeague of ['pwhl', 'ahl', 'nhl'] as const) {
+      expect(getLeagueSwitchPath('/game/1', nextLeague), nextLeague).toBe(
+        '/schedule',
+      );
+      expect(getLeagueSwitchPath('/standings', nextLeague), nextLeague).toBe(
+        null,
+      );
+    }
+    expect(getLeagueSwitchPath('/compare', 'pwhl')).toBe('/');
+    expect(getLeagueSwitchPath('/board-game', 'pwhl')).toBe('/');
+    expect(getLeagueSwitchPath('/compare', 'ahl')).toBe('/');
+    expect(getLeagueSwitchPath('/compare', 'nhl')).toBeNull();
+  });
+
+  it('keeps a team page only when the PWHL list has the tri-code', () => {
+    // The PWHL team list is empty until its data lands, so every team page leaves.
+    expect(getLeagueSwitchPath('/team/BOS', 'pwhl')).toBe('/teamList');
+    expect(getLeagueSwitchPath('/team/TOR', 'nhl')).toBeNull();
   });
 });

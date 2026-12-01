@@ -12,11 +12,11 @@ interface Props {
 
 /**
  * Key explaining each clinch badge letter (P, C, D, X, W) used in the
- * standings tables. These are NHL clinch codes, so the AHL view has no legend.
+ * standings tables. These are NHL clinch codes, so other leagues' views have no legend.
  */
 export default function StandingsClinchLegend({ className }: Props) {
   const { league } = useLeague();
-  if (league === 'ahl') return null;
+  if (league !== 'nhl') return null;
   return (
     <div
       className={joinClassNames(styles['standings-clinch-legend'], className)}
