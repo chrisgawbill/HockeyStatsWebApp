@@ -21,4 +21,21 @@ describe('league team lookups', () => {
   it('has no PWHL logo for an unknown code', () => {
     expect(getTeamLogoUrl('XXX', 'light', 'pwhl')).toBe('');
   });
+
+  it('resolves PWHL TOR to the Sceptres, apart from the NHL and AHL clubs', () => {
+    const pwhlLogo = getTeamLogoUrl('TOR', 'light', 'pwhl');
+    expect(pwhlLogo).toBe('https://assets.leaguestat.com/pwhl/logos/6.png');
+    expect(pwhlLogo).not.toBe(getTeamLogoUrl('TOR', 'light'));
+    expect(pwhlLogo).not.toBe(getTeamLogoUrl('TOR', 'light', 'ahl'));
+  });
+
+  it('uses the one PWHL logo that is a jpg', () => {
+    expect(getTeamLogoUrl('MIN', 'dark', 'pwhl')).toBe(
+      'https://assets.leaguestat.com/pwhl/logos/2.jpg',
+    );
+  });
+
+  it('gives PWHL clubs the neutral color, never the Maple Leafs blue', () => {
+    expect(getTeamPrimaryColor('TOR', 'pwhl')).toBe('#1f5f99');
+  });
 });

@@ -105,8 +105,9 @@ describe('league', () => {
   });
 
   it('keeps a team page only when the PWHL list has the tri-code', () => {
-    // The PWHL team list is empty until its data lands, so every team page leaves.
-    expect(getLeagueSwitchPath('/team/BOS', 'pwhl')).toBe('/teamList');
+    expect(getLeagueSwitchPath('/team/TOR', 'pwhl')).toBeNull();
+    expect(getLeagueSwitchPath('/team/BUF', 'pwhl')).toBe('/teamList');
+    expect(getLeagueSwitchPath('/team/NY', 'nhl')).toBe('/teamList');
     expect(getLeagueSwitchPath('/team/TOR', 'nhl')).toBeNull();
   });
 });

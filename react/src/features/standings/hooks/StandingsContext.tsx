@@ -14,11 +14,14 @@ import { useSeason } from '@/features/season/hooks/SeasonContext';
 import { useLeague } from '@/lib/LeagueContext';
 import { League } from '@/lib/league';
 
-/** The Eastern division that is not the Atlantic: the NHL's Metropolitan, the AHL's North. */
-const METRO_OR_NORTH_DIVISION: Record<League, string> = {
+/**
+ * The Eastern division that is not the Atlantic: the NHL's Metropolitan, the
+ * AHL's North. The PWHL has no division buckets (its divisions are its conferences).
+ */
+const METRO_OR_NORTH_DIVISION: Record<League, string | null> = {
   nhl: 'Metropolitan',
   ahl: 'North',
-  pwhl: 'North',
+  pwhl: null,
 };
 
 export interface StandingsData {
@@ -101,7 +104,10 @@ function StandingsDataProvider({ children }: { children: ReactNode }) {
 
         setEasternStandingsData(byConference('Eastern'));
         setWesternStandingsData(byConference('Western'));
-        setMetroOrNorthStandings(byDivision(METRO_OR_NORTH_DIVISION[league]));
+        const metroOrNorthDivision = METRO_OR_NORTH_DIVISION[league];
+        setMetroOrNorthStandings(
+          metroOrNorthDivision ? byDivision(metroOrNorthDivision) : [],
+        );
         setAtlanticStandings(byDivision('Atlantic'));
         setCentralStandings(byDivision('Central'));
         setPacificStandings(byDivision('Pacific'));

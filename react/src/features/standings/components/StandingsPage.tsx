@@ -10,6 +10,7 @@ import {
   getStandingsSections,
 } from '@/features/standings/utils/standingsViewHelper';
 import StandingsClinchLegend from '@/features/standings/components/StandingsClinchLegend';
+import StandingsPointsNote from '@/features/standings/components/StandingsPointsNote';
 import LoadingState from '@/components/LoadingState';
 import EmptyState from '@/components/EmptyState';
 import ErrorState from '@/components/ErrorState';
@@ -43,6 +44,8 @@ export default function StandingsPage() {
   const { league } = useLeague();
   const { listOfGamesData, loadingListOfGamesData } = useListOfGames();
 
+  // PWHL divisions are its conferences, so it has no separate division view.
+  const hasDivisionView = league !== 'pwhl';
   const hasStandings =
     easternStandingsData.length > 0 || westernStandingsData.length > 0;
 
@@ -55,7 +58,7 @@ export default function StandingsPage() {
       centralStandings,
       pacificStandings,
     },
-    view,
+    hasDivisionView ? view : 'conference',
     conference,
     league,
   );
@@ -82,18 +85,23 @@ export default function StandingsPage() {
           />
         ) : (
           <>
-            <div
-              className={`${styles['standings-page-toggle-row']} mb-2 justify-content-center`}
-            >
-              <SlidingToggle
-                options={[
-                  { label: 'Conference', value: 'conference' as StandingsView },
-                  { label: 'Division', value: 'division' as StandingsView },
-                ]}
-                value={view}
-                onChange={setView}
-              />
-            </div>
+            {hasDivisionView && (
+              <div
+                className={`${styles['standings-page-toggle-row']} mb-2 justify-content-center`}
+              >
+                <SlidingToggle
+                  options={[
+                    {
+                      label: 'Conference',
+                      value: 'conference' as StandingsView,
+                    },
+                    { label: 'Division', value: 'division' as StandingsView },
+                  ]}
+                  value={view}
+                  onChange={setView}
+                />
+              </div>
+            )}
             <div
               className={`${styles['standings-page-toggle-row']} mb-2 justify-content-center`}
             >
@@ -108,6 +116,7 @@ export default function StandingsPage() {
             </div>
             <div className={styles['standings-page-legend-row']}>
               <StandingsClinchLegend className={styles['standings-legend']} />
+              <StandingsPointsNote className={styles['standings-legend']} />
             </div>
             <div
               className={`${styles['standings-page-table-container']} ds-enter`}
