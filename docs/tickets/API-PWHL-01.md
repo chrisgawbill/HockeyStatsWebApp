@@ -167,3 +167,19 @@ schedule.
 the dev server, then deploy (migration 016 runs on start) and check one
 scheduled refresh there (Product Owner). Check the 2026-27
 standings layout (two conferences) once games start on 2026-12-04.
+
+2026-12-12 (dev server): `PWHL_FEED_KEY` (the public key from thepwhl.com's
+standings page, checked against the feed's `seasons` view: 11 seasons, latest
+`11` = 2026-27 Regular Season) and `PWHL_CLIENT_CODE=pwhl` are set in the
+server's `.env` only. The API was restarted at HockeyStatsAPI `5d37f1e`
+(migration 016 already applied on 2026-12-01). Before the key,
+`GET /standings?league=pwhl` answered 500 (`PWHL_FEED_KEY is not set.`).
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| Live `GET /standings?league=pwhl` (2026-27) on the dev server | PASS | 200, `league: "pwhl"`, 12 teams, 6 in the Eastern and 6 in the Western Conference, each ranked 1-6 by `conferenceSequence`. Toronto (2-0-0, 5 pts, 0.83333) and Vancouver (2-0-0, 5 pts, 0.83333) lead their conferences. Point percentage divides by 3 per game (Detroit 1-0-1, 4 pts, 0.66667; Montréal 1-0-0, 3 pts, 1). |
+| Live `GET /standings?league=pwhl&season=20252026` on the dev server | PASS | 200, 8 teams in one `PWHL` table. Montréal and Boston 62 points, 0.68889, matching the 2026-11-16 run. |
+| Scheduled refresh on the dev server | NOT RUN | The API was restarted at 20:32 UTC; the next 3x daily refresh had not run when this was recorded. |
+
+The two-conference layout follow-up is checked above. Still open: check one
+scheduled PWHL refresh in the dev server log (Product Owner).
