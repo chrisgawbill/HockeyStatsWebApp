@@ -25,14 +25,21 @@ interface FavoritesResponseDto {
   favorites: FavoriteTeamDto[];
 }
 
-/** Fills in the league, tier, label and primary flag an older API leaves out. */
+/**
+ * Fills in the league, tier and label an older API leaves out. The primary
+ * flag stays undefined when the API predates it, so the Make primary option
+ * can be hidden; any other non-true value reads as false.
+ */
 function readFavoriteTeams(response: FavoritesResponseDto): FavoriteTeam[] {
   return response.favorites.map((favorite) => ({
     ...favorite,
     league: favorite.league === 'ahl' ? 'ahl' : 'nhl',
     tier: readFanTier(favorite.tier),
     label: readCategoryLabel(favorite.label),
-    isPrimary: favorite.isPrimary === true,
+    isPrimary:
+      favorite.isPrimary === undefined
+        ? undefined
+        : favorite.isPrimary === true,
   }));
 }
 
@@ -131,6 +138,34 @@ export async function updateFavoriteTeamCategory(
   const response = await patch<FavoritesResponseDto>(
     withLeagueQuery(`/api/favorites/${encodeURIComponent(triCode)}`, league),
     category,
+    authHeader(token),
+  );
+  return readFavoriteTeams(response);
+}
+
+/**
+ * Makes an NHL favorite the user's only primary team (the API clears the
+ * previous one) and returns the updated favorites.
+ */
+export async function setPrimaryTeam(
+  token: string,
+  triCode: string,
+): Promise<FavoriteTeam[]> {
+  const response = await put<FavoritesResponseDto>(
+    `/api/favorites/${encodeURIComponent(triCode)}/primary`,
+    undefined,
+    authHeader(token),
+  );
+  return readFavoriteTeams(response);
+}
+
+/** Clears a favorite's primary flag and returns the updated favorites. */
+export async function clearPrimaryTeam(
+  token: string,
+  triCode: string,
+): Promise<FavoriteTeam[]> {
+  const response = await del<FavoritesResponseDto>(
+    `/api/favorites/${encodeURIComponent(triCode)}/primary`,
     authHeader(token),
   );
   return readFavoriteTeams(response);

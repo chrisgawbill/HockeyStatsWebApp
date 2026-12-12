@@ -6,6 +6,7 @@ import {
   MAX_FAVORITE_TEAMS,
   useAfterActionReports,
 } from '@/features/after-action-reports/hooks/AfterActionReportsContext';
+import { usePrimaryTeamOption } from '@/features/after-action-reports/hooks/usePrimaryTeamOption';
 import type { League } from '@/lib/league';
 import styles from '@/features/after-action-reports/components/FavoriteTeamButton.module.css';
 
@@ -38,9 +39,9 @@ export interface FavoriteTeamButtonProps {
 /**
  * Follows a team for After Action Reports. Signed-out users get a pointer to
  * the header's Google sign-in instead of a dead button. Once the team is a
- * favorite, the star opens the fan category menu (tier, label, Unfavorite). A
- * failed save reverts the star and says so briefly rather than failing silently;
- * past the team cap (shared by both leagues) it says to unfavorite one first.
+ * favorite, the star opens the fan category menu (Make primary for NHL teams,
+ * tier, label, Unfavorite). A failed save reverts the star and says so briefly
+ * rather than failing silently; past the team cap (shared by both leagues) it says to unfavorite one first.
  * AHL teams have no After Action Reports yet, so their copy leaves them out.
  */
 export default function FavoriteTeamButton({
@@ -64,6 +65,7 @@ export default function FavoriteTeamButton({
   const favoriteTeam = favorites.find(
     (team) => team.league === league && team.triCode === triCode,
   );
+  const primaryTeam = usePrimaryTeamOption(favoriteTeam);
   const reportsSuffix = league === 'nhl' ? ' for After Action Reports' : '';
 
   useEffect(() => {
@@ -130,6 +132,7 @@ export default function FavoriteTeamButton({
           anchorRef={starRef}
           onSave={(category) => updateTeamCategory(triCode, league, category)}
           onUnfavorite={() => toggleFavorite(triCode, league)}
+          primaryTeam={primaryTeam}
           onClose={() => setIsMenuOpen(false)}
         />
       )}

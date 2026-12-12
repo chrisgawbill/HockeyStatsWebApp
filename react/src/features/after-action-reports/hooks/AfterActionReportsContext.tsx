@@ -13,12 +13,14 @@ import { ApiError } from '@/lib/apiClient';
 import { useAuth } from '@/lib/auth/AuthContext';
 import {
   addFavorite,
+  clearPrimaryTeam,
   fetchAfterActionReports,
   fetchFavorites,
   markAfterActionReportRead,
   markAllAfterActionReportsRead,
   removeFavorite,
   setFavoritePushMuted,
+  setPrimaryTeam,
   updateFavoriteTeamCategory,
 } from '@/features/after-action-reports/api/afterActionReportsApi';
 import type {
@@ -42,6 +44,11 @@ import {
   storeRememberedAlerts,
   type AlertPermission,
 } from '@/features/after-action-reports/utils/browserAlerts';
+import {
+  saveFavoritesWithRollback,
+  supportsPrimaryTeam,
+  withPrimaryTeam,
+} from '@/features/after-action-reports/utils/favoriteTeamUpdates';
 
 /** Background refresh cadence while a tab is open. */
 const POLL_INTERVAL_MS = 5 * 60 * 1000;
@@ -77,6 +84,13 @@ export interface AfterActionReportsState {
     league: League,
     category: FavoriteCategory,
   ) => Promise<void>;
+  /** False while the favorites API predates the primary flag. */
+  canChoosePrimaryTeam: boolean;
+  /**
+   * Makes an NHL favorite the only primary team, or clears its flag. Rejects
+   * after restoring the previous favorites when the save fails.
+   */
+  setTeamPrimary: (triCode: string, isPrimary: boolean) => Promise<void>;
   /** Marks a report read; the caller navigates to the game. */
   markRead: (gameId: number) => void;
   markAllRead: () => void;
@@ -285,19 +299,15 @@ export function AfterActionReportsProvider({
   const setTeamPushMuted = useCallback(
     async (triCode: string, league: League, muted: boolean) => {
       if (!token) return;
-      const previous = favorites;
-      setFavorites(
-        favorites.map((f) =>
+      await saveFavoritesWithRollback({
+        previousFavorites: favorites,
+        optimisticFavorites: favorites.map((f) =>
           isTeam(f, triCode, league) ? { ...f, pushMuted: muted } : f,
         ),
-      );
-      try {
-        setFavorites(await setFavoritePushMuted(token, triCode, league, muted));
-      } catch (error) {
-        console.error('Failed to update push mute:', error);
-        setFavorites(previous);
-        throw error;
-      }
+        save: () => setFavoritePushMuted(token, triCode, league, muted),
+        showFavorites: setFavorites,
+        failureDescription: 'update push mute',
+      });
     },
     [token, favorites],
   );
@@ -305,21 +315,33 @@ export function AfterActionReportsProvider({
   const updateTeamCategory = useCallback(
     async (triCode: string, league: League, category: FavoriteCategory) => {
       if (!token) return;
-      const previous = favorites;
-      setFavorites(
-        favorites.map((f) =>
+      await saveFavoritesWithRollback({
+        previousFavorites: favorites,
+        optimisticFavorites: favorites.map((f) =>
           isTeam(f, triCode, league) ? { ...f, ...category } : f,
         ),
-      );
-      try {
-        setFavorites(
-          await updateFavoriteTeamCategory(token, triCode, league, category),
-        );
-      } catch (error) {
-        console.error('Failed to update favorite team category:', error);
-        setFavorites(previous);
-        throw error;
-      }
+        save: () =>
+          updateFavoriteTeamCategory(token, triCode, league, category),
+        showFavorites: setFavorites,
+        failureDescription: 'update favorite team category',
+      });
+    },
+    [token, favorites],
+  );
+
+  const setTeamPrimary = useCallback(
+    async (triCode: string, isPrimary: boolean) => {
+      if (!token) return;
+      await saveFavoritesWithRollback({
+        previousFavorites: favorites,
+        optimisticFavorites: withPrimaryTeam(favorites, triCode, isPrimary),
+        save: () =>
+          isPrimary
+            ? setPrimaryTeam(token, triCode)
+            : clearPrimaryTeam(token, triCode),
+        showFavorites: setFavorites,
+        failureDescription: 'update primary team',
+      });
     },
     [token, favorites],
   );
@@ -371,6 +393,8 @@ export function AfterActionReportsProvider({
       isFavorite,
       toggleFavorite,
       updateTeamCategory,
+      canChoosePrimaryTeam: supportsPrimaryTeam(favorites),
+      setTeamPrimary,
       markRead,
       markAllRead,
       enableAlerts,
@@ -385,6 +409,7 @@ export function AfterActionReportsProvider({
       isFavorite,
       toggleFavorite,
       updateTeamCategory,
+      setTeamPrimary,
       markRead,
       markAllRead,
       enableAlerts,

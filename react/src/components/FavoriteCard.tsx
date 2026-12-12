@@ -10,8 +10,8 @@ export interface FavoriteCardProps {
   name: string;
   /** Second line, such as "EDM · C"; omitted when empty. */
   detail?: string;
-  /** Small pill under the name naming the favorite's league, such as "AHL". */
-  leagueTag?: string;
+  /** Small pill under the name, such as "AHL" or "Primary". */
+  tag?: string;
   /** Fan category badge; leave out for stat cards. */
   category?: FavoriteCategory;
   /** Stat variant: category name above the name, big value in the badge's place. */
@@ -38,7 +38,7 @@ export default function FavoriteCard({
   picture,
   name,
   detail,
-  leagueTag,
+  tag,
   category,
   stat,
   fillWidth = false,
@@ -52,7 +52,7 @@ export default function FavoriteCard({
       {stat && <span className={styles.statValue}>{stat.value}</span>}
       <span className={styles.name}>{name}</span>
       {detail && <span className={styles.detail}>{detail}</span>}
-      {leagueTag && <span className={styles.leagueTag}>{leagueTag}</span>}
+      {tag && <span className={styles.tag}>{tag}</span>}
       {category && (
         <FanCategoryBadge category={category} className={styles.badge} />
       )}
