@@ -1,0 +1,229 @@
+import { useMemo, type CSSProperties } from 'react';
+import SectionLoadState from '@/components/SectionLoadState';
+import { useAuth } from '@/lib/auth/AuthContext';
+import { localTeamList } from '@/lib/teamListData';
+import { buildTeamScheme, type TeamScheme } from '@/lib/teamScheme';
+import { getTeamCardMode } from '@/lib/teamCardMode';
+import { hasPlayoffGames, isTeamInOffSeason } from '@/lib/teamOffSeason';
+import { useTheme } from '@/lib/ThemeContext';
+import { useAfterActionReports } from '@/features/after-action-reports/hooks/AfterActionReportsContext';
+import type { FavoriteTeam } from '@/features/after-action-reports/types/afterActionReport';
+import { useSeason } from '@/features/season/hooks/SeasonContext';
+import { getCurrentSeasonId } from '@/features/season/utils/seasonHelper';
+import { useStandingsData } from '@/features/standings/hooks/StandingsContext';
+import { usePlayoffOdds } from '@/features/my-hockey/hooks/usePlayoffOdds';
+import { useTeamSchedule } from '@/features/my-hockey/hooks/useTeamSchedule';
+import {
+  findTeamPlayoffOdds,
+  selectPrimaryTeam,
+} from '@/features/my-hockey/utils/favoriteTeamCard';
+import { selectNextGame } from '@/features/my-hockey/utils/feedSelection';
+import type { FeedGame } from '@/features/my-hockey/types/myHockey';
+import FavoriteTeamCardHeader from '@/features/my-hockey/components/FavoriteTeamCardHeader';
+import FavoriteTeamModeTag from '@/features/my-hockey/components/FavoriteTeamModeTag';
+import FavoriteTeamNextGame from '@/features/my-hockey/components/FavoriteTeamNextGame';
+import PlayoffModeBody from '@/features/my-hockey/components/PlayoffModeBody';
+import TankingModeBody from '@/features/my-hockey/components/TankingModeBody';
+import shared from '@/styles/shared.module.css';
+import styles from '@/features/my-hockey/components/FavoriteTeamCard.module.css';
+
+const SCHEDULE_ERROR = "Couldn't load your team's schedule.";
+
+/** The standings indicator for a team eliminated from the playoffs. */
+const ELIMINATED_INDICATOR = 'e';
+
+/** A team's standings row; `id` is the NHL team id as a string. */
+interface StandingsRow {
+  id: string;
+  wins: number;
+  losses: number;
+  otLosses: number;
+  points: number;
+  leagueStanding: number;
+  clinchingIndicator: string;
+}
+
+/**
+ * The primary NHL favorite while the card may show: signed in, the saved
+ * session settled, and the current season selected (the card's record is
+ * always the current one).
+ */
+function useCardTeam(): FavoriteTeam | null {
+  const { isSignedIn, favorites } = useAfterActionReports();
+  const { isRestoring } = useAuth();
+  const { season } = useSeason();
+  if (!isSignedIn || isRestoring || season !== getCurrentSeasonId()) {
+    return null;
+  }
+  return selectPrimaryTeam(favorites);
+}
+
+/** The team's row in both conferences' standings, or null. */
+function findStandingsRow(
+  standingsRows: StandingsRow[],
+  teamId: number,
+): StandingsRow | null {
+  return standingsRows.find((row) => row.id === String(teamId)) ?? null;
+}
+
+/** The team colors as the CSS custom properties the card's styles read. */
+function toTeamColorProperties(scheme: TeamScheme): CSSProperties {
+  return {
+    '--team-stripe': scheme.stripe,
+    '--team-badge': scheme.badge,
+    '--team-accent': scheme.accent,
+    '--team-on-accent': scheme.onAccent,
+    '--team-secondary': scheme.secondary,
+    '--team-on-secondary': scheme.onSecondary,
+  } as CSSProperties;
+}
+
+/**
+ * Home-page card for the user's primary NHL team, above Up next: its badge,
+ * name, record and league rank, the mode tag from the simulated playoff
+ * odds (none on the neutral card, without odds) and its next game. Hidden
+ * signed out, without an NHL favorite, for a past season and in the team's
+ * off-season. Its standings or schedule failing shows the card's own error,
+ * whose Try again re-runs only the failed fetch.
+ */
+export default function FavoriteTeamCard() {
+  const cardTeam = useCardTeam();
+  const listedTeam = cardTeam
+    ? localTeamList.find((team) => team.triCode === cardTeam.triCode)
+    : undefined;
+  const triCode = listedTeam?.triCode ?? null;
+  const { load: scheduleLoad, retry: retrySchedule } = useTeamSchedule(triCode);
+  const playoffOdds = usePlayoffOdds(triCode !== null);
+  const {
+    easternStandingsData,
+    westernStandingsData,
+    loadingStandingsData,
+    errorStandingsData,
+    refetchStandings,
+  } = useStandingsData();
+  const { theme } = useTheme();
+  const scheme = useMemo(
+    () => (listedTeam ? buildTeamScheme(listedTeam, theme) : null),
+    [listedTeam, theme],
+  );
+  if (!cardTeam || !listedTeam || !scheme) return null;
+
+  const standingsRow = findStandingsRow(
+    [...easternStandingsData, ...westernStandingsData],
+    listedTeam.id,
+  );
+  const isEliminated =
+    standingsRow?.clinchingIndicator === ELIMINATED_INDICATOR;
+  const isLoading =
+    loadingStandingsData ||
+    scheduleLoad.status === 'idle' ||
+    scheduleLoad.status === 'loading';
+  const error =
+    errorStandingsData ??
+    (scheduleLoad.status === 'error' ? SCHEDULE_ERROR : null);
+  if (
+    !loadingStandingsData &&
+    !errorStandingsData &&
+    scheduleLoad.status === 'ready' &&
+    isTeamInOffSeason({
+      triCode: listedTeam.triCode,
+      games: scheduleLoad.games,
+      isEliminated,
+      now: new Date(scheduleLoad.loadedAt),
+    })
+  ) {
+    return null;
+  }
+
+  const retryFailedFetches = () => {
+    if (errorStandingsData) refetchStandings();
+    if (scheduleLoad.status === 'error') retrySchedule();
+  };
+
+  return (
+    <section className={styles.slot} aria-label="Your team">
+      <div
+        className={`ds-enter ${shared.surface} ${styles.card}`}
+        style={toTeamColorProperties(scheme)}
+      >
+        <span
+          className={styles.stripe}
+          data-testid="team-color-stripe"
+          aria-hidden="true"
+        />
+        <SectionLoadState
+          loading={isLoading}
+          error={error}
+          loadingLabel="Loading your team"
+          onRetry={retryFailedFetches}
+          className={styles.placeholder}
+        >
+          {scheduleLoad.status === 'ready' && (
+            <FavoriteTeamCardContent
+              team={cardTeam}
+              teamName={listedTeam.fullName}
+              standingsRow={standingsRow}
+              isEliminated={isEliminated}
+              games={scheduleLoad.games}
+              loadedAt={scheduleLoad.loadedAt}
+              playoffOdds={findTeamPlayoffOdds(playoffOdds, listedTeam.triCode)}
+            />
+          )}
+        </SectionLoadState>
+      </div>
+    </section>
+  );
+}
+
+interface FavoriteTeamCardContentProps {
+  team: FavoriteTeam;
+  teamName: string;
+  standingsRow: StandingsRow | null;
+  isEliminated: boolean;
+  games: FeedGame[];
+  loadedAt: number;
+  playoffOdds: number | null;
+}
+
+/** The loaded card: header, mode tag and body when there is a mode, next game. */
+function FavoriteTeamCardContent({
+  team,
+  teamName,
+  standingsRow,
+  isEliminated,
+  games,
+  loadedAt,
+  playoffOdds,
+}: FavoriteTeamCardContentProps) {
+  const mode = getTeamCardMode({
+    playoffOdds,
+    isEliminated,
+    hasPlayoffGames: hasPlayoffGames(games),
+  });
+  const gamesPlayed = standingsRow
+    ? standingsRow.wins + standingsRow.losses + standingsRow.otLosses
+    : 0;
+  return (
+    <>
+      <FavoriteTeamCardHeader
+        triCode={team.triCode}
+        teamName={teamName}
+        record={standingsRow}
+      />
+      {mode && (
+        <FavoriteTeamModeTag
+          mode={mode}
+          playoffOdds={playoffOdds}
+          gamesPlayed={gamesPlayed}
+        />
+      )}
+      {mode === 'tanking' && <TankingModeBody />}
+      {mode === 'playoff' && <PlayoffModeBody />}
+      <FavoriteTeamNextGame
+        team={{ triCode: team.triCode, tier: team.tier, label: team.label }}
+        game={selectNextGame(games, loadedAt)}
+        now={new Date(loadedAt)}
+      />
+    </>
+  );
+}

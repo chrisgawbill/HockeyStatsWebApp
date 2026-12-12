@@ -109,8 +109,8 @@ function hslToHex(hue: number, saturation: number, lightness: number): string {
   return `#${toHex(red)}${toHex(green)}${toHex(blue)}`;
 }
 
-/** Picks black or white text for readable contrast on a hex background (WCAG relative luminance). */
-export function getContrastTextColor(hex: string): '#111111' | '#ffffff' {
+/** A hex color's WCAG relative luminance, from 0 (black) to 1 (white). */
+function getRelativeLuminance(hex: string): number {
   const digits = expandHexDigits(hex);
   const linearChannel = (start: number) => {
     const channel = parseInt(digits.slice(start, start + 2), 16) / 255;
@@ -118,9 +118,23 @@ export function getContrastTextColor(hex: string): '#111111' | '#ffffff' {
       ? channel / 12.92
       : ((channel + 0.055) / 1.055) ** 2.4;
   };
-  const luminance =
+  return (
     0.2126 * linearChannel(0) +
     0.7152 * linearChannel(2) +
-    0.0722 * linearChannel(4);
-  return luminance > 0.4 ? '#111111' : '#ffffff';
+    0.0722 * linearChannel(4)
+  );
+}
+
+/** The WCAG contrast ratio between two hex colors, from 1 to 21. */
+export function getContrastRatio(firstHex: string, secondHex: string): number {
+  const [lighter, darker] = [
+    getRelativeLuminance(firstHex),
+    getRelativeLuminance(secondHex),
+  ].sort((first, second) => second - first);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+/** Picks black or white text for readable contrast on a hex background (WCAG relative luminance). */
+export function getContrastTextColor(hex: string): '#111111' | '#ffffff' {
+  return getRelativeLuminance(hex) > 0.4 ? '#111111' : '#ffffff';
 }

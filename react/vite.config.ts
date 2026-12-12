@@ -17,6 +17,9 @@ export default defineConfig({
   test: {
     include: ['src/**/*.test.ts'],
     environment: 'node',
+    // material-color-utilities 0.4 ships extensionless ESM imports that Node
+    // cannot resolve; inlining lets Vite resolve them as the app build does.
+    server: { deps: { inline: ['@material/material-color-utilities'] } },
     coverage: {
       provider: 'v8',
       exclude: ['src/test/**'],
