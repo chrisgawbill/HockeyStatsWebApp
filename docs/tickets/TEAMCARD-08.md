@@ -44,9 +44,11 @@ back are not served, so there is no "Returned" row.
 injured reserve), "+N more injured" below; each row is name, "RW ·
 Illness", and "Day-to-day · back in ~2 days" / "Out · back tomorrow" /
 "Day-to-day" / "Out, no timeline"; "No injuries" for a healthy team; the
-section is hidden while loading and when the source is down. Playoff mode
-only, as decided; TEAMCARD-07 is not built, so it sits under the clinch
-strip.
+section is hidden while loading and when the source is down.
+
+**Decision (Product Owner, 2026-12-12):** "It should show for every single
+team": who's back shows on every card (playoff, tanking and neutral), not
+only in playoff mode. It sits between the mode body and the next game.
 
 **Evidence:**
 
@@ -58,7 +60,7 @@ strip.
   tests); `pnpm format:check` PASS; `pnpm build` PASS.
 - `qa/favorite-team-card.spec.mjs`, four "TEAMCARD-08 Verify:" tests
   (order, wording and "+1 more"; No injuries; source down hides it with no
-  card error; tanking mode makes no request): 50 of 50 in the file pass in
+  card error; shown on tanking-mode and neutral cards): 50 of 50 in the file pass in
   a local Playwright run against a production build (not Spotter). Spotter:
   NOT RUN. Live data: NOT RUN.
 

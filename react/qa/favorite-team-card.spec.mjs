@@ -1499,8 +1499,9 @@ test.describe('top prospects', () => {
   );
 });
 
-// TEAMCARD-08: "who's back" in playoff mode, from `/team/injuries/:triCode`
-// (API-TEAMCARD-05). The clock is pinned to Dec 12 in Toronto.
+// TEAMCARD-08: "who's back" on every card (playoff, tanking and neutral),
+// from `/team/injuries/:triCode` (API-TEAMCARD-05). The clock is pinned to
+// Dec 12 in Toronto.
 test.describe("who's back", () => {
   test.use({ viewport: { width: 1280, height: 900 } });
 
@@ -1553,7 +1554,7 @@ test.describe("who's back", () => {
     teamCard(page).getByRole('region', { name: "Who's back" });
 
   signedInTest(
-    'TEAMCARD-08 Verify: playoff mode lists up to three injured players, soonest back first, with status in words',
+    'TEAMCARD-08 Verify: the card lists up to three injured players, soonest back first, with status in words',
     async ({ page, context }) => {
       await routePlayoffTeam(page, context, TORONTO_INJURIES);
       await openHome(page);
@@ -1607,13 +1608,19 @@ test.describe("who's back", () => {
   );
 
   signedInTest(
-    'TEAMCARD-08 Verify: tanking mode does not ask for injuries',
+    "TEAMCARD-08 Verify: tanking-mode and neutral cards show who's back too",
     async ({ page, context }) => {
       const api = await routeTankingTeam(page, context);
+      api.injuries.TBL = TORONTO_INJURIES;
       await openHome(page);
       await expect(teamCard(page)).toContainText('odds at No. 1');
-      await expect(whosBack(page)).toHaveCount(0);
-      expect(api.requested).not.toContain('/team/injuries/TBL');
+      await expect(whosBack(page).getByRole('listitem')).toHaveCount(3);
+
+      api.odds = null;
+      await page.reload();
+      await expect(teamCard(page)).toContainText('Next game');
+      await expect(modeChip(page)).toHaveCount(0);
+      await expect(whosBack(page).getByRole('listitem')).toHaveCount(3);
     },
   );
 });
