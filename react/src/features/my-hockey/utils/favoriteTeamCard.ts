@@ -1,5 +1,11 @@
 import type { FavoriteTeam } from '@/features/after-action-reports/types/afterActionReport';
 import type { PlayoffOdds } from '@/features/my-hockey/api/playoffOddsApi';
+import {
+  buildClinchScenario,
+  type ClinchRaceTeam,
+  type ClinchScenario,
+} from '@/lib/clinchScenario';
+import { localTeamList } from '@/lib/teamListData';
 
 function compareSince(first: FavoriteTeam, second: FavoriteTeam): number {
   return Date.parse(first.since) - Date.parse(second.since);
@@ -62,4 +68,65 @@ export function findLotterySpot(
     spot: index + 1,
     firstPickOdds: lotteryTeams[index].draftLotteryOdds,
   };
+}
+
+/** A conference standings row as the clinch scenario needs it; `id` is the NHL team id. */
+export interface ConferenceStandingsRow {
+  id: string;
+  divisionName: string;
+  points: number;
+  clinchingIndicator: string;
+}
+
+/** A league schedule game as the clinch scenario needs it; teams are tri-codes. */
+export interface LeagueScheduleGame {
+  homeTeam: string;
+  awayTeam: string;
+  /** ISO start time. */
+  gameTime: string;
+  gameState: string;
+  isPlayoff: boolean;
+  isPreseason: boolean;
+}
+
+export interface ClinchScenarioSources {
+  triCode: string;
+  conferenceRows: ConferenceStandingsRow[];
+  leagueGames: LeagueScheduleGame[];
+  now: Date;
+}
+
+/** The standings row keyed by tri-code (standings rows carry the NHL team id); null for an unlisted team. */
+function toClinchRaceTeam(row: ConferenceStandingsRow): ClinchRaceTeam | null {
+  const listedTeam = localTeamList.find((team) => String(team.id) === row.id);
+  if (!listedTeam) return null;
+  return {
+    triCode: listedTeam.triCode,
+    divisionName: row.divisionName,
+    points: row.points,
+    clinchingIndicator: row.clinchingIndicator,
+  };
+}
+
+/** What tonight's games can do for the team, from its conference standings and the league schedule. */
+export function findClinchScenario({
+  triCode,
+  conferenceRows,
+  leagueGames,
+  now,
+}: ClinchScenarioSources): ClinchScenario | null {
+  return buildClinchScenario({
+    triCode,
+    conferenceTeams: conferenceRows.flatMap(
+      (row) => toClinchRaceTeam(row) ?? [],
+    ),
+    games: leagueGames.map((game) => ({
+      homeTeam: game.homeTeam,
+      awayTeam: game.awayTeam,
+      startTime: game.gameTime,
+      gameState: game.gameState,
+      isRegularSeason: !game.isPlayoff && !game.isPreseason,
+    })),
+    now,
+  });
 }

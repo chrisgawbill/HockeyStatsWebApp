@@ -4,7 +4,8 @@ import {
   derivePlayoffRace,
   PlayoffRaceGame,
   PlayoffRaceStatus,
-} from '@/features/standings/utils/playoffRaceHelper';
+  PlayoffRaceTeam,
+} from '@/lib/playoffRace';
 
 interface PlayoffRacePanelProps {
   conference: string;
@@ -19,7 +20,7 @@ const STATUS_LABELS: Record<PlayoffRaceStatus, string> = {
   eliminated: 'Simplified Eliminated',
 };
 
-type PlayoffRaceEntry = ReturnType<typeof derivePlayoffRace>['teams'][number];
+type PlayoffRaceEntry = PlayoffRaceTeam<StandingsTeam>;
 
 /** "Magic Number n" / "Tragic Number n" for the race status, or a dash when neither applies. */
 function describeRaceNumber(entry: PlayoffRaceEntry): string {

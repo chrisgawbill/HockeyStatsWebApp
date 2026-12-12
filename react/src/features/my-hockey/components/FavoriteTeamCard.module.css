@@ -1,7 +1,8 @@
 /*
  * The team colors (--team-*) come from the card root's inline custom
- * properties and only reach the stripe, the badge ring, the rank and the
- * mode chip; surface, text and dividers keep the app tokens.
+ * properties and only reach the stripe, the badge ring, the rank, the
+ * mode chip and small accents (key numbers, the clinch strip marker);
+ * surface, text and dividers keep the app tokens.
  */
 
 .slot {
@@ -176,4 +177,29 @@
 .lotteryLink:focus-visible {
   outline: var(--ds-focus-outline-width) solid var(--ds-focus-outline-color);
   outline-offset: 2px;
+}
+
+.clinchStrip {
+  display: flex;
+  align-items: baseline;
+  gap: var(--ds-space-2);
+  min-width: 0;
+  margin: 0;
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+/* A small team-accent diamond leading the line. */
+.clinchMarker {
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  background: var(--team-accent);
+  transform: rotate(45deg);
+}
+
+.clinchText {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }

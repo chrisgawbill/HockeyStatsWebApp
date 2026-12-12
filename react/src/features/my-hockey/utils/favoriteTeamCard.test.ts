@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { FavoriteTeam } from '@/features/after-action-reports/types/afterActionReport';
 import {
+  findClinchScenario,
   findLotterySpot,
   findTeamPlayoffOdds,
   selectPrimaryTeam,
@@ -97,5 +98,36 @@ describe('findLotterySpot', () => {
 
   it('is null for a team outside the lottery list', () => {
     expect(findLotterySpot(lotteryTeams, '10')).toBeNull();
+  });
+});
+
+describe('findClinchScenario', () => {
+  const torontoRow = {
+    id: '10',
+    divisionName: 'Atlantic',
+    points: 100,
+    clinchingIndicator: 'x',
+  };
+
+  it('finds the team by its NHL id in the standings rows', () => {
+    expect(
+      findClinchScenario({
+        triCode: 'TOR',
+        conferenceRows: [torontoRow, { ...torontoRow, id: '999' }],
+        leagueGames: [],
+        now: new Date(2027, 3, 10),
+      }),
+    ).toEqual({ kind: 'clinched' });
+  });
+
+  it('is null when the team is not in the conference rows', () => {
+    expect(
+      findClinchScenario({
+        triCode: 'MTL',
+        conferenceRows: [torontoRow],
+        leagueGames: [],
+        now: new Date(2027, 3, 10),
+      }),
+    ).toBeNull();
   });
 });
