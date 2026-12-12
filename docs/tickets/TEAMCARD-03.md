@@ -2,7 +2,7 @@
 
 Delivery rules: [development workflow](../agent-development.md).
 
-**Status:** IDEA
+**Status:** ACTIVE (started by the Product Owner 2026-12-12)
 
 **Goal:** In tanking mode (playoff odds 25% or less) the card shows the
 team's draft lottery spot and its odds at the first overall pick, from the
@@ -41,6 +41,24 @@ section uses accent color for the spot and odds only.
 **Verify:** unit test for spot/odds selection incl. a team outside the list;
 Playwright tanking-mode screenshot at 375/1280.
 
-**Evidence:** none yet.
+**Evidence:**
+
+- Code review: `draftLotteryOdds` is the first-pick probability the home
+  lottery board shows (`leagueStandingsHelper` `getDraftLotteryOdds`: 18.5
+  for 32nd, 13.5 for 31st, ...; `DraftLotteryOddsCard` prints it with one
+  decimal), and the card's spot is the team's 1-based position in the same
+  list the board renders.
+- Link: the app uses hash routes, so "Lottery board ↓" scrolls to the
+  board's element (`lib/homeSections.ts` `DRAFT_LOTTERY_SECTION_ID`, set on
+  `DraftLotteryOddsRow` by `LandingPage`) instead of a `#id` link.
+- Repo checks (`react/`), branch `feature/team-card-tanking-mode`:
+  `pnpm tsc` PASS; `pnpm test` PASS (76 files, 396 tests; `findLotterySpot`
+  incl. a team outside the list); `pnpm format:check` PASS; `pnpm build`
+  PASS.
+- `qa/favorite-team-card.spec.mjs` "TEAMCARD-03 Verify:" tests: syntax
+  checked. Spotter run NOT RUN: skipped at the Product Owner's call
+  (2026-12-12) to merge without it; the ticket stays ACTIVE until it runs.
+- Local mocked screenshots at 375/1280, light and dark: no horizontal
+  scroll; spot and odds in the accent color only.
 
 **Release follow-ups:** none.

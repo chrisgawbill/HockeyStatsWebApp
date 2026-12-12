@@ -39,3 +39,27 @@ export function findTeamPlayoffOdds(
     null
   );
 }
+
+/** A team's place in the draft lottery and its odds at the first pick. */
+export interface LotterySpot {
+  /** 1-based position on the lottery board, worst team first. */
+  spot: number;
+  /** Odds at the first overall pick, percent. */
+  firstPickOdds: number;
+}
+
+/**
+ * The team's lottery spot from the lottery list (worst team first, as the
+ * home lottery board orders it); null when the team is not in it.
+ */
+export function findLotterySpot(
+  lotteryTeams: { id: string; draftLotteryOdds: number }[],
+  teamId: string,
+): LotterySpot | null {
+  const index = lotteryTeams.findIndex((team) => team.id === teamId);
+  if (index === -1) return null;
+  return {
+    spot: index + 1,
+    firstPickOdds: lotteryTeams[index].draftLotteryOdds,
+  };
+}

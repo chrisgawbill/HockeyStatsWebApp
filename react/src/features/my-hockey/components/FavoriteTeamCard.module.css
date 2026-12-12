@@ -132,3 +132,48 @@
   color: var(--color-text-secondary);
   font-size: var(--text-sm);
 }
+
+.modeBody {
+  margin-top: var(--ds-space-3);
+}
+
+.lotterySpot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--ds-space-1) var(--ds-space-2);
+}
+
+.lotteryText {
+  margin: 0;
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.accentNumber {
+  color: var(--team-accent);
+  font-weight: 700;
+}
+
+.lotteryLink {
+  border: 0;
+  border-radius: var(--ds-radius-small);
+  padding: 0;
+  background: none;
+  color: var(--color-primary);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.lotteryLink:hover {
+  text-decoration: underline;
+}
+
+.lotteryLink:focus-visible {
+  outline: var(--ds-focus-outline-width) solid var(--ds-focus-outline-color);
+  outline-offset: 2px;
+}

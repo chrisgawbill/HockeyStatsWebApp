@@ -14,6 +14,7 @@ import FavoriteTeamCard from '@/features/my-hockey/components/FavoriteTeamCard';
 import { useSeason } from '@/features/season/hooks/SeasonContext';
 import { formatSeasonLabel } from '@/features/season/utils/seasonHelper';
 import { useLeague } from '@/lib/LeagueContext';
+import { DRAFT_LOTTERY_SECTION_ID } from '@/lib/homeSections';
 
 /**
  * Home route. Composes skater leaders, goalie leaders, draft-lottery odds, and
@@ -104,6 +105,7 @@ export default function LandingPage() {
             />
             {league === 'nhl' && (
               <DraftLotteryOddsRow
+                id={DRAFT_LOTTERY_SECTION_ID}
                 title="Draft lottery"
                 data={draftLotteryOddsData}
                 loading={loadingStandingsData}

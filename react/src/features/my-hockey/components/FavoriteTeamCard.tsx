@@ -14,8 +14,10 @@ import { useStandingsData } from '@/features/standings/hooks/StandingsContext';
 import { usePlayoffOdds } from '@/features/my-hockey/hooks/usePlayoffOdds';
 import { useTeamSchedule } from '@/features/my-hockey/hooks/useTeamSchedule';
 import {
+  findLotterySpot,
   findTeamPlayoffOdds,
   selectPrimaryTeam,
+  type LotterySpot,
 } from '@/features/my-hockey/utils/favoriteTeamCard';
 import { selectNextGame } from '@/features/my-hockey/utils/feedSelection';
 import type { FeedGame } from '@/features/my-hockey/types/myHockey';
@@ -97,6 +99,7 @@ export default function FavoriteTeamCard() {
   const {
     easternStandingsData,
     westernStandingsData,
+    draftLotteryOdds,
     loadingStandingsData,
     errorStandingsData,
     refetchStandings,
@@ -167,6 +170,10 @@ export default function FavoriteTeamCard() {
               games={scheduleLoad.games}
               loadedAt={scheduleLoad.loadedAt}
               playoffOdds={findTeamPlayoffOdds(playoffOdds, listedTeam.triCode)}
+              lotterySpot={findLotterySpot(
+                draftLotteryOdds,
+                String(listedTeam.id),
+              )}
             />
           )}
         </SectionLoadState>
@@ -183,6 +190,7 @@ interface FavoriteTeamCardContentProps {
   games: FeedGame[];
   loadedAt: number;
   playoffOdds: number | null;
+  lotterySpot: LotterySpot | null;
 }
 
 /** The loaded card: header, mode tag and body when there is a mode, next game. */
@@ -194,6 +202,7 @@ function FavoriteTeamCardContent({
   games,
   loadedAt,
   playoffOdds,
+  lotterySpot,
 }: FavoriteTeamCardContentProps) {
   const mode = getTeamCardMode({
     playoffOdds,
@@ -217,7 +226,7 @@ function FavoriteTeamCardContent({
           gamesPlayed={gamesPlayed}
         />
       )}
-      {mode === 'tanking' && <TankingModeBody />}
+      {mode === 'tanking' && <TankingModeBody lotterySpot={lotterySpot} />}
       {mode === 'playoff' && <PlayoffModeBody />}
       <FavoriteTeamNextGame
         team={{ triCode: team.triCode, tier: team.tier, label: team.label }}

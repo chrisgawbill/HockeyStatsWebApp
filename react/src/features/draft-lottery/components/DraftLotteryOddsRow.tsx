@@ -7,6 +7,8 @@ import SectionLoadState from '@/components/SectionLoadState';
 import styles from '@/features/draft-lottery/components/DraftLotteryOddsRow.module.css';
 
 interface DraftLotteryOddsRowProps {
+  /** Element id, so other parts of the page can scroll to the board. */
+  id?: string;
   title: string;
   /** Lottery teams ordered worst team first. */
   data: StandingsTeam[];
@@ -115,6 +117,7 @@ function DraftLotteryActions({
  * board's space shows a spinner or the error with Try again.
  */
 export default function DraftLotteryOddsRow({
+  id,
   title,
   data: lotteryTeams,
   loading,
@@ -159,7 +162,7 @@ export default function DraftLotteryOddsRow({
     : 0;
 
   return (
-    <div>
+    <div id={id}>
       <div className={styles['header']}>
         <h2 className={styles['title']}>{title}</h2>
         {isBoardReady && (
