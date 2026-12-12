@@ -11,12 +11,16 @@ import type { FavoriteTeam } from '@/features/after-action-reports/types/afterAc
 import { useSeason } from '@/features/season/hooks/SeasonContext';
 import { getCurrentSeasonId } from '@/features/season/utils/seasonHelper';
 import { useStandingsData } from '@/features/standings/hooks/StandingsContext';
+import { useListOfGames } from '@/features/schedule/hooks/ScheduleContext';
 import { usePlayoffOdds } from '@/features/my-hockey/hooks/usePlayoffOdds';
 import { useTeamSchedule } from '@/features/my-hockey/hooks/useTeamSchedule';
 import {
+  findClinchScenario,
   findLotterySpot,
   findTeamPlayoffOdds,
   selectPrimaryTeam,
+  type ConferenceStandingsRow,
+  type LeagueScheduleGame,
   type LotterySpot,
 } from '@/features/my-hockey/utils/favoriteTeamCard';
 import { selectNextGame } from '@/features/my-hockey/utils/feedSelection';
@@ -68,6 +72,17 @@ function findStandingsRow(
   return standingsRows.find((row) => row.id === String(teamId)) ?? null;
 }
 
+/** The standings rows of the conference the team plays in. */
+function findConferenceRows<Row extends { id: string }>(
+  easternRows: Row[],
+  westernRows: Row[],
+  teamId: number,
+): Row[] {
+  return easternRows.some((row) => row.id === String(teamId))
+    ? easternRows
+    : westernRows;
+}
+
 /** The team colors as the CSS custom properties the card's styles read. */
 function toTeamColorProperties(scheme: TeamScheme): CSSProperties {
   return {
@@ -104,6 +119,8 @@ export default function FavoriteTeamCard() {
     errorStandingsData,
     refetchStandings,
   } = useStandingsData();
+  const { listOfGamesData, loadingListOfGamesData, errorListOfGamesData } =
+    useListOfGames();
   const { theme } = useTheme();
   const scheme = useMemo(
     () => (listedTeam ? buildTeamScheme(listedTeam, theme) : null),
@@ -169,6 +186,16 @@ export default function FavoriteTeamCard() {
               isEliminated={isEliminated}
               games={scheduleLoad.games}
               loadedAt={scheduleLoad.loadedAt}
+              conferenceRows={findConferenceRows(
+                easternStandingsData,
+                westernStandingsData,
+                listedTeam.id,
+              )}
+              leagueGames={
+                loadingListOfGamesData || errorListOfGamesData
+                  ? null
+                  : listOfGamesData
+              }
               playoffOdds={findTeamPlayoffOdds(playoffOdds, listedTeam.triCode)}
               lotterySpot={findLotterySpot(
                 draftLotteryOdds,
@@ -189,11 +216,17 @@ interface FavoriteTeamCardContentProps {
   isEliminated: boolean;
   games: FeedGame[];
   loadedAt: number;
+  conferenceRows: ConferenceStandingsRow[];
+  /** The league schedule; null while it loads or after it failed (no strip). */
+  leagueGames: LeagueScheduleGame[] | null;
   playoffOdds: number | null;
   lotterySpot: LotterySpot | null;
 }
 
-/** The loaded card: header, mode tag and body when there is a mode, next game. */
+/**
+ * The loaded card: header, mode tag and body when there is a mode (the
+ * playoff body with tonight's clinch scenario), next game.
+ */
 function FavoriteTeamCardContent({
   team,
   teamName,
@@ -201,6 +234,8 @@ function FavoriteTeamCardContent({
   isEliminated,
   games,
   loadedAt,
+  conferenceRows,
+  leagueGames,
   playoffOdds,
   lotterySpot,
 }: FavoriteTeamCardContentProps) {
@@ -209,6 +244,15 @@ function FavoriteTeamCardContent({
     isEliminated,
     hasPlayoffGames: hasPlayoffGames(games),
   });
+  const clinchScenario =
+    mode === 'playoff' && leagueGames
+      ? findClinchScenario({
+          triCode: team.triCode,
+          conferenceRows,
+          leagueGames,
+          now: new Date(loadedAt),
+        })
+      : null;
   const gamesPlayed = standingsRow
     ? standingsRow.wins + standingsRow.losses + standingsRow.otLosses
     : 0;
@@ -227,7 +271,9 @@ function FavoriteTeamCardContent({
         />
       )}
       {mode === 'tanking' && <TankingModeBody lotterySpot={lotterySpot} />}
-      {mode === 'playoff' && <PlayoffModeBody />}
+      {mode === 'playoff' && (
+        <PlayoffModeBody clinchScenario={clinchScenario} />
+      )}
       <FavoriteTeamNextGame
         team={{ triCode: team.triCode, tier: team.tier, label: team.label }}
         game={selectNextGame(games, loadedAt)}

@@ -1,6 +1,6 @@
 import { game, team } from '@/test/fixtures/standings';
 import { describe, expect, it } from 'vitest';
-import { derivePlayoffRace } from '@/features/standings/utils/playoffRaceHelper';
+import { derivePlayoffRace } from '@/lib/playoffRace';
 
 describe('derivePlayoffRace', () => {
   it('calculates remaining, maximum points, cutline pace, and magic number', () => {

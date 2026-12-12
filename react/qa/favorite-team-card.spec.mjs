@@ -72,9 +72,25 @@ const TEAMS = {
   CBJ: { id: 29, name: 'Columbus Blue Jackets', division: 'Metropolitan' },
 };
 
+/** The rest of the Eastern Conference, for the TEAMCARD-06 playoff race. */
+const EASTERN_TEAMS = {
+  ...TEAMS,
+  BUF: { id: 7, name: 'Buffalo Sabres', division: 'Atlantic' },
+  DET: { id: 17, name: 'Detroit Red Wings', division: 'Atlantic' },
+  FLA: { id: 13, name: 'Florida Panthers', division: 'Atlantic' },
+  OTT: { id: 9, name: 'Ottawa Senators', division: 'Atlantic' },
+  CAR: { id: 12, name: 'Carolina Hurricanes', division: 'Metropolitan' },
+  NJD: { id: 1, name: 'New Jersey Devils', division: 'Metropolitan' },
+  NYI: { id: 2, name: 'New York Islanders', division: 'Metropolitan' },
+  NYR: { id: 3, name: 'New York Rangers', division: 'Metropolitan' },
+  PHI: { id: 4, name: 'Philadelphia Flyers', division: 'Metropolitan' },
+  PIT: { id: 5, name: 'Pittsburgh Penguins', division: 'Metropolitan' },
+  WSH: { id: 15, name: 'Washington Capitals', division: 'Metropolitan' },
+};
+
 /** One standings row; `record` is [wins, losses, otLosses]. */
 function standingsRow(triCode, record, leagueSequence, clinchingIndicator) {
-  const team = TEAMS[triCode];
+  const team = EASTERN_TEAMS[triCode];
   const [wins, losses, otLosses] = record;
   const gamesPlayed = wins + losses + otLosses;
   return {
@@ -115,7 +131,11 @@ function standings({
   };
 }
 
-/** A schedule game as `/team/schedule/:triCode` returns it. */
+/**
+ * A schedule game as `/team/schedule/:triCode` returns it. A favorite's
+ * schedule needs one played game: with only future games the card reads it
+ * as before opening night and hides.
+ */
 function scheduleGame(gameId, gameTime, homeTeam, awayTeam, score = null) {
   return {
     gameId,
@@ -151,16 +171,23 @@ function playoffOdds(entries) {
  * Synthetic standings, schedules and odds. Returns the state the routes read,
  * so a test can change it before a reload: `failing` holds the paths that
  * answer 500; odds of null answer 404 (API-TEAMCARD-04 not deployed);
+ * league games of null fall through to the recorded season schedule;
  * `requested` lists the paths asked for.
  */
 async function routeHockeyApi(
   page,
-  { standingsBody = standings(), schedules = {}, odds = null } = {},
+  {
+    standingsBody = standings(),
+    schedules = {},
+    odds = null,
+    leagueGames = null,
+  } = {},
 ) {
   const api = {
     standingsBody,
     schedules,
     odds,
+    leagueGames,
     failing: new Set(),
     requested: [],
   };
@@ -176,6 +203,9 @@ async function routeHockeyApi(
       return api.odds
         ? route.fulfill({ json: api.odds })
         : route.fulfill({ status: 404, json: { error: 'Not found' } });
+    }
+    if (path === '/schedule/' && api.leagueGames) {
+      return route.fulfill({ json: { games: api.leagueGames } });
     }
     const schedule = path.match(/^\/team\/schedule\/([A-Z]{3})$/);
     if (schedule) {
@@ -285,17 +315,209 @@ async function readChipContrast(page) {
   });
 }
 
+/**
+ * A full-size lottery race with Tampa Bay 5th in the league: the 16 teams
+ * with lottery odds are the 15 other Eastern teams (17th to 31st) and a
+ * Western 32nd, so Tampa Bay is outside the lottery list.
+ */
+function standingsWithTampaInPlayoffSpot() {
+  const others = Object.keys(EASTERN_TEAMS).filter((team) => team !== 'TBL');
+  return {
+    standings: [
+      standingsRow('TBL', [16, 8, 3], 5, ''),
+      ...others.map((team, index) =>
+        standingsRow(team, [10, 13, 3], 17 + index, ''),
+      ),
+      {
+        ...standingsRow('BOS', [6, 18, 3], 32, ''),
+        teamId: '25',
+        name: 'Dallas Stars',
+        conferenceName: 'Western',
+        divisionName: 'Central',
+      },
+    ],
+  };
+}
+
 /** Tampa Bay 29th in the league (9.5% at No. 1), four spots from the bottom. */
-async function routeTankingTeam(page, context, { rank = 29, odds = 12 } = {}) {
+async function routeTankingTeam(
+  page,
+  context,
+  {
+    rank = 29,
+    odds = 12,
+    standingsBody = standings({ triCode: 'TBL', rank, record: [8, 15, 3] }),
+  } = {},
+) {
   await routeAccountApi(context, [favoriteTeam('TBL')]);
   return routeHockeyApi(page, {
-    standingsBody: standings({ triCode: 'TBL', rank, record: [8, 15, 3] }),
+    standingsBody,
     schedules: {
-      TBL: [scheduleGame(2026020403, '2026-12-14T00:00:00Z', 'TBL', 'BOS')],
+      TBL: [
+        scheduleGame(2026020391, '2026-12-10T00:00:00Z', 'TBL', 'MTL', [2, 3]),
+        scheduleGame(2026020403, '2026-12-14T00:00:00Z', 'TBL', 'BOS'),
+      ],
     },
     odds: playoffOdds({ TBL: odds }),
   });
 }
+
+/*
+ * TEAMCARD-06 playoff race, Toronto in the Atlantic. Boston, Florida and
+ * Tampa Bay hold the Atlantic's top three and four Metropolitan teams hold
+ * its top three and a wild card, all with no games left, so Toronto clinches
+ * only when no contender can still reach its points (a tie blocks it).
+ * Everyone else is far behind.
+ */
+const RACE_POINTS = {
+  BOS: 130,
+  FLA: 128,
+  TBL: 126,
+  CAR: 130,
+  NJD: 128,
+  NYR: 126,
+  WSH: 124,
+  TOR: 60,
+  MTL: 60,
+  BUF: 60,
+  DET: 60,
+  OTT: 60,
+  CBJ: 60,
+  NYI: 60,
+  PHI: 60,
+  PIT: 60,
+};
+
+/** Conference standings with the given points; Toronto may carry an NHL clinch mark. */
+function raceStandings(points, torontoIndicator = '') {
+  const pointsByTeam = { ...RACE_POINTS, ...points };
+  const ranked = Object.keys(pointsByTeam).sort(
+    (first, second) => pointsByTeam[second] - pointsByTeam[first],
+  );
+  return {
+    standings: ranked.map((triCode, index) => {
+      const teamPoints = pointsByTeam[triCode];
+      const otLosses = teamPoints % 2;
+      const wins = (teamPoints - otLosses) / 2;
+      return standingsRow(
+        triCode,
+        [wins, 78 - wins - otLosses, otLosses],
+        index + 1,
+        triCode === 'TOR' ? torontoIndicator : '',
+      );
+    }),
+  };
+}
+
+/** A league schedule game as `/schedule/` returns it. */
+function leagueGame(gameId, gameTime, homeTeam, awayTeam) {
+  const date = new Date(gameTime).toLocaleDateString('en-CA', {
+    timeZone: 'America/Toronto',
+  });
+  return {
+    gameId,
+    date,
+    gameTime,
+    dayOfWeek: '',
+    venue: '',
+    homeTeam,
+    homeLogo: '',
+    homeScore: null,
+    awayTeam,
+    awayLogo: '',
+    awayScore: null,
+    broadcasts: [],
+    ticketLink: '',
+    gameCenter: '',
+    isPlayoff: false,
+    isPreseason: false,
+    gameState: 'FUT',
+  };
+}
+
+/** Tonight (Dec 12, 7 p.m. in Toronto) and two days later. */
+const TONIGHT = '2026-12-13T00:00:00Z';
+const LATER = '2026-12-15T00:00:00Z';
+
+/** Toronto hosts Buffalo tonight. */
+const TORONTO_TONIGHT = leagueGame(2026020410, TONIGHT, 'TOR', 'BUF');
+
+/** Montréal plays once more, after tonight. */
+const MONTREAL_LATER = leagueGame(2026020411, LATER, 'MTL', 'DET');
+
+/** Pittsburgh plays Ottawa tonight and once more. */
+const PITTSBURGH_GAMES = [
+  leagueGame(2026020412, TONIGHT, 'PIT', 'OTT'),
+  leagueGame(2026020413, LATER, 'PIT', 'NYI'),
+];
+
+/** Toronto in playoff mode with the given race standings and league games. */
+async function routePlayoffRace(
+  page,
+  context,
+  { points, leagueGames, indicator },
+) {
+  await routeAccountApi(context, [favoriteTeam('TOR')]);
+  return routeHockeyApi(page, {
+    standingsBody: raceStandings(points, indicator),
+    // Toronto's own schedule agrees with the league's: tonight vs Buffalo.
+    schedules: {
+      TOR: [
+        MID_SEASON_GAMES[0],
+        scheduleGame(2026020410, TONIGHT, 'TOR', 'BUF'),
+      ],
+    },
+    odds: playoffOdds({ TOR: 80 }),
+    leagueGames,
+  });
+}
+
+/** The strip's line: the text after the clinch marker. */
+const clinchStrip = (page) =>
+  teamCard(page).locator('p', {
+    has: page.getByTestId('team-color-clinch-marker'),
+  });
+
+/** Each strip state with its race standings and league games. */
+const STRIP_STATES = [
+  {
+    name: 'a win',
+    points: { TOR: 95, MTL: 94 },
+    leagueGames: [TORONTO_TONIGHT, MONTREAL_LATER],
+    line: 'Clinch tonight: win',
+  },
+  {
+    name: 'one point',
+    points: { TOR: 96, MTL: 94 },
+    leagueGames: [TORONTO_TONIGHT, MONTREAL_LATER],
+    line: 'Clinch tonight: one point',
+  },
+  {
+    name: 'a win plus a rival loss',
+    points: { TOR: 95, MTL: 94, PIT: 93 },
+    leagueGames: [TORONTO_TONIGHT, MONTREAL_LATER, ...PITTSBURGH_GAMES],
+    line: 'Clinch tonight: win + PIT loss',
+  },
+  {
+    name: 'help',
+    points: { TOR: 96, MTL: 92, PIT: 92, CBJ: 92 },
+    leagueGames: [
+      leagueGame(2026020414, TONIGHT, 'MTL', 'DET'),
+      MONTREAL_LATER,
+      ...PITTSBURGH_GAMES,
+      leagueGame(2026020415, TONIGHT, 'CBJ', 'PHI'),
+      leagueGame(2026020416, LATER, 'CBJ', 'PHI'),
+    ],
+    line: 'Clinch tonight: needs help',
+  },
+  {
+    name: 'an NHL clinch',
+    points: { TOR: 95, MTL: 94 },
+    indicator: 'x',
+    leagueGames: [TORONTO_TONIGHT, MONTREAL_LATER],
+    line: 'Clinched',
+  },
+];
 
 test.describe('favorite team card', () => {
   test.use({ viewport: { width: 1280, height: 900 } });
@@ -645,7 +867,9 @@ test.describe('favorite team card', () => {
   signedInTest(
     'TEAMCARD-03 Verify: a tanking team in a playoff spot is not in the lottery right now',
     async ({ page, context }) => {
-      await routeTankingTeam(page, context, { rank: 5 });
+      await routeTankingTeam(page, context, {
+        standingsBody: standingsWithTampaInPlayoffSpot(),
+      });
       await openHome(page);
       await expect(modeChip(page)).toHaveText('Lottery');
       await expect(teamCard(page)).toContainText(
@@ -664,6 +888,42 @@ test.describe('favorite team card', () => {
         .getByRole('button', { name: 'Lottery board ↓' })
         .click();
       await expect(page.locator('#draft-lottery')).toBeInViewport();
+    },
+  );
+
+  for (const state of STRIP_STATES) {
+    signedInTest(
+      `TEAMCARD-06 Verify: the clinch strip reads "${state.line}" for ${state.name}`,
+      async ({ page, context }) => {
+        await routePlayoffRace(page, context, state);
+        await openHome(page);
+        await expect(modeChip(page)).toHaveText('Playoff race');
+        await expect(clinchStrip(page)).toHaveText(state.line);
+        expect(await findTeamColorLeaks(page)).toEqual([]);
+      },
+    );
+  }
+
+  signedInTest(
+    'TEAMCARD-06 Verify: no clinch strip when tonight cannot change anything',
+    async ({ page, context }) => {
+      const api = await routePlayoffRace(page, context, {
+        points: { TOR: 95, MTL: 94 },
+        leagueGames: [
+          leagueGame(2026020417, LATER, 'TOR', 'BUF'),
+          MONTREAL_LATER,
+        ],
+      });
+      await openHome(page);
+      await expect(modeChip(page)).toHaveText('Playoff race');
+      await expect.poll(() => api.requested).toContain('/schedule/');
+      await expect(
+        teamCard(page).getByRole('link', { name: /TOR vs BUF/ }),
+      ).toBeVisible();
+      await expect(
+        teamCard(page).getByTestId('team-color-clinch-marker'),
+      ).toHaveCount(0);
+      await expect(teamCard(page)).not.toContainText('Clinch');
     },
   );
 
@@ -691,6 +951,13 @@ for (const width of [375, 1280]) {
             standingsBody: standings({ triCode: 'CBJ' }),
             schedules: {
               CBJ: [
+                scheduleGame(
+                  2026020392,
+                  '2026-12-10T00:00:00Z',
+                  'CBJ',
+                  'MTL',
+                  [2, 3],
+                ),
                 scheduleGame(2026020402, '2026-12-14T00:00:00Z', 'CBJ', 'BOS'),
               ],
             },
@@ -723,6 +990,13 @@ for (const width of [375, 1280]) {
             standingsBody: standings({ triCode: 'TBL' }),
             schedules: {
               TBL: [
+                scheduleGame(
+                  2026020392,
+                  '2026-12-10T00:00:00Z',
+                  'TBL',
+                  'MTL',
+                  [2, 3],
+                ),
                 scheduleGame(2026020403, '2026-12-14T00:00:00Z', 'TBL', 'BOS'),
               ],
             },
@@ -732,6 +1006,20 @@ for (const width of [375, 1280]) {
           await expect(modeChip(page)).toHaveText('Lottery');
           expect(await readChipContrast(page)).toBeGreaterThanOrEqual(3);
           await expectNoHorizontalScroll(page);
+        },
+      );
+      signedInTest(
+        'TEAMCARD-06 Verify: clinch strip screenshot with team color only on its marker and no horizontal scroll',
+        async ({ page, context }, testInfo) => {
+          await routePlayoffRace(page, context, STRIP_STATES[2]);
+          await openHome(page);
+          await expect(clinchStrip(page)).toHaveText(STRIP_STATES[2].line);
+          expect(await findTeamColorLeaks(page)).toEqual([]);
+          await expectNoHorizontalScroll(page);
+          await testInfo.attach(`clinch-strip-${width}-${colorScheme}`, {
+            body: await teamCard(page).screenshot(),
+            contentType: 'image/png',
+          });
         },
       );
       signedInTest(

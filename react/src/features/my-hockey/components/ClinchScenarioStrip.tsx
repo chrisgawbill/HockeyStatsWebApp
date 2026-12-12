@@ -1,0 +1,25 @@
+import type { ClinchScenario } from '@/lib/clinchScenario';
+import { describeClinchScenario } from '@/lib/clinchScenarioText';
+import styles from '@/features/my-hockey/components/FavoriteTeamCard.module.css';
+
+export interface ClinchScenarioStripProps {
+  scenario: ClinchScenario;
+}
+
+/** One line on what tonight's games can do for the team's playoff spot. */
+export default function ClinchScenarioStrip({
+  scenario,
+}: ClinchScenarioStripProps) {
+  return (
+    <p className={styles.clinchStrip}>
+      <span
+        className={styles.clinchMarker}
+        data-testid="team-color-clinch-marker"
+        aria-hidden="true"
+      />
+      <span className={styles.clinchText}>
+        {describeClinchScenario(scenario)}
+      </span>
+    </p>
+  );
+}

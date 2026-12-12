@@ -1,5 +1,16 @@
-import { StandingsTeam } from '@/features/standings/types/standingsTeam';
+import { isCompletedGameState } from '@/lib/gameStatus';
 
+/**
+ * A standings row as the race reads it; `id` is matched against the games'
+ * `homeTeam`/`awayTeam`. The standings feature's `StandingsTeam` satisfies it.
+ */
+export interface PlayoffRaceStandingsRow {
+  id: string;
+  points: number;
+  conferenceStandingsPlace: number;
+}
+
+/** A schedule game as the race reads it (the schedule feature's `ScheduledGame`). */
 export interface PlayoffRaceGame {
   homeTeam: string;
   awayTeam: string;
@@ -11,8 +22,8 @@ export interface PlayoffRaceGame {
 export type PlayoffRaceStatus =
   'playoff-position' | 'chasing' | 'eliminated' | 'clinched';
 
-export interface PlayoffRaceTeam {
-  team: StandingsTeam;
+export interface PlayoffRaceTeam<Row extends PlayoffRaceStandingsRow> {
+  team: Row;
   remainingGames: number;
   maxPossiblePoints: number;
   cutlinePoints: number | null;
@@ -23,15 +34,10 @@ export interface PlayoffRaceTeam {
   status: PlayoffRaceStatus;
 }
 
-export interface PlayoffRaceSummary {
-  teams: PlayoffRaceTeam[];
+export interface PlayoffRaceSummary<Row extends PlayoffRaceStandingsRow> {
+  teams: PlayoffRaceTeam<Row>[];
   cutlinePoints: number | null;
   seasonOver: boolean;
-}
-
-/** Whether a game state means the game is over. */
-function isCompleted(gameState: string): boolean {
-  return gameState === 'OFF' || gameState === 'FINAL';
 }
 
 /** Whether a game counts toward the regular season. */
@@ -47,7 +53,7 @@ function remainingGamesForTeam(
   return games.filter(
     (game) =>
       isRegularSeasonGame(game) &&
-      !isCompleted(game.gameState) &&
+      !isCompletedGameState(game.gameState) &&
       (game.homeTeam === teamId || game.awayTeam === teamId),
   ).length;
 }
@@ -57,10 +63,10 @@ function remainingGamesForTeam(
  * It uses points as the only ordering rule: NHL tiebreakers, remaining-game
  * interactions, and official clinch rules are intentionally not modeled.
  */
-export function derivePlayoffRace(
-  standings: StandingsTeam[],
+export function derivePlayoffRace<Row extends PlayoffRaceStandingsRow>(
+  standings: Row[],
   games: PlayoffRaceGame[],
-): PlayoffRaceSummary {
+): PlayoffRaceSummary<Row> {
   const ordered = [...standings].sort(
     (a, b) => a.conferenceStandingsPlace - b.conferenceStandingsPlace,
   );
@@ -114,7 +120,7 @@ export function derivePlayoffRace(
           : inPosition
             ? 'playoff-position'
             : 'chasing',
-    } satisfies PlayoffRaceTeam;
+    } satisfies PlayoffRaceTeam<Row>;
   });
 
   return { teams, cutlinePoints, seasonOver };
