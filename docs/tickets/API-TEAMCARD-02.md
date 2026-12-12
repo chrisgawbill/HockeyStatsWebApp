@@ -8,16 +8,16 @@ Delivery rules: [development workflow](../agent-development.md).
 tanking-mode card can show a top prospect.
 
 **Dependencies:** None. Owned by HockeyStatsAPI (copy before starting; this
-does not authorize backend edits). Blocks [TEAMCARD-04](TEAMCARD-04.md).
+does not authorize backend edits). Blocks
+[API-TEAMCARD-07](API-TEAMCARD-07.md) and [TEAMCARD-04](TEAMCARD-04.md).
 
 **Read:** [design: tanking mode, new data](../favorite-team-card-design.md#new-data);
 the API's mapping boundary rules ([architecture](../architecture.md#mapping-boundary):
 cache raw payloads, map after the cache read).
 
-**Product Owner checkpoint:** the "top prospect" rule (design decision 6),
-shown on real samples for three teams before the route ships.
-Recommendation: the prospect with the best (lowest) overall draft pick,
-newest draft first on ties; undrafted prospects only when none were drafted.
+**Product Owner checkpoint:** none here. The ranking rule (design decision
+7) is applied in [API-TEAMCARD-07](API-TEAMCARD-07.md), which builds on this
+ticket's stored data.
 
 **Decisions:**
 
@@ -59,7 +59,8 @@ linked session; re-check before coding):**
 1. **Per-player details:** the prospects list lacks draft details and current
    club. Find the per-player endpoint that carries them (expected: the
    player landing payload, `/v1/player/{id}/landing`; confirm its field
-   names), record the shape here, and count the calls (one per prospect,
+   names, including `draftDetails` and `seasonTotals`), record the shape
+   here, and count the calls (one per prospect,
    roughly 15-30 per team). Keep these lookups inside the weekly refresh,
    never on a user request.
 2. **Weekly refresh:** fetch the 32 prospects lists and their per-player
@@ -68,7 +69,8 @@ linked session; re-check before coding):**
    boundary: cache raw, map on read.
 3. **Route:** `GET /team/prospects/:triCode` returning `{ updatedAt,
    prospects: [{ playerId, name, position, birthDate, headshot,
-   currentTeam, currentLeague, draftYear, draftRound, draftOverall }] }`.
+   currentTeam, currentLeague, draftYear, draftRound, draftOverall,
+   draftDate }] }`. API-TEAMCARD-07 adds the ranking fields.
    Missing source fields are `null`. Names use `default`; repair
    mis-decoded UTF-8 text (`MontrÃ©al` → `Montréal`) in the mapper, tested.
 4. **Not in scope here:** the draft rankings endpoint (recorded above for a

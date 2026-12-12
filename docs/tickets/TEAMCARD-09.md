@@ -2,7 +2,7 @@
 
 Delivery rules: [development workflow](../agent-development.md).
 
-**Status:** IDEA — needs Product Owner approval of the placement.
+**Status:** IDEA — in the first release (Product Owner, 2026-12-12).
 
 **Goal:** Every NHL team page shows the same "who's back" injury list as the
 favorite team card.
@@ -10,15 +10,15 @@ favorite team card.
 **Dependencies:** [TEAMCARD-08](TEAMCARD-08.md) (the shared component),
 [API-TEAMCARD-05](API-TEAMCARD-05.md).
 
-**Read:** [design decision 11](../favorite-team-card-design.md#product-owner-decisions);
+**Read:** [design decision 10](../favorite-team-card-design.md#product-owner-decisions);
 `react/src/features/teams/components/TeamPage.tsx` and its section anchors
 in `types/teamPageTypes.ts`.
 
-**Product Owner checkpoint:** approve adding it, and where (recommendation: a
-"Who's back" section after the roster, with its own anchor).
+**Product Owner checkpoint:** placement (design, Still open; recommendation:
+a "Who's back" section after the roster, with its own anchor).
 
-**Decisions:** 2026-12-12: the tracker "could also go on every team page"
-(Product Owner suggestion, not yet approved).
+**Decisions:** 2026-12-12: build the team-page tracker in the first release
+(Product Owner).
 
 **Scope:** render `components/WhosBack` on `TeamPage` for NHL teams with a
 teams-API call for injuries; its own loading/error state; hidden in the

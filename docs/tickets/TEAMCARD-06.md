@@ -28,7 +28,10 @@ request).
 
 **Scope:**
 
-- Playoff-mode body component; the strip at its top.
+- Playoff-mode body component (playoff odds over 25%); the strip at its top.
+- Move the race math from `features/standings/utils/playoffRaceHelper.ts`
+  to `lib/` with structural types (as `teamDna` did); `StandingsPage`
+  imports it from there and its tests move with it. No behavior change.
 - Pure scenario builder in `lib/` (structural types): take tonight's
   unstarted games involving the team and the teams that can still catch it,
   enumerate their outcomes (win, OT loss, loss), and for each combination

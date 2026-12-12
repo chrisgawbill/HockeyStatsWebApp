@@ -10,7 +10,7 @@ return, so the card (and possibly team pages) can show who is back soon.
 **Dependencies:** None. Owned by HockeyStatsAPI (copy before starting). Blocks
 [TEAMCARD-08](TEAMCARD-08.md) and [TEAMCARD-09](TEAMCARD-09.md).
 
-**Read:** [design: new data, decision 9](../favorite-team-card-design.md#product-owner-decisions).
+**Read:** [design: new data, injury source](../favorite-team-card-design.md#product-owner-decisions).
 
 **Product Owner checkpoint:** pick the source after step 1. The app has no
 injury data today.

@@ -8,6 +8,7 @@ Delivery rules: [development workflow](../agent-development.md).
 list the team's under-23 players.
 
 **Dependencies:** None. Owned by HockeyStatsAPI (copy before starting). Blocks
+[API-TEAMCARD-08](API-TEAMCARD-08.md) (it lists under-23 players) and
 [TEAMCARD-05](TEAMCARD-05.md).
 
 **Read:** the `/team/roster/:triCode` mapper; frontend
@@ -15,8 +16,9 @@ list the team's under-23 players.
 
 **Product Owner checkpoint:** none.
 
-**Decisions:** 2026-12-12: young core = under-23 players' progress (Product
-Owner request).
+**Decisions:** 2026-12-12: young core = under-23 players' growth against
+last season, with a last-10-games toggle
+([design decision 8](../favorite-team-card-design.md#product-owner-decisions)).
 
 **Scope:** add `birthDate` (ISO `YYYY-MM-DD`, or `null` when the payload lacks
 it) to each roster player, mapped from the cached NHL roster payload. Additive

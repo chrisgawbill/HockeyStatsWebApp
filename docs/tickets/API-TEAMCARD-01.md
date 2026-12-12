@@ -18,12 +18,15 @@ the favorites routes and the `tier`/`label` change from
 [API-FAN-01](API-FAN-01.md) as the pattern; [API-AHL-03](API-AHL-03.md) for
 league-keyed favorites.
 
-**Product Owner checkpoint:** Design decision 1 (explicit flag, recommended).
-Confirm: may an AHL favorite be primary? Recommendation: NHL only, since the
-card is NHL only.
+**Product Owner checkpoint:** Confirm: may an AHL favorite be primary?
+Recommendation: NHL only, since the card is NHL only.
 
-**Decisions:** 2026-12-12: the card follows one primary favorite team that sets
-its colors (Product Owner request).
+**Decisions:**
+
+- 2026-12-12: the card follows one primary favorite team that sets its
+  colors (Product Owner request).
+- 2026-12-12: add a Make primary option now, backed by this flag
+  ([design decision 1](../favorite-team-card-design.md#product-owner-decisions)).
 
 **Scope:**
 

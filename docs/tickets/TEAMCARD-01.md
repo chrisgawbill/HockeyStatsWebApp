@@ -6,73 +6,84 @@ Delivery rules: [development workflow](../agent-development.md).
 
 **Goal:** A signed-in user with an NHL favorite team sees a card for their
 primary team at the top of the home page, above Up next: team badge, name,
-record, league rank and next game, in the team's colors on a thin stripe,
-badge and accents only. The card picks tanking or playoff mode; the mode
-bodies come in later tickets.
+record, league rank and next game, in MD3 colors from the team palette on a
+thin stripe, badge and accents only. The card picks tanking or playoff mode
+from the nightly playoff odds; the mode bodies come in later tickets.
 
 **Dependencies:** None to start. Uses the primary flag from
 [API-TEAMCARD-01](API-TEAMCARD-01.md) when present and falls back without it.
-Every other TEAMCARD ticket builds on this one.
+The mode needs [API-TEAMCARD-04](API-TEAMCARD-04.md)'s odds; without them the
+card shows the header and next game only. Every other TEAMCARD ticket builds
+on this one.
 
 **Read:** [design](../favorite-team-card-design.md) (Experience, Styling,
-Already in the app, Code placement); [architecture](../architecture.md)
-headings "My Hockey (FEED-01)", "Home sections load on their own
-(HOME-LOAD-01)", "Game previews on /matchup (PREVIEW-01)"; sources
-`react/src/app/LandingPage.tsx`, `features/my-hockey/components/UpNextStrip.tsx`,
+Already in the app, Code placement, decisions 1-6, Still open);
+[architecture](../architecture.md) headings "My Hockey (FEED-01)", "Home
+sections load on their own (HOME-LOAD-01)", "Game previews on /matchup
+(PREVIEW-01)"; sources `react/src/app/LandingPage.tsx`,
+`features/my-hockey/components/UpNextStrip.tsx`,
 `features/my-hockey/utils/feedSelection.ts`, `lib/teamColor.ts`,
-`features/standings/hooks/StandingsContext.tsx`,
-`features/standings/utils/playoffRaceHelper.ts`.
+`lib/teamListData.ts`, `features/standings/hooks/StandingsContext.tsx`.
 
-**Product Owner checkpoint:** before implementation, design decisions 2 (mode
-rule), 3 (off-season), 4 (light mode) and 5 (dynamic color implementation).
-Experiential review: 375 and 1280 screenshots, light and dark, for a tanking
-team and a playoff team, before closing.
+**Product Owner checkpoint:** before the affected work: "Off-season
+boundaries" and "No odds available" (design, Still open). Experiential
+review before closing: 375 and 1280 screenshots, light and dark, for a
+tanking team and a playoff team, including where the secondary accent
+appears (proposed at this review).
 
-**Decisions:** 2026-12-12 (Product Owner request): card on top of home above
-Up next; follows the primary favorite team; MD3 dynamic color from the team
-palette on a thin top stripe, the badge and small accents only, the rest the
-existing dark gray; two modes, tanking and playoff.
+**Decisions (Product Owner, 2026-12-12):** card on top of home above Up next;
+follows the primary favorite team (fallback first Diehard, then earliest
+favorite, until API-TEAMCARD-01 deploys); mode by simulated playoff odds,
+over 25% playoff, 25% or less tanking; hidden in the off-season;
+`@material/material-color-utilities` with the stored primary as the seed and
+the stored secondary as a custom accent; team color only on the stripe, badge
+and small accents, the rest the existing dark gray; light mode keeps the
+normal card surface with team color on accents only.
 
 **Scope:**
 
-- New card component files in `features/my-hockey/components/` rendered by
-  `LandingPage` between the intro and `UpNextStrip`, NHL view only.
-- Primary team resolution (pure, unit tested): the favorite with
-  `isPrimary`, else the first Diehard, else the earliest favorite; NHL
-  favorites only. `FavoriteTeam` gains optional `isPrimary` (missing reads
-  as false).
-- Team scheme helper in `lib/` per decision 5, returning stripe, badge,
-  accent and on-accent colors for the current theme; AA contrast for
-  accent text on the card surface (unit tested on several teams, including
-  dark-colored ones).
-- Header: `TeamLogo` badge, name, W-L-OTL and points, league rank (from the
-  standings context), linking to `/team/<triCode>`.
-- Next game: reuse the my-hockey team games fetch and `selectNextGame`; link
-  through `lib/gamePath.ts`; "No games scheduled" when none.
-- Mode rule as a pure function per decision 2 in `lib/` (it reads the
-  playoff-race status, so move the shared race math from
-  `standings/utils/playoffRaceHelper.ts` to `lib/` with structural types,
-  `StandingsPage` importing it from there). Unit tested at the thresholds.
-- Mode body slots that render nothing until TEAMCARD-03 / -06 fill them.
-- Loading and error via `SectionLoadState` with Try again; the card holds its
-  space while loading; a failed card never hides Up next.
-- Hidden when signed out, while auth is restoring, with no NHL favorite, and
-  in the AHL view.
-- Record the new cross-feature read (`my-hockey` reads `standings`
-  `useStandingsData`) and the card in `architecture.md`.
+1. **Placement and visibility:** new component files in
+   `features/my-hockey/components/`, rendered by `LandingPage` between the
+   intro and `UpNextStrip`, NHL view only. Hidden when signed out, while
+   auth is restoring, with no NHL favorite, and in the off-season.
+2. **Primary team (pure, unit tested):** the favorite with `isPrimary`, else
+   the first Diehard, else the earliest favorite; NHL favorites only.
+   `FavoriteTeam` gains optional `isPrimary` (missing reads as false).
+3. **Team scheme:** add `@material/material-color-utilities`; a `lib/`
+   helper builds the scheme from the team's `primary` (seed) and `secondary`
+   (custom color) for the current theme and returns stripe, badge, accent,
+   secondary-accent and on-accent colors. A team without `secondary` gets no
+   custom color. Unit tests check AA contrast of accent text on the card
+   surface in both themes for several teams, including dark-colored ones.
+4. **Header:** `TeamLogo` badge, name, W-L-OTL and points, league rank from
+   the standings context, linking to `/team/<triCode>`.
+5. **Next game:** reuse the my-hockey team games fetch and `selectNextGame`;
+   link through `lib/gamePath.ts`; "No games scheduled" when none.
+6. **Odds and mode:** a `my-hockey` API module for
+   `GET /standings/playoff-odds` (shared with TEAMCARD-07) and a pure mode
+   rule in `lib/` (`playoffOdds > 25` → playoff), unit tested at 25 and
+   just above. No odds → no mode body, per the approved "No odds
+   available" behavior.
+7. **Mode body slots** that render nothing until TEAMCARD-03 / -06 fill them.
+8. **Load states:** `SectionLoadState` with Try again; the card holds its
+   space while loading; a failed card never hides Up next.
+9. **Docs:** record the card and the new cross-feature read (`my-hockey`
+   reads `standings` `useStandingsData`) in `architecture.md`.
 
-**Exclusions:** mode content, the primary-team menu item (TEAMCARD-02), the
-second card (TEAMCARD-11).
+**Exclusions:** mode content; the Make primary menu item (TEAMCARD-02); the
+second card (TEAMCARD-11); early-season and in-playoffs behavior (still open).
 
 **Acceptance:** card above Up next for a signed-in user; follows the primary
-or fallback team; team color only on stripe, badge and accents; next game
-link opens the preview or game page; no horizontal scroll at 375; one failed
-fetch shows the card's own error only.
+or fallback team; team color only on stripe, badge and accents in both
+themes; mode follows the odds threshold; next game link opens the preview or
+game page; no horizontal scroll at 375; one failed fetch shows the card's own
+error only.
 
-**Verify:** unit tests for primary resolution, mode rule, scheme/contrast;
-Playwright `react/qa/favorite-team-card.spec.mjs` against a mocked API
-("TEAMCARD-01 Verify: …" titles): placement, hidden states, colors limited to
-stripe/badge, error and retry, 375/1280 light/dark.
+**Verify:** unit tests for primary resolution, mode threshold, scheme and
+contrast; Playwright `react/qa/favorite-team-card.spec.mjs` against a mocked
+API ("TEAMCARD-01 Verify: …" titles): placement, hidden states, odds 25 vs
+26, colors limited to stripe/badge/accents, error and retry, 375/1280
+light/dark.
 
 **Evidence:** none yet.
 

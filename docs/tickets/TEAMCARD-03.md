@@ -4,8 +4,9 @@ Delivery rules: [development workflow](../agent-development.md).
 
 **Status:** IDEA
 
-**Goal:** In tanking mode the card shows the team's draft lottery spot and its
-odds at the first overall pick, from the lottery odds the app already loads.
+**Goal:** In tanking mode (playoff odds 25% or less) the card shows the
+team's draft lottery spot and its odds at the first overall pick, from the
+lottery odds the app already loads.
 
 **Dependencies:** [TEAMCARD-01](TEAMCARD-01.md). No API change.
 

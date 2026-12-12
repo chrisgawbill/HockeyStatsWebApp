@@ -87,20 +87,23 @@ are historical notes, not a second status field.
 | [API-TEAMCARD-01](tickets/API-TEAMCARD-01.md) | Primary favorite team flag (backend) |
 | [API-TEAMCARD-02](tickets/API-TEAMCARD-02.md) | Team prospect data (backend) |
 | [API-TEAMCARD-03](tickets/API-TEAMCARD-03.md) | Player birth dates on the team roster (backend) |
-| [API-TEAMCARD-04](tickets/API-TEAMCARD-04.md) | Simulated playoff odds, seeds and Cup odds (backend) |
+| [API-TEAMCARD-04](tickets/API-TEAMCARD-04.md) | Nightly playoff odds, seeds and Cup odds (backend) |
 | [API-TEAMCARD-05](tickets/API-TEAMCARD-05.md) | Injury data for "who's back" (backend) |
 | [API-TEAMCARD-06](tickets/API-TEAMCARD-06.md) | Trade deadline data source (backend) |
+| [API-TEAMCARD-07](tickets/API-TEAMCARD-07.md) | Rank a team's prospects (backend) |
+| [API-TEAMCARD-08](tickets/API-TEAMCARD-08.md) | Last-10-game totals for young players (backend) |
 | [TEAMCARD-01](tickets/TEAMCARD-01.md) | Favorite team card shell on the home page |
 | [TEAMCARD-02](tickets/TEAMCARD-02.md) | Choose the primary team |
 | [TEAMCARD-03](tickets/TEAMCARD-03.md) | Tanking mode: lottery spot and first-pick odds |
 | [TEAMCARD-04](tickets/TEAMCARD-04.md) | Tanking mode: top prospect |
-| [TEAMCARD-05](tickets/TEAMCARD-05.md) | Tanking mode: young core |
+| [TEAMCARD-05](tickets/TEAMCARD-05.md) | Tanking mode: young core against last season |
 | [TEAMCARD-06](tickets/TEAMCARD-06.md) | Playoff mode: clinch-scenario strip |
 | [TEAMCARD-07](tickets/TEAMCARD-07.md) | Playoff mode: odds, projected seed, first-round opponent, Cup odds |
 | [TEAMCARD-08](tickets/TEAMCARD-08.md) | Playoff mode: "who's back" injury tracker |
 | [TEAMCARD-09](tickets/TEAMCARD-09.md) | "Who's back" on every team page |
-| [TEAMCARD-10](tickets/TEAMCARD-10.md) | Clinched look: badge, Game 1 countdown, Aero style |
+| [TEAMCARD-10](tickets/TEAMCARD-10.md) | Clinched look: Aero badge and Game 1 countdown |
 | [TEAMCARD-11](tickets/TEAMCARD-11.md) | Swipeable second favorite card |
+| [TEAMCARD-12](tickets/TEAMCARD-12.md) | Young core: last-10-games toggle |
 
 ## Dependency outline
 
@@ -135,13 +138,17 @@ API-PWHL-01 + AHL-01 -> PWHL-01
 AERO-03 -> AERO-04 -> AERO-05 -> AERO-06 -> AERO-07
 AERO-06 + AERO-07 -> STYLE-DEDUP-01
 TEAMCARD-01 -> TEAMCARD-03, TEAMCARD-06
+API-TEAMCARD-04 -> TEAMCARD-01 mode body (card ships header + next game without it)
 API-TEAMCARD-01 + TEAMCARD-01 -> TEAMCARD-02
-API-TEAMCARD-02 + TEAMCARD-03 -> TEAMCARD-04
+API-TEAMCARD-02 -> API-TEAMCARD-07
+API-TEAMCARD-02 + API-TEAMCARD-07 + TEAMCARD-03 -> TEAMCARD-04
 API-TEAMCARD-03 + TEAMCARD-03 -> TEAMCARD-05
+API-TEAMCARD-03 -> API-TEAMCARD-08
+API-TEAMCARD-08 + TEAMCARD-05 -> TEAMCARD-12
 API-TEAMCARD-04 + TEAMCARD-06 -> TEAMCARD-07
 API-TEAMCARD-05 + TEAMCARD-07 -> TEAMCARD-08 -> TEAMCARD-09
 TEAMCARD-06 -> TEAMCARD-10
-TEAMCARD-01 accepted + mode tickets -> TEAMCARD-11
+TEAMCARD-01 + mode tickets -> TEAMCARD-11
 API-TEAMCARD-06: source options only, no consumer yet
 ```
 

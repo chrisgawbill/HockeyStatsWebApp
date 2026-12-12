@@ -4,8 +4,8 @@ Delivery rules: [development workflow](../agent-development.md).
 
 **Status:** IDEA
 
-**Goal:** A user can make any NHL favorite team their primary team from the
-favorite star's menu, and the home card follows it.
+**Goal:** A user can choose **Make primary** for any NHL favorite team from
+the favorite star's menu, and the home card follows it. First release.
 
 **Dependencies:** [API-TEAMCARD-01](API-TEAMCARD-01.md) deployed;
 [TEAMCARD-01](TEAMCARD-01.md).
@@ -15,12 +15,13 @@ favorite star's menu, and the home card follows it.
 `react/src/components/FavoriteCategoryMenu.tsx`,
 `features/after-action-reports` favorites API and context.
 
-**Product Owner checkpoint:** the menu wording and position. Recommendation: a
-"Primary team" check item above the tiers, shown for NHL teams only; the
-primary team's card in My Hockey shows a small "Primary" badge.
+**Product Owner checkpoint:** position in the menu. Recommendation: "Make
+primary" above the tiers (shown as "Primary team ✓" when it already is),
+NHL teams only; the primary team's card in My Hockey shows a small
+"Primary" badge.
 
-**Decisions:** 2026-12-12: one primary team sets the theme (Product Owner
-request).
+**Decisions:** 2026-12-12: one primary team sets the theme; add a Make
+primary option now (Product Owner).
 
 **Scope:** API calls `setPrimaryTeam` / `clearPrimaryTeam` (optimistic with
 rollback, like `updateTeamCategory`); the menu item; the badge on the "Your

@@ -14,14 +14,16 @@ parallel).
 **Read:** API-TEAMCARD-04's contract; `react/src/lib/gamePath.ts`
 (`getMatchupPreviewPath`) for the opponent link.
 
-**Product Owner checkpoint:** layout review with real numbers; label wording
-(recommendation: "Simulated", with the simulation time, on Cup odds and
-playoff odds).
+**Product Owner checkpoint:** layout review with real numbers; the estimate
+label wording (recommendation: "Estimates · updated <night>" under the
+row).
 
-**Decisions:** 2026-12-12: playoff odds, projected seed, likely first-round
-opponent and simulated Cup odds (Product Owner request).
+**Decisions (Product Owner, 2026-12-12):** playoff odds, projected seed,
+likely first-round opponent and simulated Cup odds; odds come from the
+API's nightly run, the same for everyone, never simulated in the browser;
+labeled as estimates.
 
-**Scope:** API module and type; a compact stat row (odds, seed, Cup odds) with
+**Scope:** reuse TEAMCARD-01's playoff-odds API module; a compact stat row (odds, seed, Cup odds) with
 accent color on the numbers only; the likely opponent with logo and its
 probability, linking to `/matchup` for the two teams (the existing matchup
 preview, not a new view); odds rounding rules (<1% shown as "<1%", >99% as
