@@ -1,3 +1,4 @@
+import { formatSavePct } from '@/lib/statFormat';
 import type {
   TeamProspect,
   ProspectSeason,
@@ -61,13 +62,20 @@ export function formatProspectDetail({
   return parts.length > 0 ? parts.join(' · ') : null;
 }
 
-/** "1.4 pts/game · 24 GP" for a skater, "24 GP" for a goalie. */
+/**
+ * "1.4 pts/game · 24 GP" for a skater, ".915 SV% · 24 GP" for a goalie
+ * ("24 GP" without a save percentage).
+ */
 function formatSeasonStats(
   season: ProspectSeason,
   position: string | null,
 ): string {
   const gamesPlayed = `${season.gamesPlayed} GP`;
-  if (position === 'G') return gamesPlayed;
+  if (position === 'G') {
+    return typeof season.savePct === 'number'
+      ? `${formatSavePct(season.savePct)} SV% · ${gamesPlayed}`
+      : gamesPlayed;
+  }
   const pointsPerGame = (season.points / season.gamesPlayed).toFixed(1);
   return `${pointsPerGame} pts/game · ${gamesPlayed}`;
 }

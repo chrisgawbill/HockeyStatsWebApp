@@ -7,6 +7,8 @@ export interface ProspectSeason {
   goals: number;
   assists: number;
   points: number;
+  /** A goalie's save percentage as a fraction (0.915); null for skaters. */
+  savePct?: number | null;
 }
 
 /**

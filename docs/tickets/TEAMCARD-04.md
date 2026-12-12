@@ -55,17 +55,20 @@ API-TEAMCARD-07's fields (`rank`, `score`, `rankBasis`, `alwaysListed`,
 `currentSeason`, `nhlEquivalentPoints`) are typed as optional and read when
 present.
 
-**PM choices pending Product Owner confirmation:**
+**Decisions (Product Owner, 2026-12-12, after the first build):**
 
-- Until API-TEAMCARD-07 deploys the section renders nothing (an unranked
-  list is treated like an empty one), since the frontend must not rank.
-- Row layout: name; "C · London Knights · OHL" (position, club, league);
-  stat line "1.4 pts/game · 25 GP" for skaters (one decimal, as in the
-  design's example; the league moved to the detail line so it is not shown
-  twice), "12 GP" for goalies (`currentSeason` carries no save percentage),
-  "No. 7 pick, 2026" without games this season. No rank number is shown;
-  the list is ordered.
-- No "NHL equivalent" number (the ticket's recommendation).
+- Until API-TEAMCARD-07 deploys the section stays hidden (an unranked list
+  is treated like an empty one); no interim draft-order list.
+- Goalies show their save percentage: API-TEAMCARD-07's `currentSeason`
+  gains `savePct`, and the goalie line reads ".915 SV% · 12 GP" ("12 GP"
+  while `savePct` is missing).
+- No "NHL equivalent" number in the first release.
+
+**PM layout (accepted with the above):** name; "C · London Knights · OHL"
+(position, club, league); "1.4 pts/game · 25 GP" for skaters (one decimal,
+as in the design's example; the league sits on the detail line so it is not
+shown twice); "No. 7 pick, 2026" without games this season. No rank number;
+the list is ordered.
 
 **Evidence:**
 

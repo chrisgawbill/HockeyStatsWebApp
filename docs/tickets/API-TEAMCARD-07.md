@@ -37,6 +37,8 @@ API-TEAMCARD-02's recorded payload shapes.
   played.
 - The card lists the top 5. Clients show real stats; an "NHL equivalent"
   number is optional.
+- 2026-12-12: `currentSeason` also carries goalies' save percentage
+  (`savePct`), so the card can show it (from TEAMCARD-04's review).
 
 **Scope:**
 
@@ -60,8 +62,10 @@ API-TEAMCARD-02's recorded payload shapes.
    flag.
 4. **Contract:** each prospect gains `rank`, `score`, `rankBasis`
    (`draftPosition` | `performance`), `alwaysListed`, `currentSeason`
-   (`{ league, gamesPlayed, goals, assists, points }` or `null`, the real
-   stats) and optional `nhlEquivalentPoints` (per 82 games, or `null`); the
+   (`{ league, gamesPlayed, goals, assists, points, savePct }` or `null`,
+   the real stats; `savePct` is the goalie's save percentage as a fraction,
+   e.g. 0.915, from the landing's `savePctg`, and `null` for skaters or when
+   the source lacks it) and optional `nhlEquivalentPoints` (per 82 games, or `null`); the
    list is sorted by `rank`. Computed during the weekly refresh.
 
 **Exclusions:** no keyed sources; no change to the refresh schedule; the

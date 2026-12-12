@@ -79,12 +79,13 @@ describe('formatProspectStatLine', () => {
     );
   });
 
-  it('shows only games played for a goalie', () => {
-    expect(
-      formatProspectStatLine(
-        prospect(1, { position: 'G', currentSeason: season }),
-      ),
-    ).toBe('24 GP');
+  it('shows a goalie’s save percentage, or only games played without one', () => {
+    const goalie = (savePct?: number | null) =>
+      prospect(1, { position: 'G', currentSeason: { ...season, savePct } });
+
+    expect(formatProspectStatLine(goalie(0.915))).toBe('.915 SV% · 24 GP');
+    expect(formatProspectStatLine(goalie(null))).toBe('24 GP');
+    expect(formatProspectStatLine(goalie())).toBe('24 GP');
   });
 
   it('shows the draft slot without games this season', () => {

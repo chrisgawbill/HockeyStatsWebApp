@@ -1118,6 +1118,7 @@ test.describe('top prospects', () => {
           goals: 0,
           assists: 1,
           points: 1,
+          savePct: 0.915,
         },
       }),
       rankedProspect(3, 'Cal Cole', {
@@ -1171,7 +1172,7 @@ test.describe('top prospects', () => {
       await expect(prospectRows(page).nth(1)).toContainText(
         'G · Rockford IceHogs · AHL',
       );
-      await expect(prospectRows(page).nth(1)).toContainText('12 GP');
+      await expect(prospectRows(page).nth(1)).toContainText('.915 SV% · 12 GP');
       await expect(prospectRows(page).nth(1)).not.toContainText('pts/game');
       await expect(prospectRows(page).nth(4)).toContainText('No. 7 pick, 2026');
       await expect(prospectsSection(page)).toContainText('Updated Dec 7');
