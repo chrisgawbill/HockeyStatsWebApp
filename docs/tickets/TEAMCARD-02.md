@@ -24,8 +24,8 @@ NHL teams only; the primary team's card in My Hockey shows a small
 primary option now (Product Owner). API-TEAMCARD-01 merged in HockeyStatsAPI
 (PUT/DELETE `/api/favorites/:triCode/primary`, NHL only, 409 for AHL).
 
-**PM choices pending Product Owner confirmation (built to the
-recommendation):** "Make primary" is a full-width toggle above the tiers that
+**Built to the recommendation; Product Owner 2026-12-12: merge as built,
+and keep pressing "Primary team ✓" to clear the flag:** "Make primary" is a full-width toggle above the tiers that
 saves at once and closes the menu, like Unfavorite; on the primary team it
 reads "Primary team ✓" (pressed) and pressing it clears the flag, so the card
 falls back per TEAMCARD-01. The "Your teams" card shows a "Primary" pill (the
@@ -59,7 +59,8 @@ against a mocked API for set, switch, failure, and menu keyboard use.
   primary, hidden for AHL and an older API): 42 of 42 in the file pass in a
   local Playwright run against a production build with unmatched API calls
   answering 404 (not Spotter). Spotter run: NOT RUN (branch not pushed).
-- Product Owner review of the menu position: pending (screenshots at 375,
-  light and dark).
+- Product Owner, 2026-12-12: merge to main without the Spotter run. The
+  ticket stays ACTIVE until Spotter passes and the live check against the
+  deployed API is done.
 
 **Release follow-ups:** live check against the deployed API.
