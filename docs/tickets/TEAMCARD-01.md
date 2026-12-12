@@ -110,10 +110,18 @@ retry, 375/1280 light/dark.
   PASS; `pnpm test` PASS (76 files, 394 tests; new unit tests for primary
   resolution, mode threshold and eliminated override, odds label, off-season,
   scheme and contrast); `pnpm format:check` PASS; `pnpm build` PASS.
-- `qa/favorite-team-card.spec.mjs`: syntax checked; Spotter run NOT RUN yet.
+- `qa/favorite-team-card.spec.mjs`: syntax checked. Spotter run NOT RUN:
+  skipped at the Product Owner's call (2026-12-12) to merge without it.
 - Lottery end: no NHL API field marks the lottery as run, so
   `lib/draftLotteryDates.ts` (per-season date) is used; the 2025-26 date
   must be confirmed.
-- Product Owner experiential review: pending.
+- Product Owner experiential review: pending. Choices still open from the
+  screenshots: the fidelity scheme for black-primary teams (PIT, BOS, OTT);
+  the darker tonal shade for pale secondaries (PIT gold); the Lottery chip
+  without odds for a team eliminated before the playoffs; hiding the card
+  when a past season is selected; calling the odds endpoint before
+  API-TEAMCARD-04 deploys (a 404 gives the neutral card).
+- Merged to main without the Spotter run or the experiential review, at the
+  Product Owner's call (2026-12-12); the ticket stays ACTIVE until both.
 
 **Release follow-ups:** none.
