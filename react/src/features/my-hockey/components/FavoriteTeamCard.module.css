@@ -179,6 +179,84 @@
   outline-offset: 2px;
 }
 
+/* TEAMCARD-04: tanking mode's top prospects. */
+.prospects {
+  margin-top: var(--ds-space-3);
+  border-top: 1px solid var(--color-divider);
+  padding-top: var(--ds-space-2);
+}
+
+.prospectsHeading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--ds-space-2);
+}
+
+.prospectsTitle {
+  composes: ds-overline from global;
+  margin: 0;
+}
+
+.prospectsUpdated {
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs);
+}
+
+.prospectList {
+  display: grid;
+  gap: var(--ds-space-2);
+  margin: var(--ds-space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.prospectRow {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-2);
+  min-width: 0;
+}
+
+.prospectHeadshot {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--color-bg);
+  object-fit: cover;
+}
+
+.prospectText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.prospectName {
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.prospectDetail,
+.prospectStats {
+  overflow: hidden;
+  font-size: var(--text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.prospectDetail {
+  color: var(--color-text-secondary);
+}
+
+.prospectStats {
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+}
+
 .clinchStrip {
   display: flex;
   align-items: baseline;

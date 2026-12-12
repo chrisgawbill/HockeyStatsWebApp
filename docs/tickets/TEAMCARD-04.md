@@ -2,7 +2,8 @@
 
 Delivery rules: [development workflow](../agent-development.md).
 
-**Status:** IDEA
+**Status:** BLOCKED on API-TEAMCARD-07 for release (frontend built
+2026-12-12; the section stays hidden until the API ranks prospects)
 
 **Goal:** In tanking mode the card lists the team's top 5 prospects (last
 year's first-round picks always among them), each with headshot, name, position, current team
@@ -44,6 +45,43 @@ rather than shown as blanks.
 fields; Playwright with a mocked prospects response (a first-rounder with no
 games, a performance-ranked prospect), an empty list and a failure.
 
-**Evidence:** none yet.
+**API contract as merged (HockeyStatsAPI 5d37f1e, API-TEAMCARD-02):**
+`{ updatedAt, prospects: [{ playerId, name, position, birthDate, headshot,
+currentTeam, currentLeague, draftYear, draftRound, draftOverall, draftDate }] }`,
+forwards then defensemen then goalies, unranked. `draftDate` is always null
+in practice; `currentTeam` is the club with the most regular-season games in
+the latest season; UTA, DET and VAN have no prospects now (empty list).
+API-TEAMCARD-07's fields (`rank`, `score`, `rankBasis`, `alwaysListed`,
+`currentSeason`, `nhlEquivalentPoints`) are typed as optional and read when
+present.
+
+**PM choices pending Product Owner confirmation:**
+
+- Until API-TEAMCARD-07 deploys the section renders nothing (an unranked
+  list is treated like an empty one), since the frontend must not rank.
+- Row layout: name; "C · London Knights · OHL" (position, club, league);
+  stat line "1.4 pts/game · 25 GP" for skaters (one decimal, as in the
+  design's example; the league moved to the detail line so it is not shown
+  twice), "12 GP" for goalies (`currentSeason` carries no save percentage),
+  "No. 7 pick, 2026" without games this season. No rank number is shown;
+  the list is ordered.
+- No "NHL equivalent" number (the ticket's recommendation).
+
+**Evidence:**
+
+- Branch `feature/team-card-prospects` from main ee9e14c.
+- Repo checks (`react/`): `pnpm tsc` PASS; `pnpm test` PASS (79 files, 439
+  tests; new tests for row selection, the stat line, missing fields and the
+  updated date); `pnpm format:check` PASS; `pnpm build` PASS.
+- `qa/favorite-team-card.spec.mjs`, four "TEAMCARD-04 Verify:" tests (five
+  in rank order with a first-rounder that has no games and a
+  performance-ranked list, goalie and missing fields, fewer rows, empty /
+  unranked / failed list hidden without a card error, no request in playoff
+  mode): 41 of 41 in the file pass in a local Playwright run against a
+  production build with unmatched API calls answering 404 (not Spotter).
+  Spotter run: NOT RUN (branch not pushed). Real data: NOT RUN (ranking not
+  deployed).
+- Product Owner screenshots: pending (local 375px light and dark captured
+  with mocked ranked data).
 
 **Release follow-ups:** none.

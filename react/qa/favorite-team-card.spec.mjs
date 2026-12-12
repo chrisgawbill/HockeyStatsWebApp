@@ -171,11 +171,12 @@ function playoffOdds(entries) {
 }
 
 /**
- * Synthetic standings, schedules and odds. Returns the state the routes read,
- * so a test can change it before a reload: `failing` holds the paths that
- * answer 500; odds of null answer 404 (API-TEAMCARD-04 not deployed);
- * league games of null fall through to the recorded season schedule;
- * `requested` lists the paths asked for.
+ * Synthetic standings, schedules, odds and prospects. Returns the state the
+ * routes read, so a test can change it before a reload: `failing` holds the
+ * paths that answer 500; odds of null answer 404 (API-TEAMCARD-04 not
+ * deployed); league games of null fall through to the recorded season
+ * schedule; a team missing from `prospects` has an empty list; `requested`
+ * lists the paths asked for.
  */
 async function routeHockeyApi(
   page,
@@ -184,6 +185,7 @@ async function routeHockeyApi(
     schedules = {},
     odds = null,
     leagueGames = null,
+    prospects = {},
   } = {},
 ) {
   const api = {
@@ -191,6 +193,7 @@ async function routeHockeyApi(
     schedules,
     odds,
     leagueGames,
+    prospects,
     failing: new Set(),
     requested: [],
   };
@@ -209,6 +212,15 @@ async function routeHockeyApi(
     }
     if (path === '/schedule/' && api.leagueGames) {
       return route.fulfill({ json: { games: api.leagueGames } });
+    }
+    const teamProspects = path.match(/^\/team\/prospects\/([A-Z]{3})$/);
+    if (teamProspects) {
+      return route.fulfill({
+        json: api.prospects[teamProspects[1]] ?? {
+          updatedAt: null,
+          prospects: [],
+        },
+      });
     }
     const schedule = path.match(/^\/team\/schedule\/([A-Z]{3})$/);
     if (schedule) {
@@ -350,11 +362,13 @@ async function routeTankingTeam(
     rank = 29,
     odds = 12,
     standingsBody = standings({ triCode: 'TBL', rank, record: [8, 15, 3] }),
+    prospects = {},
   } = {},
 ) {
   await routeAccountApi(context, [favoriteTeam('TBL')]);
   return routeHockeyApi(page, {
     standingsBody,
+    prospects,
     schedules: {
       TBL: [
         scheduleGame(2026020391, '2026-12-10T00:00:00Z', 'TBL', 'MTL', [2, 3]),
@@ -1041,3 +1055,205 @@ for (const width of [375, 1280]) {
     });
   }
 }
+
+// TEAMCARD-04: tanking mode's top prospects, from the ranked prospects route
+// (API-TEAMCARD-02 with API-TEAMCARD-07's ranking fields).
+test.describe('top prospects', () => {
+  test.use({ viewport: { width: 1280, height: 900 } });
+
+  /** One ranked prospect as `/team/prospects/:triCode` returns it. */
+  function rankedProspect(rank, name, overrides = {}) {
+    return {
+      playerId: 8480000 + rank,
+      name,
+      position: 'C',
+      birthDate: '2006-05-01',
+      headshot: null,
+      currentTeam: 'London Knights',
+      currentLeague: 'OHL',
+      draftYear: 2025,
+      draftRound: 2,
+      draftOverall: 50 + rank,
+      draftDate: null,
+      rank,
+      score: 100 - rank,
+      rankBasis: 'performance',
+      alwaysListed: false,
+      currentSeason: {
+        league: 'OHL',
+        gamesPlayed: 20,
+        goals: 10,
+        assists: 18,
+        points: 28,
+      },
+      nhlEquivalentPoints: null,
+      ...overrides,
+    };
+  }
+
+  /**
+   * Tampa Bay's eight prospects: last year's No. 7 pick (no games yet, ranked
+   * 7th), a goalie, a prospect with no club or league, and five ranked on
+   * performance.
+   */
+  const TAMPA_PROSPECTS = {
+    updatedAt: '2026-12-07T15:00:00.000Z',
+    prospects: [
+      rankedProspect(1, 'Alex Arnold', {
+        currentSeason: {
+          league: 'OHL',
+          gamesPlayed: 25,
+          goals: 15,
+          assists: 20,
+          points: 35,
+        },
+      }),
+      rankedProspect(2, 'Ben Brooks', {
+        position: 'G',
+        currentTeam: 'Rockford IceHogs',
+        currentLeague: 'AHL',
+        currentSeason: {
+          league: 'AHL',
+          gamesPlayed: 12,
+          goals: 0,
+          assists: 1,
+          points: 1,
+        },
+      }),
+      rankedProspect(3, 'Cal Cole', {
+        position: 'D',
+        currentTeam: null,
+        currentLeague: null,
+      }),
+      rankedProspect(4, 'Dan Diaz', { position: 'L' }),
+      rankedProspect(5, 'Eli Evans'),
+      rankedProspect(6, 'Finn Ford'),
+      rankedProspect(7, 'Gus Gray', {
+        draftYear: 2026,
+        draftRound: 1,
+        draftOverall: 7,
+        rankBasis: 'draftPosition',
+        alwaysListed: true,
+        currentSeason: null,
+      }),
+      rankedProspect(8, 'Hal Hart'),
+    ],
+  };
+
+  const prospectsSection = (page) =>
+    teamCard(page).getByRole('region', { name: 'Top prospects' });
+  const prospectRows = (page) => prospectsSection(page).getByRole('listitem');
+
+  signedInTest(
+    'TEAMCARD-04 Verify: five prospects in rank order with every first-rounder and real stats',
+    async ({ page, context }) => {
+      await routeTankingTeam(page, context, {
+        prospects: { TBL: TAMPA_PROSPECTS },
+      });
+      await openHome(page);
+
+      await expect(prospectRows(page)).toHaveCount(5);
+      await expect(
+        prospectRows(page).locator('span[class*="prospectName"]'),
+      ).toHaveText([
+        'Alex Arnold',
+        'Ben Brooks',
+        'Cal Cole',
+        'Dan Diaz',
+        'Gus Gray',
+      ]);
+      await expect(prospectRows(page).nth(0)).toContainText(
+        'C · London Knights · OHL',
+      );
+      await expect(prospectRows(page).nth(0)).toContainText(
+        '1.4 pts/game · 25 GP',
+      );
+      await expect(prospectRows(page).nth(1)).toContainText(
+        'G · Rockford IceHogs · AHL',
+      );
+      await expect(prospectRows(page).nth(1)).toContainText('12 GP');
+      await expect(prospectRows(page).nth(1)).not.toContainText('pts/game');
+      await expect(prospectRows(page).nth(4)).toContainText('No. 7 pick, 2026');
+      await expect(prospectsSection(page)).toContainText('Updated Dec 7');
+    },
+  );
+
+  signedInTest(
+    'TEAMCARD-04 Verify: missing fields are left out and a missing headshot shows the default mug',
+    async ({ page, context }) => {
+      await routeTankingTeam(page, context, {
+        prospects: { TBL: TAMPA_PROSPECTS },
+      });
+      await openHome(page);
+
+      const noClubRow = prospectRows(page).nth(2);
+      await expect(noClubRow).toContainText('Cal Cole');
+      await expect(
+        noClubRow.locator('span[class*="prospectDetail"]'),
+      ).toHaveText('D');
+      await expect(noClubRow).not.toContainText('null');
+      await expect(noClubRow).not.toContainText('undefined');
+      await expect(noClubRow.locator('img')).toHaveAttribute(
+        'src',
+        'https://assets.nhle.com/mugs/nhl/skater/default.png',
+      );
+    },
+  );
+
+  signedInTest(
+    'TEAMCARD-04 Verify: fewer prospects show fewer rows; an empty, unranked or failed list hides the section without a card error',
+    async ({ page, context }) => {
+      const api = await routeTankingTeam(page, context, {
+        prospects: {
+          TBL: {
+            updatedAt: TAMPA_PROSPECTS.updatedAt,
+            prospects: TAMPA_PROSPECTS.prospects.slice(0, 2),
+          },
+        },
+      });
+      await openHome(page);
+      await expect(prospectRows(page)).toHaveCount(2);
+
+      const unranked = TAMPA_PROSPECTS.prospects.map(
+        ({ rank, score, rankBasis, alwaysListed, ...prospect }) => prospect,
+      );
+      const hiddenCases = [
+        { updatedAt: null, prospects: [] },
+        { updatedAt: TAMPA_PROSPECTS.updatedAt, prospects: unranked },
+        'failing',
+      ];
+      const countProspectRequests = () =>
+        api.requested.filter((path) => path === '/team/prospects/TBL').length;
+      for (const hiddenCase of hiddenCases) {
+        if (hiddenCase === 'failing') api.failing.add('/team/prospects/TBL');
+        else api.prospects.TBL = hiddenCase;
+        const requestsBefore = countProspectRequests();
+        await page.reload();
+        await expect(teamCard(page)).toContainText('odds at No. 1');
+        await expect
+          .poll(countProspectRequests)
+          .toBeGreaterThan(requestsBefore);
+        await expect(prospectsSection(page)).toHaveCount(0);
+        await expect(
+          teamCard(page).getByRole('button', { name: 'Try again' }),
+        ).toHaveCount(0);
+      }
+    },
+  );
+
+  signedInTest(
+    'TEAMCARD-04 Verify: playoff mode does not ask for prospects',
+    async ({ page, context }) => {
+      await routeAccountApi(context, [favoriteTeam('TOR')]);
+      const api = await routeHockeyApi(page, {
+        schedules: { TOR: MID_SEASON_GAMES },
+        odds: playoffOdds({ TOR: 80 }),
+        prospects: { TOR: TAMPA_PROSPECTS },
+      });
+      await openHome(page);
+      await expect(modeChip(page)).toBeVisible();
+      await expect(prospectsSection(page)).toHaveCount(0);
+      expect(api.requested).not.toContain('/team/prospects/TOR');
+    },
+  );
+});
