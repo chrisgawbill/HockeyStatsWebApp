@@ -1499,10 +1499,10 @@ test.describe('top prospects', () => {
   );
 });
 
-// TEAMCARD-08: "who's back" on every card (playoff, tanking and neutral),
+// TEAMCARD-08: "Injuries" on every card (playoff, tanking and neutral),
 // from `/team/injuries/:triCode` (API-TEAMCARD-05). The clock is pinned to
 // Dec 12 in Toronto.
-test.describe("who's back", () => {
+test.describe('injuries', () => {
   test.use({ viewport: { width: 1280, height: 900 } });
 
   function injury(name, overrides = {}) {
@@ -1551,7 +1551,7 @@ test.describe("who's back", () => {
   }
 
   const whosBack = (page) =>
-    teamCard(page).getByRole('region', { name: "Who's back" });
+    teamCard(page).getByRole('region', { name: 'Injuries' });
 
   signedInTest(
     'TEAMCARD-08 Verify: the card lists up to three injured players, soonest back first, with status in words',
@@ -1608,7 +1608,7 @@ test.describe("who's back", () => {
   );
 
   signedInTest(
-    "TEAMCARD-08 Verify: tanking-mode and neutral cards show who's back too",
+    'TEAMCARD-08 Verify: tanking-mode and neutral cards show injuries too',
     async ({ page, context }) => {
       const api = await routeTankingTeam(page, context);
       api.injuries.TBL = TORONTO_INJURIES;

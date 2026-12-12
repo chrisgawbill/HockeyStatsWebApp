@@ -21,7 +21,7 @@ first release, as a section under the roster for now. Moving it near the top
 is a future idea for a later team page redo (design, Future ideas); not in
 this ticket.
 
-**Scope:** render `components/WhosBack` in a "Who's back" section directly
+**Scope:** render `components/WhosBack` (heading "Injuries", per TEAMCARD-08) in a section directly
 under the roster on `TeamPage`, with its own anchor, for NHL teams with a
 teams-API call for injuries; its own loading/error state; hidden in the
 AHL/PWHL views.
