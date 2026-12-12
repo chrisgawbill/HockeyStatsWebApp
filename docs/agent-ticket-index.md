@@ -105,6 +105,7 @@ are historical notes, not a second status field.
 | [TEAMCARD-11](tickets/TEAMCARD-11.md) | Second favorite as a slim strip |
 | [TEAMCARD-12](tickets/TEAMCARD-12.md) | Young core: last-10-games toggle |
 | [TEAMCARD-13](tickets/TEAMCARD-13.md) | Playoff series card |
+| [HOME-HUB-01](tickets/HOME-HUB-01.md) | Home becomes your teams across leagues; a Leagues page (idea) |
 
 ## Dependency outline
 
@@ -151,6 +152,7 @@ API-TEAMCARD-05 + TEAMCARD-07 -> TEAMCARD-08 -> TEAMCARD-09
 TEAMCARD-06 -> TEAMCARD-10 -> TEAMCARD-13
 TEAMCARD-01 + mode tickets -> TEAMCARD-11
 API-TEAMCARD-06: source options only, no consumer yet
+HOME-HUB-01 (idea; split pending Product Owner answers) -> HOME-HUB-02..04, TEAMCARD-01, PWHL-01, API-PWHL-02
 ```
 
 ON2-09A may run early using the existing game; it gates production presentation
