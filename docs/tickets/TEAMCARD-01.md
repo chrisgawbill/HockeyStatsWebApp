@@ -17,7 +17,7 @@ card shows the header and next game only. Every other TEAMCARD ticket builds
 on this one.
 
 **Read:** [design](../favorite-team-card-design.md) (Experience, Styling,
-Already in the app, Code placement, decisions 1-6, 12 and 14, Still open);
+Already in the app, Code placement, decisions 1-6, 12, 14, 17 and 18);
 [architecture](../architecture.md) headings "My Hockey (FEED-01)", "Home
 sections load on their own (HOME-LOAD-01)", "Game previews on /matchup
 (PREVIEW-01)"; sources `react/src/app/LandingPage.tsx`,
@@ -25,9 +25,7 @@ sections load on their own (HOME-LOAD-01)", "Game previews on /matchup
 `features/my-hockey/utils/feedSelection.ts`, `lib/teamColor.ts`,
 `lib/teamListData.ts`, `features/standings/hooks/StandingsContext.tsx`.
 
-**Product Owner checkpoint:** before the affected work: "Off-season start
-for a team that misses the playoffs" and "When projections becomes
-estimates" (design, Still open). Experiential
+**Product Owner checkpoint:** Experiential
 review before closing: 375 and 1280 screenshots, light and dark, for a
 tanking team and a playoff team, including where the secondary accent
 appears (proposed at this review).
@@ -38,7 +36,9 @@ favorite, until API-TEAMCARD-01 deploys); mode by simulated playoff odds,
 over 25% playoff, exactly 25% or less tanking; from opening night the odds
 are used as they are, labeled as projections; no odds → a neutral card;
 hidden in the team's off-season (from its elimination or Cup win until
-opening night);
+opening night; a team that misses the playoffs is hidden from its
+elimination too); "Projections" becomes "Estimates" after the team's 10th
+game;
 `@material/material-color-utilities` with the stored primary as the seed and
 the stored secondary as a custom accent on chips and progress bars (tonal
 fallback when too pale); team color only on the stripe, badge and small
@@ -52,8 +52,9 @@ surface with team color on the same set.
    intro and `UpNextStrip`, NHL view only. Hidden when signed out, while
    auth is restoring, with no NHL favorite, and in the team's off-season
    (pure, unit-tested rule: after its last playoff game as the eliminated
-   team or Cup winner, until the next regular season's first game; the
-   start for a team that misses the playoffs per the open item).
+   team or Cup winner, or from the NHL standings' eliminated indicator for
+   a team that misses the playoffs, until the next regular season's first
+   game).
 2. **Primary team (pure, unit tested):** the favorite with `isPrimary`, else
    the first Diehard, else the earliest favorite; NHL favorites only.
    `FavoriteTeam` gains optional `isPrimary` (missing reads as false).
@@ -72,8 +73,8 @@ surface with team color on the same set.
 6. **Odds and mode:** a `my-hockey` API module for
    `GET /standings/playoff-odds` (shared with TEAMCARD-07) and a pure mode
    rule in `lib/` (`playoffOdds > 25` → playoff), unit tested at 25 and
-   just above. Early in the season the odds carry a "Projection" label
-   (until the open item's cut-off). No odds → the **neutral card**: header
+   just above. The odds carry a "Projections" label through the team's
+   10th game and "Estimates" from the 11th (unit tested at 10 and 11). No odds → the **neutral card**: header
    and next game, no mode body or mode tag.
 7. **Mode body slots** that render nothing until TEAMCARD-03 / -06 fill them.
 8. **Load states:** `SectionLoadState` with Try again; the card holds its

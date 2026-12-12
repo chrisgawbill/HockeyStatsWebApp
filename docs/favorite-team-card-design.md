@@ -6,9 +6,9 @@ what the card should do. Current behavior lives in
 [architecture](architecture.md) once each ticket ships.
 
 **Status:** IDEA. Requested by the Product Owner 2026-12-12; open questions
-decided 2026-12-12 in two rounds (see
-[Product Owner decisions](#product-owner-decisions)); the few items under
-[Still open](#still-open) remain. Recording
+decided 2026-12-12 in three rounds (see
+[Product Owner decisions](#product-owner-decisions)); the PM defaults under
+[Still open](#still-open) are confirmed at the named reviews. Recording
 this design does not start any ticket.
 
 ## Experience
@@ -46,7 +46,8 @@ the team's colors without being loud.
   lottery data.
 - Top prospect: name, position, current team/league and their real stats
   (for example "1.4 pts/game · OHL"), ranked by the API's blended score
-  (decision 7). Last year's first-round picks are always on the list.
+  (decision 7). The card lists the top 5; last year's first-round picks are
+  always on the list.
 - Young core: the team's under-23 players and their growth against last
   season, with a toggle to compare their last 10 games with their own
   season average.
@@ -143,7 +144,7 @@ generation (material-color-utilities) lives in `lib/`.
 
 ## Product Owner decisions
 
-Decided by the Product Owner 2026-12-12 in two rounds (relayed from a linked
+Decided by the Product Owner 2026-12-12 in three rounds (relayed from a linked
 session). Tickets carry these forward; do not reopen them.
 
 1. **Primary team:** add a **Make primary** option now. It needs the API
@@ -183,34 +184,37 @@ session). Tickets carry these forward; do not reopen them.
 15. **Second card:** a slim strip with logo, record, mode tag (for example
     "Playoff race" or "Lottery") and one stat.
 16. **Team-page "who's back":** a section under the roster for now.
+17. **Off-season for teams that miss the playoffs:** starts at elimination,
+    the same as playoff teams (not after the lottery). Elimination is the
+    NHL standings' eliminated indicator.
+18. **Projections label:** "Projections" switches to "Estimates" after the
+    team's 10th game.
+19. **First-year prospects:** scored mostly by draft position, with stats
+    phased in.
+20. **Goalie prospects:** scored by save percentage, with a minimum of games
+    played.
+21. **Equivalency table:** Rob Vollman's NHLe.
+22. **Prospects on the card:** the top 5.
+23. **Second strip:** shows playoff odds in playoff mode or the lottery spot
+    in tanking mode; tapping it opens that team's page.
 
 Earlier decisions: injury and trade deadline sources are still the Product
 Owner's pick from the options listed in API-TEAMCARD-05 and API-TEAMCARD-06.
 
 ### Still open
 
-Each has a PM recommendation; affected tickets wait on them only where they
-say so.
+PM defaults, applied unless the Product Owner changes them at the named
+review:
 
-- **Off-season start for a team that misses the playoffs:** "elimination"
-  could mean being knocked out of the playoff race, which would hide the
-  card while it is still in tanking mode. *Recommend:* for those teams the
-  off-season starts after the draft lottery draw, so the lottery spot stays
-  visible to the end.
-- **When "projections" becomes "estimates":** *Recommend:* after the team's
-  10th game.
-- **Blended score details:** how draft position and performance combine for
-  a prospect in their first year, and what goalies are scored by.
-  *Recommend:* first-year prospects score from draft position only; older
-  skaters from NHL-equivalent points per game; goalies from draft position
-  until a goalie measure is approved.
-- **Which equivalency table:** the API agent lists published tables with
-  their source and date; the Product Owner picks one.
-- **How many prospects the card lists:** *Recommend:* the top one, plus any
-  of last year's first-rounders, up to 3.
-- **Second strip's stat and tap:** *Recommend:* playoff odds in playoff
-  mode, lottery odds in tanking mode, series score in the playoffs; tapping
-  the strip opens that team's page.
+- **Strip stat during the playoffs:** the series score (TEAMCARD-11
+  screenshots).
+- **Goalie minimum games:** 10 games in the current league; fewer uses the
+  first-year rule (API-TEAMCARD-07 sample review).
+- **Phase-in weights for first-year stats:** the stats' share grows with
+  games played, reaching half the score at about 40 games; exact weights
+  proposed with the samples (API-TEAMCARD-07 sample review).
+- **Leagues missing from Vollman's table:** scored by draft position
+  (API-TEAMCARD-07 sample review).
 
 ## Future ideas
 

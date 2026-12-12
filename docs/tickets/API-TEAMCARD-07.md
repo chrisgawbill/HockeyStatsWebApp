@@ -12,15 +12,16 @@ top prospect and last year's first-round picks.
 per-player details). Owned by HockeyStatsAPI (copy before starting). Blocks
 [TEAMCARD-04](TEAMCARD-04.md).
 
-**Read:** [design decisions 7-8 and Still open](../favorite-team-card-design.md#product-owner-decisions)
-("Blended score details", "Which equivalency table");
+**Read:** [design decisions 7-8, 19-22 and Still open](../favorite-team-card-design.md#product-owner-decisions)
+(PM defaults for goalie minimum games, phase-in weights and leagues
+missing from the table);
 API-TEAMCARD-02's recorded payload shapes.
 
 **Product Owner checkpoint:**
 
-- Before coding the score: the two open items above. Step 2 lists published
-  NHL equivalency tables for the Product Owner to pick from.
-- Before release: ranked lists for three teams on real data.
+- Before release: ranked lists for three teams on real data, with the PM
+  defaults (goalie minimum, phase-in weights, uncovered leagues) shown so
+  the Product Owner can confirm or change them.
 
 **Decisions (Product Owner, 2026-12-12):**
 
@@ -28,8 +29,13 @@ API-TEAMCARD-02's recorded payload shapes.
 - One blended score ranks every prospect. Last year's first-round picks are
   always on the list; after their first year a prospect's score is
   performance based.
-- League adjustment uses a published NHL equivalency table, behind the
-  scenes for ranking only. Clients show real stats; an "NHL equivalent"
+- League adjustment uses Rob Vollman's NHLe, behind the scenes for ranking
+  only.
+- First-year prospects are scored mostly by draft position, with stats
+  phased in.
+- Goalie prospects are scored by save percentage, with a minimum of games
+  played.
+- The card lists the top 5. Clients show real stats; an "NHL equivalent"
   number is optional.
 
 **Scope:**
@@ -40,13 +46,17 @@ API-TEAMCARD-02's recorded payload shapes.
    how are leagues named? Check five prospects across leagues. Leagues
    without coverage are listed; their prospects fall back per the approved
    score rule.
-2. **Equivalency table:** list published NHL equivalency (NHLe) tables with
-   author, date and the leagues they cover; after the Product Owner's pick,
-   store the chosen factors in API configuration (not code) with their
-   source, mapped to the NHL API's league names. Do not invent factors.
-3. **Blended score (pure function, unit tested):** per the decisions and the
-   approved details; "first year" means within 365 days of the prospect's
-   draft date. Last year's first-round picks get an `alwaysListed: true`
+2. **Equivalency table:** store Rob Vollman's NHLe factors in API
+   configuration (not code), with the publication and date used, mapped to
+   the NHL API's league names. Record which leagues it lacks; those score by
+   draft position. Do not invent factors.
+3. **Blended score (pure function, unit tested):** one scale for every
+   prospect. First year (within 365 days of the draft date): mostly draft
+   position, with stats phased in by games played (PM default: stats reach
+   half the score at about 40 games). After that: skaters by NHLe-adjusted
+   points per game; goalies by save percentage with at least 10 games in the
+   current league (PM default), fewer games falling back to the first-year
+   rule. Undrafted prospects score from stats only. Last year's first-round picks get an `alwaysListed: true`
    flag.
 4. **Contract:** each prospect gains `rank`, `score`, `rankBasis`
    (`draftPosition` | `performance`), `alwaysListed`, `currentSeason`
@@ -58,8 +68,9 @@ API-TEAMCARD-02's recorded payload shapes.
 equivalency factors are never exposed as the main stat.
 
 **Acceptance:** on fixtures: a first-year first-rounder is listed and scored
-by draft position; an older prospect is scored by performance; an uncovered
-league and a goalie follow the approved fallback; an undrafted prospect gets a
+mostly by draft position; stats move a first-year score as games grow; an
+older prospect is scored by performance; a goalie under the minimum and an
+uncovered league fall back; an undrafted prospect gets a
 score; `currentSeason` holds unadjusted numbers.
 
 **Verify:** score unit tests on fixtures for each case; mapper test for

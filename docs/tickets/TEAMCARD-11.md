@@ -11,24 +11,25 @@ race" or "Lottery") and one stat, in that team's own colors.
 **Dependencies:** [TEAMCARD-01](TEAMCARD-01.md). Run after the mode tickets
 that edit the card's shell, not in parallel with them.
 
-**Read:** [design decisions 11 and 15, Still open](../favorite-team-card-design.md#product-owner-decisions)
-("Second strip's stat and tap"); `components/TeamLogo`; TEAMCARD-01's mode
+**Read:** [design decisions 11, 15 and 23, Still open](../favorite-team-card-design.md#product-owner-decisions)
+`components/TeamLogo`; TEAMCARD-01's mode
 rule, scheme helper and odds module.
 
-**Product Owner checkpoint:** before the affected work, the strip's stat and
-tap target (recommendation: playoff odds in playoff mode, lottery odds in
-tanking mode, series score in the playoffs; tapping opens the team page);
-screenshots before closing.
+**Product Owner checkpoint:** screenshots before closing, including the PM
+default for the playoffs (the strip shows the series score).
 
 **Decisions (Product Owner, 2026-12-12):** build it in the first release; a
-slim strip with logo, record, mode tag and one stat.
+slim strip with logo, record, mode tag and one stat: playoff odds in playoff
+mode, the lottery spot in tanking mode; tapping the strip opens that team's
+page.
 
 **Scope:** the second team is the next NHL favorite after the primary in tier
 order (then earliest favorite); a strip component in `features/my-hockey/components/`
 using the second team's scheme (stripe or badge accent, the mode tag as a
 chip in the secondary role); the mode from the same rule and odds as the main
 card (no mode tag on a neutral strip; hidden in that team's off-season);
-loads after the main card; its failure hides only the strip; hidden with one
+the whole strip is one link to `/team/<triCode>`; loads after the main
+card; its failure hides only the strip; hidden with one
 NHL favorite.
 
 **Exclusions:** more than one strip; mode bodies on the strip.
