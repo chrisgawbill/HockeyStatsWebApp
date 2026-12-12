@@ -3,6 +3,7 @@ import type { FavoriteTeam } from '@/features/after-action-reports/types/afterAc
 import {
   findClinchScenario,
   findLotterySpot,
+  findStandingsRow,
   findTeamPlayoffOdds,
   selectPrimaryTeam,
 } from '@/features/my-hockey/utils/favoriteTeamCard';
@@ -82,38 +83,57 @@ describe('findTeamPlayoffOdds', () => {
   });
 });
 
+describe('findStandingsRow', () => {
+  // Standings rows carry the tri-code as `id` (the team page matches on it).
+  const standingsRows = [
+    { id: 'PHI', wins: 14, losses: 10, otLosses: 4 },
+    { id: 'FLA', wins: 17, losses: 9, otLosses: 2 },
+  ];
+
+  it('finds the team by tri-code', () => {
+    expect(findStandingsRow(standingsRows, 'PHI')?.wins).toBe(14);
+  });
+
+  it('is null for a team without a row', () => {
+    expect(findStandingsRow(standingsRows, 'TOR')).toBeNull();
+  });
+});
+
 describe('findLotterySpot', () => {
   const lotteryTeams = [
-    { id: '28', draftLotteryOdds: 18.5 },
-    { id: '16', draftLotteryOdds: 13.5 },
-    { id: '5', draftLotteryOdds: 11.5 },
+    { id: 'SJS', draftLotteryOdds: 18.5 },
+    { id: 'CHI', draftLotteryOdds: 13.5 },
+    { id: 'PIT', draftLotteryOdds: 11.5 },
   ];
 
   it('gives the 1-based board position and first-pick odds', () => {
-    expect(findLotterySpot(lotteryTeams, '16')).toEqual({
+    expect(findLotterySpot(lotteryTeams, 'CHI')).toEqual({
       spot: 2,
       firstPickOdds: 13.5,
     });
   });
 
   it('is null for a team outside the lottery list', () => {
-    expect(findLotterySpot(lotteryTeams, '10')).toBeNull();
+    expect(findLotterySpot(lotteryTeams, 'TOR')).toBeNull();
   });
 });
 
 describe('findClinchScenario', () => {
   const torontoRow = {
-    id: '10',
+    id: 'TOR',
     divisionName: 'Atlantic',
     points: 100,
     clinchingIndicator: 'x',
   };
 
-  it('finds the team by its NHL id in the standings rows', () => {
+  it('finds the team by its tri-code in the standings rows', () => {
     expect(
       findClinchScenario({
         triCode: 'TOR',
-        conferenceRows: [torontoRow, { ...torontoRow, id: '999' }],
+        conferenceRows: [
+          torontoRow,
+          { ...torontoRow, id: 'MTL', clinchingIndicator: '' },
+        ],
         leagueGames: [],
         now: new Date(2027, 3, 10),
       }),

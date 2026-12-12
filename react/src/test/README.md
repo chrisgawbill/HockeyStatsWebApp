@@ -30,12 +30,12 @@ Every measured production file has identical before/after statement, branch,
 function, and line coverage. Coverage measures modules imported by the unit
 suite, not the entire application or browser journeys:
 
-| Metric | Before | After |
-| --- | --- | --- |
+| Metric     | Before             | After              |
+| ---------- | ------------------ | ------------------ |
 | Statements | 2111/2438 (86.58%) | 2111/2438 (86.58%) |
-| Branches | 1356/1705 (79.53%) | 1356/1705 (79.53%) |
-| Functions | 569/640 (88.90%) | 569/640 (88.90%) |
-| Lines | 1874/2140 (87.57%) | 1874/2140 (87.57%) |
+| Branches   | 1356/1705 (79.53%) | 1356/1705 (79.53%) |
+| Functions  | 569/640 (88.90%)   | 569/640 (88.90%)   |
+| Lines      | 1874/2140 (87.57%) | 1874/2140 (87.57%) |
 
 The original raw report included `player-compare/utils/testPlayers.ts` as
 production code (six covered statements, functions, and lines). The comparison

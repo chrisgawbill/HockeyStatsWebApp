@@ -65,36 +65,39 @@ async function routeAccountApi(context, favorites) {
 }
 
 const TEAMS = {
-  TOR: { id: 10, name: 'Toronto Maple Leafs', division: 'Atlantic' },
-  MTL: { id: 8, name: 'Montréal Canadiens', division: 'Atlantic' },
-  BOS: { id: 6, name: 'Boston Bruins', division: 'Atlantic' },
-  TBL: { id: 14, name: 'Tampa Bay Lightning', division: 'Atlantic' },
-  CBJ: { id: 29, name: 'Columbus Blue Jackets', division: 'Metropolitan' },
+  TOR: { name: 'Toronto Maple Leafs', division: 'Atlantic' },
+  MTL: { name: 'Montréal Canadiens', division: 'Atlantic' },
+  BOS: { name: 'Boston Bruins', division: 'Atlantic' },
+  TBL: { name: 'Tampa Bay Lightning', division: 'Atlantic' },
+  CBJ: { name: 'Columbus Blue Jackets', division: 'Metropolitan' },
 };
 
 /** The rest of the Eastern Conference, for the TEAMCARD-06 playoff race. */
 const EASTERN_TEAMS = {
   ...TEAMS,
-  BUF: { id: 7, name: 'Buffalo Sabres', division: 'Atlantic' },
-  DET: { id: 17, name: 'Detroit Red Wings', division: 'Atlantic' },
-  FLA: { id: 13, name: 'Florida Panthers', division: 'Atlantic' },
-  OTT: { id: 9, name: 'Ottawa Senators', division: 'Atlantic' },
-  CAR: { id: 12, name: 'Carolina Hurricanes', division: 'Metropolitan' },
-  NJD: { id: 1, name: 'New Jersey Devils', division: 'Metropolitan' },
-  NYI: { id: 2, name: 'New York Islanders', division: 'Metropolitan' },
-  NYR: { id: 3, name: 'New York Rangers', division: 'Metropolitan' },
-  PHI: { id: 4, name: 'Philadelphia Flyers', division: 'Metropolitan' },
-  PIT: { id: 5, name: 'Pittsburgh Penguins', division: 'Metropolitan' },
-  WSH: { id: 15, name: 'Washington Capitals', division: 'Metropolitan' },
+  BUF: { name: 'Buffalo Sabres', division: 'Atlantic' },
+  DET: { name: 'Detroit Red Wings', division: 'Atlantic' },
+  FLA: { name: 'Florida Panthers', division: 'Atlantic' },
+  OTT: { name: 'Ottawa Senators', division: 'Atlantic' },
+  CAR: { name: 'Carolina Hurricanes', division: 'Metropolitan' },
+  NJD: { name: 'New Jersey Devils', division: 'Metropolitan' },
+  NYI: { name: 'New York Islanders', division: 'Metropolitan' },
+  NYR: { name: 'New York Rangers', division: 'Metropolitan' },
+  PHI: { name: 'Philadelphia Flyers', division: 'Metropolitan' },
+  PIT: { name: 'Pittsburgh Penguins', division: 'Metropolitan' },
+  WSH: { name: 'Washington Capitals', division: 'Metropolitan' },
 };
 
-/** One standings row; `record` is [wins, losses, otLosses]. */
+/**
+ * One standings row as the API returns it; its `teamId` is the tri-code.
+ * `record` is [wins, losses, otLosses].
+ */
 function standingsRow(triCode, record, leagueSequence, clinchingIndicator) {
   const team = EASTERN_TEAMS[triCode];
   const [wins, losses, otLosses] = record;
   const gamesPlayed = wins + losses + otLosses;
   return {
-    teamId: String(team.id),
+    teamId: triCode,
     teamLogo: `https://assets.nhle.com/logos/nhl/svg/${triCode}_light.svg`,
     name: team.name,
     conferenceName: 'Eastern',
@@ -330,7 +333,7 @@ function standingsWithTampaInPlayoffSpot() {
       ),
       {
         ...standingsRow('BOS', [6, 18, 3], 32, ''),
-        teamId: '25',
+        teamId: 'DAL',
         name: 'Dallas Stars',
         conferenceName: 'Western',
         divisionName: 'Central',

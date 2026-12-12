@@ -17,6 +17,7 @@ import { useTeamSchedule } from '@/features/my-hockey/hooks/useTeamSchedule';
 import {
   findClinchScenario,
   findLotterySpot,
+  findStandingsRow,
   findTeamPlayoffOdds,
   selectPrimaryTeam,
   type ConferenceStandingsRow,
@@ -38,7 +39,7 @@ const SCHEDULE_ERROR = "Couldn't load your team's schedule.";
 /** The standings indicator for a team eliminated from the playoffs. */
 const ELIMINATED_INDICATOR = 'e';
 
-/** A team's standings row; `id` is the NHL team id as a string. */
+/** A team's standings row; `id` is the team's tri-code. */
 interface StandingsRow {
   id: string;
   wins: number;
@@ -64,21 +65,13 @@ function useCardTeam(): FavoriteTeam | null {
   return selectPrimaryTeam(favorites);
 }
 
-/** The team's row in both conferences' standings, or null. */
-function findStandingsRow(
-  standingsRows: StandingsRow[],
-  teamId: number,
-): StandingsRow | null {
-  return standingsRows.find((row) => row.id === String(teamId)) ?? null;
-}
-
 /** The standings rows of the conference the team plays in. */
 function findConferenceRows<Row extends { id: string }>(
   easternRows: Row[],
   westernRows: Row[],
-  teamId: number,
+  triCode: string,
 ): Row[] {
-  return easternRows.some((row) => row.id === String(teamId))
+  return easternRows.some((row) => row.id === triCode)
     ? easternRows
     : westernRows;
 }
@@ -130,7 +123,7 @@ export default function FavoriteTeamCard() {
 
   const standingsRow = findStandingsRow(
     [...easternStandingsData, ...westernStandingsData],
-    listedTeam.id,
+    listedTeam.triCode,
   );
   const isEliminated =
     standingsRow?.clinchingIndicator === ELIMINATED_INDICATOR;
@@ -189,7 +182,7 @@ export default function FavoriteTeamCard() {
               conferenceRows={findConferenceRows(
                 easternStandingsData,
                 westernStandingsData,
-                listedTeam.id,
+                listedTeam.triCode,
               )}
               leagueGames={
                 loadingListOfGamesData || errorListOfGamesData
@@ -199,7 +192,7 @@ export default function FavoriteTeamCard() {
               playoffOdds={findTeamPlayoffOdds(playoffOdds, listedTeam.triCode)}
               lotterySpot={findLotterySpot(
                 draftLotteryOdds,
-                String(listedTeam.id),
+                listedTeam.triCode,
               )}
             />
           )}

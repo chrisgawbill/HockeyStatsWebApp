@@ -67,11 +67,10 @@ the tie case; Playwright screenshot of each strip state.
 **Evidence:**
 
 - Race math moved to `lib/playoffRace.ts` (tests moved with it); no
-  behavior change. Found, not fixed (outside scope): it compares the
-  standings' numeric team id with the schedule's tri-codes, which never
-  match, so the Standings race panel always counts 0 games left (max points
-  = current points, magic and tragic numbers wrong mid-season). The clinch
-  strip maps ids to tri-codes and is not affected.
+  behavior change. A Standings race panel bug reported here at first was
+  wrong and is withdrawn: `StandingsTeam.id` is the tri-code, as the team
+  page reads it, so the panel's matching is right. The card was the code
+  that matched on the numeric id (fixed 2026-12-12, see TEAMCARD-01).
 - Scenario builder `lib/clinchScenario.ts`, wording in
   `lib/clinchScenarioText.ts` (`CLINCH_SCENARIO_WORDING`). Unit tests cover
   every wording sample, the tie case, the six-game cap, a team not playing
