@@ -1,8 +1,10 @@
 import { DRAFT_LOTTERY_SECTION_ID } from '@/lib/homeSections';
 import type { LotterySpot } from '@/features/my-hockey/utils/favoriteTeamCard';
+import TopProspects from '@/features/my-hockey/components/TopProspects';
 import styles from '@/features/my-hockey/components/FavoriteTeamCard.module.css';
 
 export interface TankingModeBodyProps {
+  triCode: string;
   /** Null when the team is not in the lottery list (in a playoff spot). */
   lotterySpot: LotterySpot | null;
 }
@@ -21,9 +23,13 @@ function scrollToDraftLottery() {
 /**
  * Tanking mode's body on the favorite team card: the team's draft lottery
  * spot and its odds at the first pick, with a link down to the home lottery
- * board. Later sections (top prospects, young core) join it here.
+ * board, then the team's top prospects. Later sections (young core) join it
+ * here.
  */
-export default function TankingModeBody({ lotterySpot }: TankingModeBodyProps) {
+export default function TankingModeBody({
+  triCode,
+  lotterySpot,
+}: TankingModeBodyProps) {
   return (
     <div className={styles.modeBody}>
       <div className={styles.lotterySpot}>
@@ -56,6 +62,7 @@ export default function TankingModeBody({ lotterySpot }: TankingModeBodyProps) {
           Lottery board ↓
         </button>
       </div>
+      <TopProspects triCode={triCode} />
     </div>
   );
 }

@@ -263,7 +263,9 @@ function FavoriteTeamCardContent({
           gamesPlayed={gamesPlayed}
         />
       )}
-      {mode === 'tanking' && <TankingModeBody lotterySpot={lotterySpot} />}
+      {mode === 'tanking' && (
+        <TankingModeBody triCode={team.triCode} lotterySpot={lotterySpot} />
+      )}
       {mode === 'playoff' && (
         <PlayoffModeBody clinchScenario={clinchScenario} />
       )}

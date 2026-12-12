@@ -2,7 +2,8 @@
 
 Delivery rules: [development workflow](../agent-development.md).
 
-**Status:** IDEA
+**Status:** BLOCKED on API-TEAMCARD-07 for release (frontend built
+2026-12-12; the section stays hidden until the API ranks prospects)
 
 **Goal:** In tanking mode the card lists the team's top 5 prospects (last
 year's first-round picks always among them), each with headshot, name, position, current team
@@ -44,6 +45,51 @@ rather than shown as blanks.
 fields; Playwright with a mocked prospects response (a first-rounder with no
 games, a performance-ranked prospect), an empty list and a failure.
 
-**Evidence:** none yet.
+**API contract as merged (HockeyStatsAPI 5d37f1e, API-TEAMCARD-02):**
+`{ updatedAt, prospects: [{ playerId, name, position, birthDate, headshot,
+currentTeam, currentLeague, draftYear, draftRound, draftOverall, draftDate }] }`,
+forwards then defensemen then goalies, unranked. `draftDate` is always null
+in practice; `currentTeam` is the club with the most regular-season games in
+the latest season; UTA, DET and VAN have no prospects now (empty list).
+API-TEAMCARD-07's fields (`rank`, `score`, `rankBasis`, `alwaysListed`,
+`currentSeason`, `nhlEquivalentPoints`) are typed as optional and read when
+present.
+
+**Decisions (Product Owner, 2026-12-12, after the first build):**
+
+- Until API-TEAMCARD-07 deploys the section stays hidden (an unranked list
+  is treated like an empty one); no interim draft-order list.
+- Goalies show their save percentage: API-TEAMCARD-07's `currentSeason`
+  gains `savePct`, and the goalie line reads ".915 SV% · 12 GP" ("12 GP"
+  while `savePct` is missing).
+- No "NHL equivalent" number in the first release.
+
+**PM layout (accepted with the above):** name; "C · London Knights · OHL"
+(position, club, league); "1.4 pts/game · 25 GP" for skaters (one decimal,
+as in the design's example; the league sits on the detail line so it is not
+shown twice); "No. 7 pick, 2026" without games this season. No rank number;
+the list is ordered.
+
+**Evidence:**
+
+- Branch `feature/team-card-prospects` from main ee9e14c.
+- Repo checks (`react/`): `pnpm tsc` PASS; `pnpm test` PASS (79 files, 439
+  tests; new tests for row selection, the stat line, missing fields and the
+  updated date); `pnpm format:check` PASS; `pnpm build` PASS.
+- `qa/favorite-team-card.spec.mjs`, four "TEAMCARD-04 Verify:" tests (five
+  in rank order with a first-rounder that has no games and a
+  performance-ranked list, goalie and missing fields, fewer rows, empty /
+  unranked / failed list hidden without a card error, no request in playoff
+  mode): 41 of 41 in the file pass in a local Playwright run against a
+  production build with unmatched API calls answering 404 (not Spotter).
+  Spotter run: NOT RUN (branch not pushed). Real data: NOT RUN (ranking not
+  deployed).
+- After main with TEAMCARD-02 (33da362) was merged in: `pnpm test` 445
+  tests and the other repo checks PASS; the card spec 46 of 46 locally.
+- Product Owner, 2026-12-12: merge to main without the Spotter run, with
+  the section hidden until API-TEAMCARD-07 ships; goalie save percentage
+  added to API-TEAMCARD-07's scope (recorded there).
+- Product Owner screenshots: pending (local 375px light and dark captured
+  with mocked ranked data).
 
 **Release follow-ups:** none.
