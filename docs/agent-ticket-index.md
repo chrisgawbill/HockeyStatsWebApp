@@ -90,7 +90,7 @@ are historical notes, not a second status field.
 | [API-TEAMCARD-04](tickets/API-TEAMCARD-04.md) | Nightly playoff odds, seeds and Cup odds (backend) |
 | [API-TEAMCARD-05](tickets/API-TEAMCARD-05.md) | Injury data for "who's back" (backend) |
 | [API-TEAMCARD-06](tickets/API-TEAMCARD-06.md) | Trade deadline data source (backend) |
-| [API-TEAMCARD-07](tickets/API-TEAMCARD-07.md) | Rank a team's prospects (backend) |
+| [API-TEAMCARD-07](tickets/API-TEAMCARD-07.md) | Rank a team's prospects with one blended score (backend) |
 | [API-TEAMCARD-08](tickets/API-TEAMCARD-08.md) | Last-10-game totals for young players (backend) |
 | [TEAMCARD-01](tickets/TEAMCARD-01.md) | Favorite team card shell on the home page |
 | [TEAMCARD-02](tickets/TEAMCARD-02.md) | Choose the primary team |
@@ -102,8 +102,9 @@ are historical notes, not a second status field.
 | [TEAMCARD-08](tickets/TEAMCARD-08.md) | Playoff mode: "who's back" injury tracker |
 | [TEAMCARD-09](tickets/TEAMCARD-09.md) | "Who's back" on every team page |
 | [TEAMCARD-10](tickets/TEAMCARD-10.md) | Clinched look: Aero badge and Game 1 countdown |
-| [TEAMCARD-11](tickets/TEAMCARD-11.md) | Swipeable second favorite card |
+| [TEAMCARD-11](tickets/TEAMCARD-11.md) | Second favorite as a slim strip |
 | [TEAMCARD-12](tickets/TEAMCARD-12.md) | Young core: last-10-games toggle |
+| [TEAMCARD-13](tickets/TEAMCARD-13.md) | Playoff series card |
 
 ## Dependency outline
 
@@ -147,7 +148,7 @@ API-TEAMCARD-03 -> API-TEAMCARD-08
 API-TEAMCARD-08 + TEAMCARD-05 -> TEAMCARD-12
 API-TEAMCARD-04 + TEAMCARD-06 -> TEAMCARD-07
 API-TEAMCARD-05 + TEAMCARD-07 -> TEAMCARD-08 -> TEAMCARD-09
-TEAMCARD-06 -> TEAMCARD-10
+TEAMCARD-06 -> TEAMCARD-10 -> TEAMCARD-13
 TEAMCARD-01 + mode tickets -> TEAMCARD-11
 API-TEAMCARD-06: source options only, no consumer yet
 ```

@@ -11,7 +11,7 @@ growth against last season.
 [TEAMCARD-03](TEAMCARD-03.md). The last-10 toggle is
 [TEAMCARD-12](TEAMCARD-12.md).
 
-**Read:** [design decision 8](../favorite-team-card-design.md#product-owner-decisions);
+**Read:** [design decision 9](../favorite-team-card-design.md#product-owner-decisions);
 `react/src/features/teams/api/teamsApi.ts` (`GetTeamRoster`,
 `GetSkaterSummary`), `features/my-hockey/api` season totals fetches,
 `components/FavoriteCard` / `PlayerHeadshot` (player favoriting exists;

@@ -21,7 +21,8 @@ row).
 **Decisions (Product Owner, 2026-12-12):** playoff odds, projected seed,
 likely first-round opponent and simulated Cup odds; odds come from the
 API's nightly run, the same for everyone, never simulated in the browser;
-labeled as estimates.
+labeled as estimates, and as projections early in the season (from opening
+night; cut-off still open, TEAMCARD-01 owns the label rule).
 
 **Scope:** reuse TEAMCARD-01's playoff-odds API module; a compact stat row (odds, seed, Cup odds) with
 accent color on the numbers only; the likely opponent with logo and its

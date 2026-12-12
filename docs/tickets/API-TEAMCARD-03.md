@@ -18,7 +18,7 @@ list the team's under-23 players.
 
 **Decisions:** 2026-12-12: young core = under-23 players' growth against
 last season, with a last-10-games toggle
-([design decision 8](../favorite-team-card-design.md#product-owner-decisions)).
+([design decision 9](../favorite-team-card-design.md#product-owner-decisions)).
 
 **Scope:** add `birthDate` (ISO `YYYY-MM-DD`, or `null` when the payload lacks
 it) to each roster player, mapped from the cached NHL roster payload. Additive

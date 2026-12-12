@@ -1,62 +1,69 @@
-# API-TEAMCARD-07 — Rank a team's prospects (backend)
+# API-TEAMCARD-07 — Rank a team's prospects with one blended score (backend)
 
 Delivery rules: [development workflow](../agent-development.md).
 
 **Status:** IDEA
 
-**Goal:** The prospects route returns each team's prospects in ranked order,
-with the reason for each rank, so the card can show a top prospect and say
-why.
+**Goal:** The prospects route returns each team's prospects ranked by one
+blended score, with their real current-league stats, so the card can show the
+top prospect and last year's first-round picks.
 
 **Dependencies:** [API-TEAMCARD-02](API-TEAMCARD-02.md) (stored prospects and
 per-player details). Owned by HockeyStatsAPI (copy before starting). Blocks
 [TEAMCARD-04](TEAMCARD-04.md).
 
-**Read:** [design decision 7 and Still open](../favorite-team-card-design.md#product-owner-decisions)
-("Ranking merge and goalies", "Per-league adjustment values");
+**Read:** [design decisions 7-8 and Still open](../favorite-team-card-design.md#product-owner-decisions)
+("Blended score details", "Which equivalency table");
 API-TEAMCARD-02's recorded payload shapes.
 
 **Product Owner checkpoint:**
 
-- Before coding the ranking: the two open items above (merge order and
-  goalies; the per-league adjustment table with proposed values).
+- Before coding the score: the two open items above. Step 2 lists published
+  NHL equivalency tables for the Product Owner to pick from.
 - Before release: ranked lists for three teams on real data.
 
 **Decisions (Product Owner, 2026-12-12):**
 
 - Free sources only (the NHL web API).
-- Prospects drafted within the last year rank by draft position; first-round
-  picks from that draft are in automatically.
-- After a year, prospects rank by points per game in their current league
-  with a simple per-league adjustment; draft position is the fallback.
+- One blended score ranks every prospect. Last year's first-round picks are
+  always on the list; after their first year a prospect's score is
+  performance based.
+- League adjustment uses a published NHL equivalency table, behind the
+  scenes for ranking only. Clients show real stats; an "NHL equivalent"
+  number is optional.
 
 **Scope:**
 
 1. **Confirm the data first** and record it here: does
    `/v1/player/{id}/landing` `seasonTotals` cover non-NHL leagues (CHL, NCAA,
    European pro and junior leagues, AHL) with games played and points, and
-   how are leagues named? Check five prospects across leagues. If coverage
-   is missing for some leagues, list them; those prospects use draft
-   position.
-2. **Adjustment table:** per-league multipliers in API configuration (not
-   code), proposed with sources for the values; unlisted leagues fall back
-   to draft position.
-3. **Ranking (pure function, unit tested):** per the decisions and the
-   approved merge rule. "Within the last year" means the draft date is within
-   365 days of the ranking date.
-4. **Contract:** each prospect gains `rank`, `rankBasis` (`recentDraft` |
-   `adjustedPointsPerGame` | `draftPosition`), `currentSeason` (`{ league,
-   gamesPlayed, points }` or `null`) and `adjustedPointsPerGame` (or `null`);
-   the list is sorted by `rank`. Computed during the weekly refresh.
+   how are leagues named? Check five prospects across leagues. Leagues
+   without coverage are listed; their prospects fall back per the approved
+   score rule.
+2. **Equivalency table:** list published NHL equivalency (NHLe) tables with
+   author, date and the leagues they cover; after the Product Owner's pick,
+   store the chosen factors in API configuration (not code) with their
+   source, mapped to the NHL API's league names. Do not invent factors.
+3. **Blended score (pure function, unit tested):** per the decisions and the
+   approved details; "first year" means within 365 days of the prospect's
+   draft date. Last year's first-round picks get an `alwaysListed: true`
+   flag.
+4. **Contract:** each prospect gains `rank`, `score`, `rankBasis`
+   (`draftPosition` | `performance`), `alwaysListed`, `currentSeason`
+   (`{ league, gamesPlayed, goals, assists, points }` or `null`, the real
+   stats) and optional `nhlEquivalentPoints` (per 82 games, or `null`); the
+   list is sorted by `rank`. Computed during the weekly refresh.
 
-**Exclusions:** no keyed sources; no change to the refresh schedule.
+**Exclusions:** no keyed sources; no change to the refresh schedule; the
+equivalency factors are never exposed as the main stat.
 
-**Acceptance:** rules hold on fixtures: recent first-rounder ahead per the
-merge rule, an older prospect ranked by adjusted PPG, an unlisted league and a
-goalie falling back to draft position, an undrafted prospect.
+**Acceptance:** on fixtures: a first-year first-rounder is listed and scored
+by draft position; an older prospect is scored by performance; an uncovered
+league and a goalie follow the approved fallback; an undrafted prospect gets a
+score; `currentSeason` holds unadjusted numbers.
 
-**Verify:** ranking unit tests on fixtures for each case; mapper test for
-`seasonTotals` across leagues.
+**Verify:** score unit tests on fixtures for each case; mapper test for
+`seasonTotals` across leagues; config test that every factor names a source.
 
 **Evidence:** none yet.
 

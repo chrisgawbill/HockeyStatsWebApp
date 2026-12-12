@@ -1,37 +1,43 @@
-# TEAMCARD-11 — Swipeable second favorite card
+# TEAMCARD-11 — Second favorite as a slim strip
 
 Delivery rules: [development workflow](../agent-development.md).
 
 **Status:** IDEA — in the first release (Product Owner, 2026-12-12).
 
-**Goal:** A user with two or more NHL favorite teams can swipe to a second
-card for their next favorite, in that team's own colors.
+**Goal:** A user with two or more NHL favorite teams sees a slim strip for
+their second team under the main card: logo, record, a mode tag ("Playoff
+race" or "Lottery") and one stat, in that team's own colors.
 
 **Dependencies:** [TEAMCARD-01](TEAMCARD-01.md). Run after the mode tickets
 that edit the card's shell, not in parallel with them.
 
-**Read:** [design decision 10 and Still open](../favorite-team-card-design.md#product-owner-decisions)
-("Second card layout"); [HOME-LEAD-02](HOME-LEAD-02.md),
-`lib/useHorizontalSwipe`, `components/SlidingToggle`.
+**Read:** [design decisions 11 and 15, Still open](../favorite-team-card-design.md#product-owner-decisions)
+("Second strip's stat and tap"); `components/TeamLogo`; TEAMCARD-01's mode
+rule, scheme helper and odds module.
 
-**Product Owner checkpoint:** layout before the affected work
-(recommendation: swipe on phones, both cards side by side from 1024px; the
-second team is the next favorite in tier order); screenshots before closing.
+**Product Owner checkpoint:** before the affected work, the strip's stat and
+tap target (recommendation: playoff odds in playoff mode, lottery odds in
+tanking mode, series score in the playoffs; tapping opens the team page);
+screenshots before closing.
 
-**Decisions:** 2026-12-12: build the second card in the first release
-(Product Owner).
+**Decisions (Product Owner, 2026-12-12):** build it in the first release; a
+slim strip with logo, record, mode tag and one stat.
 
-**Scope:** a second card instance in the second team's scheme; dots or a
-switch naming both teams (keyboard reachable); swipe via
-`useHorizontalSwipe`; the visible card's data loads first, the other on
-demand; hidden with only one NHL favorite.
+**Scope:** the second team is the next NHL favorite after the primary in tier
+order (then earliest favorite); a strip component in `features/my-hockey/components/`
+using the second team's scheme (stripe or badge accent, the mode tag as a
+chip in the secondary role); the mode from the same rule and odds as the main
+card (no mode tag on a neutral strip; hidden in that team's off-season);
+loads after the main card; its failure hides only the strip; hidden with one
+NHL favorite.
 
-**Exclusions:** more than two cards.
+**Exclusions:** more than one strip; mode bodies on the strip.
 
-**Acceptance:** swipe and switch both change cards; each card keeps its own
-colors and mode; one team's failure leaves the other card working.
+**Acceptance:** strip shows the right team, record, tag and stat; its colors
+are its own team's; the main card is unaffected by a strip failure.
 
-**Verify:** Playwright swipe and keyboard at 375, side by side at 1280.
+**Verify:** unit tests for second-team selection and the stat per mode;
+Playwright at 375/1280 light/dark, a failing strip, one favorite only.
 
 **Evidence:** none yet.
 

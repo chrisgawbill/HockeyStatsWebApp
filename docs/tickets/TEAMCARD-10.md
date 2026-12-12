@@ -18,8 +18,8 @@ from `matchup`); aero-md3-core `.ds-aero-glass` (in use in
 `components/GoogleAvatarBadge.module.css`).
 
 **Product Owner checkpoint:** 375/1280 light/dark screenshots before closing.
-What follows once Game 1 starts is still open (design, "During the
-playoffs"); this ticket stops at Game 1.
+Once Game 1 starts, the series card ([TEAMCARD-13](TEAMCARD-13.md)) takes
+over; this ticket stops at Game 1.
 
 **Decisions (Product Owner, 2026-12-12):** Clinched badge and Game 1
 countdown; Aero glass only on those two; the rest stays MD3.

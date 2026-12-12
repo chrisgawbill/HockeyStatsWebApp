@@ -10,22 +10,21 @@ last 10 games, so the young core can switch to a last-10 comparison.
 **Dependencies:** [API-TEAMCARD-03](API-TEAMCARD-03.md) (birth dates). Owned by
 HockeyStatsAPI (copy before starting). Blocks [TEAMCARD-12](TEAMCARD-12.md).
 
-**Read:** [design decision 8 and Still open](../favorite-team-card-design.md#product-owner-decisions)
+**Read:** [design decision 9](../favorite-team-card-design.md#product-owner-decisions)
 ("Last-10 comparison base").
 
-**Product Owner checkpoint:** none beyond the comparison base (open in the
-design; recommendation: last 10 games against this season's rate before
-them). This ticket serves both totals so the frontend can apply either.
+**Product Owner checkpoint:** none.
 
-**Decisions:** 2026-12-12: the young core gets a toggle to compare over the
-last 10 games (Product Owner).
+**Decisions (Product Owner, 2026-12-12):** the young core gets a toggle that
+compares a player's last 10 games with their own season average. The season
+average comes from the existing season summaries, so this ticket serves only
+the last-10 totals.
 
 **Scope:** find the cheapest source for per-player recent games (expected: the
 NHL web API player game log; confirm the route and fields, and whether the
 API's cached box scores already hold enough); `GET /team/young-core-recent/:triCode`
 returning `{ players: [{ playerId, last10: { gamesPlayed, goals, assists,
-points } | goalie { gamesPlayed, saves, shotsAgainst }, seasonBeforeLast10:
-same shape }] }` for roster players under 23 at the season start; cached and
+points } | goalie { gamesPlayed, saves, shotsAgainst } }] }` for roster players under 23 at the season start; cached and
 refreshed at most nightly (reuse the API-TEAMCARD-04 nightly trigger if
 convenient).
 

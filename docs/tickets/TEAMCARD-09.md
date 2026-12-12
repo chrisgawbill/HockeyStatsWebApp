@@ -10,17 +10,19 @@ favorite team card.
 **Dependencies:** [TEAMCARD-08](TEAMCARD-08.md) (the shared component),
 [API-TEAMCARD-05](API-TEAMCARD-05.md).
 
-**Read:** [design decision 10](../favorite-team-card-design.md#product-owner-decisions);
+**Read:** [design decisions 11 and 16, Future ideas](../favorite-team-card-design.md#product-owner-decisions);
 `react/src/features/teams/components/TeamPage.tsx` and its section anchors
 in `types/teamPageTypes.ts`.
 
-**Product Owner checkpoint:** placement (design, Still open; recommendation:
-a "Who's back" section after the roster, with its own anchor).
+**Product Owner checkpoint:** none beyond screenshots before closing.
 
-**Decisions:** 2026-12-12: build the team-page tracker in the first release
-(Product Owner).
+**Decisions (Product Owner, 2026-12-12):** build the team-page tracker in the
+first release, as a section under the roster for now. Moving it near the top
+is a future idea for a later team page redo (design, Future ideas); not in
+this ticket.
 
-**Scope:** render `components/WhosBack` on `TeamPage` for NHL teams with a
+**Scope:** render `components/WhosBack` in a "Who's back" section directly
+under the roster on `TeamPage`, with its own anchor, for NHL teams with a
 teams-API call for injuries; its own loading/error state; hidden in the
 AHL/PWHL views.
 

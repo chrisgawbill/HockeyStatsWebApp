@@ -13,7 +13,7 @@ Stanley Cup odds. The card uses the playoff odds to choose its mode.
 [TEAMCARD-01](TEAMCARD-01.md)'s mode body (the card shows header and next
 game without it) and [TEAMCARD-07](TEAMCARD-07.md).
 
-**Read:** [design decisions 2 and 4](../favorite-team-card-design.md#product-owner-decisions)
+**Read:** [design decisions 2, 4, 12 and 14](../favorite-team-card-design.md#product-owner-decisions)
 and [Still open](../favorite-team-card-design.md#still-open) ("No odds
 available"); [architecture](../architecture.md) "After Action Reports" (the
 hosted API sleeps, so timed work is triggered by the `notifier` service, as
