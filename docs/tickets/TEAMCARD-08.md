@@ -1,4 +1,4 @@
-# TEAMCARD-08 — Playoff mode: "who's back" injury tracker
+# TEAMCARD-08 — Injuries on the favorite team card
 
 Delivery rules: [development workflow](../agent-development.md).
 
@@ -47,8 +47,13 @@ Illness", and "Day-to-day · back in ~2 days" / "Out · back tomorrow" /
 section is hidden while loading and when the source is down.
 
 **Decision (Product Owner, 2026-12-12):** "It should show for every single
-team": who's back shows on every card (playoff, tanking and neutral), not
+team": the injury list shows on every card (playoff, tanking and neutral), not
 only in playoff mode. It sits between the mode body and the next game.
+
+**Decision (Product Owner, 2026-12-12):** the section heading reads
+"Injuries", not "Who's back" ("just label it simply as injuries"). The
+heading lives in the shared `components/WhosBack`, so team pages
+(TEAMCARD-09) get it too.
 
 **Evidence:**
 

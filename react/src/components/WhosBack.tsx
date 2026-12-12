@@ -21,7 +21,7 @@ export interface WhosBackProps {
 }
 
 /**
- * "Who's back": a titled list of injured players with their status and
+ * "Injuries" (formerly "Who's back"): a titled list of injured players with their status and
  * expected return, the first few shown and the rest counted; "No injuries"
  * when the list is empty. Shared by the favorite team card and team pages.
  */
@@ -38,7 +38,7 @@ export default function WhosBack({
     <section className={styles.whosBack} aria-labelledby={titleId}>
       <div className={styles.heading}>
         <h3 id={titleId} className={styles.title}>
-          Who&apos;s back
+          Injuries
         </h3>
         {updatedLabel && <span className={styles.updated}>{updatedLabel}</span>}
       </div>
