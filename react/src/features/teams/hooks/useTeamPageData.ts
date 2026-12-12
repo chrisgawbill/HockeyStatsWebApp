@@ -116,10 +116,10 @@ export function useTeamPageData({
           GetTeamRoster(triCode, season, league),
           GetTeamSchedule(triCode, season, league),
           GetSkaterSummary(String(numericId), season, league),
-          league === 'ahl' ? {} : GetSkaterCorsi(String(numericId), season),
-          league === 'ahl'
-            ? null
-            : GetSkaterFaceoffs(String(numericId), season).catch(() => null),
+          league === 'nhl' ? GetSkaterCorsi(String(numericId), season) : {},
+          league === 'nhl'
+            ? GetSkaterFaceoffs(String(numericId), season).catch(() => null)
+            : null,
           GetGoalieSummary(String(numericId), season, league).catch(() => null),
         ]);
         if (!isCurrent()) return;
@@ -178,7 +178,7 @@ export function useTeamPageData({
 
   useEffect(() => {
     setTeamLines(null);
-    if (!triCode || league === 'ahl') return;
+    if (!triCode || league !== 'nhl') return;
     let cancelled = false;
     GetTeamLines(triCode, season)
       .then((lines) => {

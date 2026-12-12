@@ -77,6 +77,9 @@ export default function FavoriteTeamButton({
     return () => window.clearTimeout(hideErrorTimer);
   }, [saveError]);
 
+  // The API has no PWHL favorites yet (PWHL-02).
+  if (league === 'pwhl') return null;
+
   const respondToStarPress = async () => {
     if (!isSignedIn) {
       setShowHint((isHintShown) => !isHintShown);

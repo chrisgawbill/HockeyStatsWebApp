@@ -401,9 +401,10 @@
     display: none;
   }
 
+  /* Both pills keep their full text ("PWHL", "2026–27"); the row's free
+     space absorbs the second pill. */
   .nav-season-selector {
-    flex: 0 1 auto;
-    min-width: 0;
+    flex: 0 0 auto;
   }
 
   .nav-league-toggle {

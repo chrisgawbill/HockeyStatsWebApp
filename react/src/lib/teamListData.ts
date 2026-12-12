@@ -1,6 +1,8 @@
+import type { League } from '@/lib/league';
 import { ahlTeamList } from '@/lib/ahlTeamListData';
+import { pwhlTeamList } from '@/lib/pwhlTeamListData';
 
-/** One club in a league's local team list; AHL clubs have a logo but no colors. */
+/** One club in a league's local team list; AHL and PWHL clubs have a logo but no colors. */
 export interface ClubListEntry {
   id: number;
   fullName: string;
@@ -242,6 +244,13 @@ export const localTeamList = [
  * stays free of feature types. AHL tri-codes can match NHL ones (`TOR`), so
  * team lookups always go through the league's own list.
  */
-export function getTeamList(league: 'nhl' | 'ahl'): ClubListEntry[] {
-  return league === 'ahl' ? ahlTeamList : localTeamList;
+export function getTeamList(league: League): ClubListEntry[] {
+  switch (league) {
+    case 'nhl':
+      return localTeamList;
+    case 'ahl':
+      return ahlTeamList;
+    case 'pwhl':
+      return pwhlTeamList;
+  }
 }

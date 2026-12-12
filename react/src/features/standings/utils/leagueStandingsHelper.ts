@@ -30,7 +30,8 @@ export function CreateLeagueStandingsArray(
     const losses = responseTeam.losses;
     const otLosses = responseTeam.otLosses;
     const points = responseTeam.points;
-    const pointsPctg = Math.round(responseTeam.pointPctg * 100 * 100) / 100;
+    const pointsPctg =
+      Math.round((responseTeam.pointPctg ?? 0) * 100 * 100) / 100;
     const leagueStanding = responseTeam.leagueSequence;
     const conferenceStanding = responseTeam.conferenceSequence;
     const divisionStanding = responseTeam.divisionSequence;

@@ -149,13 +149,24 @@ async function send<T>(
 
 /**
  * Shared GET wrapper. Retries transient failures (see GET_RETRY_DELAYS_MS);
- * feature callers retain ownership of user-facing error UI.
+ * feature callers retain ownership of user-facing error UI. In a non-production
+ * build with `VITE_PWHL_MOCK=true`, `league=pwhl` reads are answered by the
+ * mock; the build folds the checks to constants, so production ships no mock.
  */
 export function get<T>(
   path: string,
   params?: QueryParams,
   options?: RequestOptions,
 ): Promise<T> {
+  if (
+    import.meta.env.MODE !== 'production' &&
+    import.meta.env.VITE_PWHL_MOCK === 'true' &&
+    params?.league === 'pwhl'
+  ) {
+    return import('@/lib/pwhlMock').then(
+      (mock) => mock.answerPwhlRequest(path) as T,
+    );
+  }
   return send(
     () => request<T>('GET', path, undefined, params, options),
     GET_RETRY_DELAYS_MS,
