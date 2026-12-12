@@ -48,7 +48,7 @@ function FavoritePlayerCard({
         }
         name={player.name}
         detail={formatTeamAndPosition(player)}
-        leagueTag={player.league === 'ahl' ? 'AHL' : undefined}
+        tag={player.league === 'ahl' ? 'AHL' : undefined}
         category={player}
         onSelect={() => setIsStatsOpen(true)}
         footer={footer}

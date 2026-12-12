@@ -26,7 +26,7 @@ const MENU_WIDTH_PX = 280;
 const SCREEN_MARGIN_PX = 16;
 const GAP_FROM_ANCHOR_PX = 8;
 /** About how tall the menu is with nothing cut off; below this much room under the star, it may open above. */
-const MENU_FULL_HEIGHT_PX = 260;
+const MENU_FULL_HEIGHT_PX = 300;
 
 const FOCUSABLE_SELECTOR =
   'input:not(:disabled), button:not(:disabled), [href], [tabindex]:not([tabindex="-1"])';
@@ -41,7 +41,18 @@ export interface FavoriteCategoryMenuProps {
   onSave: (category: FavoriteCategory) => Promise<void>;
   /** Removes the favorite; rejects when the save fails. */
   onUnfavorite: () => Promise<void>;
+  /**
+   * The Make primary toggle above the tiers, for NHL favorite teams; left
+   * out where there is no primary choice.
+   */
+  primaryTeam?: PrimaryTeamOption;
   onClose: () => void;
+}
+
+export interface PrimaryTeamOption {
+  isPrimary: boolean;
+  /** Makes the team primary, or clears it when it already is; rejects when the save fails. */
+  onToggle: () => Promise<void>;
 }
 
 /** Returns the fixed position that keeps the menu next to its star and on screen. */
@@ -147,10 +158,11 @@ function useCloseOnOutsidePress(
 }
 
 /**
- * Small popover for a favorite's fan category: pick Diehard, Fan or Curious,
- * add an optional label, save, or unfavorite. Focus moves into the menu when
- * it opens and returns to the star when it closes with Esc, Save or Unfavorite;
- * clicking outside closes it. A failed save keeps the menu open and says so.
+ * Small popover for a favorite's fan category: make an NHL team primary (when
+ * offered), pick Diehard, Fan or Curious, add an optional label, save, or
+ * unfavorite. Focus moves into the menu when it opens and returns to the star
+ * when it closes with Esc, Make primary, Save or Unfavorite; clicking outside
+ * closes it. A failed save keeps the menu open and says so.
  */
 export default function FavoriteCategoryMenu({
   itemName,
@@ -158,6 +170,7 @@ export default function FavoriteCategoryMenu({
   anchorRef,
   onSave,
   onUnfavorite,
+  primaryTeam,
   onClose,
 }: FavoriteCategoryMenuProps) {
   const menuRef = useRef<HTMLDivElement>(null);
@@ -225,6 +238,23 @@ export default function FavoriteCategoryMenu({
       onClick={(event) => event.stopPropagation()}
     >
       <form onSubmit={saveCategory}>
+        {primaryTeam && (
+          <button
+            type="button"
+            className={styles.primaryButton}
+            aria-pressed={primaryTeam.isPrimary}
+            onClick={() => runActionThenClose(primaryTeam.onToggle)}
+            disabled={isSaving}
+          >
+            {primaryTeam.isPrimary ? (
+              <>
+                Primary team <span aria-hidden="true">✓</span>
+              </>
+            ) : (
+              'Make primary'
+            )}
+          </button>
+        )}
         <fieldset className={styles.tiers} disabled={isSaving}>
           <legend className={styles.legend}>Fan tier</legend>
           {FAN_TIERS.map((tier) => (

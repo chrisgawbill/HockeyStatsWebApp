@@ -49,12 +49,38 @@ function favoriteTeam(triCode, overrides = {}) {
 
 /**
  * Synthetic account API with the given favorite teams. Returns the account;
- * set `account.favorites` to change what the next load sees.
+ * set `account.favorites` to change what the next load sees. PUT and DELETE
+ * `/api/favorites/:triCode/primary` set and clear the primary team (each
+ * call listed in `primaryRequests`); with `failPrimary` they answer 404.
+ * DELETE `/api/favorites/:triCode` unfavorites.
  */
 async function routeAccountApi(context, favorites) {
-  const account = { favorites };
+  const account = { favorites, failPrimary: false, primaryRequests: [] };
   await context.route(`${API}/api/**`, (route) => {
+    const method = route.request().method();
     const path = new URL(route.request().url()).pathname;
+    const primary = path.match(/^\/api\/favorites\/([A-Z]{3})\/primary$/);
+    if (primary) {
+      account.primaryRequests.push(`${method} ${primary[1]}`);
+      if (account.failPrimary) {
+        return route.fulfill({ status: 404, json: { error: 'Not found' } });
+      }
+      account.favorites = account.favorites.map((team) => ({
+        ...team,
+        isPrimary:
+          method === 'PUT'
+            ? team.triCode === primary[1]
+            : team.isPrimary && team.triCode !== primary[1],
+      }));
+      return route.fulfill({ json: { favorites: account.favorites } });
+    }
+    const favorite = path.match(/^\/api\/favorites\/([A-Z]{3})$/);
+    if (favorite && method === 'DELETE') {
+      account.favorites = account.favorites.filter(
+        (team) => team.triCode !== favorite[1],
+      );
+      return route.fulfill({ json: { favorites: account.favorites } });
+    }
     const response =
       path === '/api/favorites'
         ? { favorites: account.favorites }
@@ -1041,3 +1067,197 @@ for (const width of [375, 1280]) {
     });
   }
 }
+
+// TEAMCARD-02: Make primary in the favorite star's menu. My Hockey's "Your
+// teams" row holds the stars; home is reached by changing the hash, so the
+// page never reloads (a marker on `window` would not survive one).
+test.describe('choosing the primary team', () => {
+  test.use({ viewport: { width: 1280, height: 900 } });
+
+  /** Montréal mid-season: a final, then MTL at DET. */
+  const MONTREAL_GAMES = [
+    scheduleGame(2026020391, '2026-12-10T00:00:00Z', 'MTL', 'OTT', [4, 1]),
+    scheduleGame(2026020401, '2026-12-14T00:00:00Z', 'DET', 'MTL'),
+  ];
+
+  /** Toronto (Diehard, so the card's fallback) and Montréal, neither primary. */
+  const PRIMARY_FAVORITES = [
+    favoriteTeam('TOR', { tier: 'diehard', isPrimary: false }),
+    favoriteTeam('MTL', { isPrimary: false }),
+  ];
+
+  async function routePrimaryTeams(page, context, favorites) {
+    const account = await routeAccountApi(context, favorites);
+    await routeHockeyApi(page, {
+      schedules: { TOR: MID_SEASON_GAMES, MTL: MONTREAL_GAMES },
+    });
+    return account;
+  }
+
+  const yourTeams = (page) => page.getByRole('region', { name: 'Your teams' });
+  const teamTile = (page, name) =>
+    yourTeams(page).getByRole('listitem').filter({ hasText: name });
+  const star = (page, name) =>
+    page.getByRole('button', { name: `Fan category and options for ${name}` });
+  const menu = (page) => page.getByRole('dialog', { name: /Fan category for/ });
+  const primaryButton = (page) =>
+    menu(page).getByRole('button', { name: /Make primary|Primary team/ });
+
+  async function openMyHockey(page) {
+    await page.clock.setFixedTime(new Date(MID_SEASON));
+    await page.goto('./#/my-hockey');
+    await page.evaluate(() => {
+      window.notReloaded = true;
+    });
+  }
+
+  /** Goes home by hash and checks the page did not reload. */
+  async function goHomeWithoutReload(page) {
+    await page.evaluate(() => {
+      window.location.hash = '#/';
+    });
+    await expect(teamCard(page)).toBeVisible();
+    expect(await page.evaluate(() => window.notReloaded)).toBe(true);
+  }
+
+  async function makePrimary(page, name) {
+    await star(page, name).click();
+    await expect(primaryButton(page)).toHaveText('Make primary');
+    await expect(primaryButton(page)).toHaveAttribute('aria-pressed', 'false');
+    await primaryButton(page).click();
+    await expect(menu(page)).toHaveCount(0);
+  }
+
+  signedInTest(
+    'TEAMCARD-02 Verify: Make primary moves the home card to the chosen team, and choosing another switches it, without a reload',
+    async ({ page, context }) => {
+      const account = await routePrimaryTeams(page, context, PRIMARY_FAVORITES);
+      await openMyHockey(page);
+
+      await makePrimary(page, 'Montréal Canadiens');
+      await expect(teamTile(page, 'Montréal Canadiens')).toContainText(
+        'Primary',
+      );
+      await expect(teamTile(page, 'Toronto Maple Leafs')).not.toContainText(
+        'Primary',
+      );
+      await goHomeWithoutReload(page);
+      await expect(
+        teamCard(page).getByRole('heading', { name: 'Montréal Canadiens' }),
+      ).toBeVisible();
+
+      await page.evaluate(() => {
+        window.location.hash = '#/my-hockey';
+      });
+      await makePrimary(page, 'Toronto Maple Leafs');
+      await expect(teamTile(page, 'Toronto Maple Leafs')).toContainText(
+        'Primary',
+      );
+      await expect(teamTile(page, 'Montréal Canadiens')).not.toContainText(
+        'Primary',
+      );
+      await star(page, 'Toronto Maple Leafs').click();
+      await expect(primaryButton(page)).toHaveText('Primary team ✓');
+      await expect(primaryButton(page)).toHaveAttribute('aria-pressed', 'true');
+      await page.keyboard.press('Escape');
+
+      await goHomeWithoutReload(page);
+      await expect(
+        teamCard(page).getByRole('heading', { name: 'Toronto Maple Leafs' }),
+      ).toBeVisible();
+      expect(account.primaryRequests).toEqual(['PUT MTL', 'PUT TOR']);
+    },
+  );
+
+  signedInTest(
+    'TEAMCARD-02 Verify: a failed save keeps the menu open with the error and rolls the choice back',
+    async ({ page, context }) => {
+      const account = await routePrimaryTeams(page, context, PRIMARY_FAVORITES);
+      account.failPrimary = true;
+      await openMyHockey(page);
+
+      await star(page, 'Montréal Canadiens').click();
+      await primaryButton(page).click();
+      await expect(menu(page).getByRole('alert')).toHaveText(
+        "Couldn't save. Try again in a moment.",
+      );
+      await expect(primaryButton(page)).toHaveText('Make primary');
+      await page.keyboard.press('Escape');
+      await expect(teamTile(page, 'Montréal Canadiens')).not.toContainText(
+        'Primary',
+      );
+
+      await goHomeWithoutReload(page);
+      await expect(
+        teamCard(page).getByRole('heading', { name: 'Toronto Maple Leafs' }),
+      ).toBeVisible();
+    },
+  );
+
+  signedInTest(
+    'TEAMCARD-02 Verify: the menu works from the keyboard and focus returns to the star',
+    async ({ page, context }) => {
+      const account = await routePrimaryTeams(page, context, PRIMARY_FAVORITES);
+      await openMyHockey(page);
+
+      await star(page, 'Montréal Canadiens').focus();
+      await page.keyboard.press('Enter');
+      await expect(
+        menu(page).getByRole('radio', { name: 'Fan' }),
+      ).toBeFocused();
+      await page.keyboard.press('Shift+Tab');
+      await expect(primaryButton(page)).toBeFocused();
+      await page.keyboard.press('Enter');
+      await expect(menu(page)).toHaveCount(0);
+      await expect(star(page, 'Montréal Canadiens')).toBeFocused();
+      await expect(teamTile(page, 'Montréal Canadiens')).toContainText(
+        'Primary',
+      );
+      expect(account.primaryRequests).toEqual(['PUT MTL']);
+    },
+  );
+
+  signedInTest(
+    'TEAMCARD-02 Verify: unfavoriting the primary team falls back to the first Diehard',
+    async ({ page, context }) => {
+      await routePrimaryTeams(page, context, [
+        favoriteTeam('TOR', { tier: 'diehard', isPrimary: false }),
+        favoriteTeam('MTL', { isPrimary: true }),
+      ]);
+      await openMyHockey(page);
+
+      await star(page, 'Montréal Canadiens').click();
+      await menu(page).getByRole('button', { name: 'Unfavorite' }).click();
+      await expect(teamTile(page, 'Montréal Canadiens')).toHaveCount(0);
+
+      await goHomeWithoutReload(page);
+      await expect(
+        teamCard(page).getByRole('heading', { name: 'Toronto Maple Leafs' }),
+      ).toBeVisible();
+    },
+  );
+
+  signedInTest(
+    'TEAMCARD-02 Verify: no Make primary for an AHL favorite or while the API predates the flag',
+    async ({ page, context }) => {
+      const account = await routePrimaryTeams(page, context, [
+        favoriteTeam('TOR', { isPrimary: false }),
+        favoriteTeam('LAV', { league: 'ahl', isPrimary: false }),
+      ]);
+      await openMyHockey(page);
+      await star(page, 'Toronto Maple Leafs').click();
+      await expect(primaryButton(page)).toBeVisible();
+      await page.keyboard.press('Escape');
+      await star(page, 'Laval Rocket').click();
+      await expect(menu(page)).toBeVisible();
+      await expect(primaryButton(page)).toHaveCount(0);
+      await page.keyboard.press('Escape');
+
+      account.favorites = [favoriteTeam('TOR')];
+      await page.reload();
+      await star(page, 'Toronto Maple Leafs').click();
+      await expect(menu(page)).toBeVisible();
+      await expect(primaryButton(page)).toHaveCount(0);
+    },
+  );
+});

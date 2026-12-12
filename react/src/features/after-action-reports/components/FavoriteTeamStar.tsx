@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import FavoriteCategoryMenu from '@/components/FavoriteCategoryMenu';
 import FavoriteStarIcon from '@/components/FavoriteStarIcon';
 import { useAfterActionReports } from '@/features/after-action-reports/hooks/AfterActionReportsContext';
+import { usePrimaryTeamOption } from '@/features/after-action-reports/hooks/usePrimaryTeamOption';
 import type { FavoriteTeam } from '@/features/after-action-reports/types/afterActionReport';
 import styles from '@/components/FavoriteStar.module.css';
 
@@ -13,7 +14,8 @@ export interface FavoriteTeamStarProps {
 
 /**
  * Small round star on a favorite team's home card. It opens the fan category
- * menu (tier, label, Unfavorite), matching the star on favorite player cards.
+ * menu (Make primary for NHL teams, tier, label, Unfavorite), matching the
+ * star on favorite player cards.
  */
 export default function FavoriteTeamStar({
   team,
@@ -21,6 +23,7 @@ export default function FavoriteTeamStar({
   className,
 }: FavoriteTeamStarProps) {
   const { toggleFavorite, updateTeamCategory } = useAfterActionReports();
+  const primaryTeam = usePrimaryTeamOption(team);
   const starRef = useRef<HTMLButtonElement>(null);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
@@ -50,6 +53,7 @@ export default function FavoriteTeamStar({
             updateTeamCategory(team.triCode, team.league, category)
           }
           onUnfavorite={() => toggleFavorite(team.triCode, team.league)}
+          primaryTeam={primaryTeam}
           onClose={() => setIsMenuOpen(false)}
         />
       )}
