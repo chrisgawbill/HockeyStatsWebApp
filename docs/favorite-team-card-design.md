@@ -94,13 +94,13 @@ moment only.
 | Need | Owner | Notes |
 | --- | --- | --- |
 | Primary favorite team | API-TEAMCARD-01 | Not stored today; favorites carry `tier` and `label` only. |
-| Prospects | API-TEAMCARD-02 | Candidates: api-web.nhle.com `/v1/prospects/{team}` and `/v1/draft/rankings/now` (unofficial, community-documented in Zmalski/NHL-API-Reference, fields undocumented); Elite Prospects API (needs an API key). |
+| Prospects | API-TEAMCARD-02 | Free sources only (decided 2026-12-12): api-web.nhle.com `/v1/prospects/{team}` plus per-player lookups for draft details and current club, cached weekly. `/v1/draft/rankings/now` lists draft-eligible players, kept for a later idea. Elite Prospects is not used. |
 | Player ages | API-TEAMCARD-03 | `/team/roster/:triCode` has no birth date today. |
 | Playoff odds, seed, opponent, Cup odds | API-TEAMCARD-04 | Simulation; nothing in the app computes this. |
 | Injuries ("who's back") | API-TEAMCARD-05 | No source in the app; source is a Product Owner choice. |
 | Trade deadline | API-TEAMCARD-06 | Source still open; options listed, none picked. |
 
-API keys (Elite Prospects or any paid feed) live in HockeyStatsAPI
+API keys (any paid feed) live in HockeyStatsAPI
 configuration only, never in the frontend build.
 
 ## Code placement (PM recommendation)
@@ -137,8 +137,9 @@ Each has a recommendation; affected tickets name which ones block them.
    color. (b) No dependency: reuse `lib/teamColor` lightening (not true MD3
    tones). (c) Add a generic seed-to-scheme helper to aero-md3-core (its own
    ticket and release). *Recommend (a).*
-6. **Top prospect definition.** Depends on the chosen source; decided in
-   API-TEAMCARD-02 with sample data.
+6. **Top prospect definition.** The NHL prospects list has no ranking.
+   *Recommend:* best (lowest) overall draft pick, newest draft first on
+   ties; confirmed on samples in API-TEAMCARD-02.
 7. **Young core progress measure.** *Recommend:* points per game this season
    vs last (skaters, min 10 GP each), save percentage for goalies; age is
    the player's age on the season's start date (the convention for

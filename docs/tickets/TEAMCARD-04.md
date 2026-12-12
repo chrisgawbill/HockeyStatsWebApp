@@ -5,7 +5,9 @@ Delivery rules: [development workflow](../agent-development.md).
 **Status:** IDEA
 
 **Goal:** In tanking mode the card shows the team's top prospect: headshot,
-name, position, current team and league, and draft slot.
+name, position, current team and league, and draft slot. Data comes from the free NHL web
+API only (no Elite Prospects), refreshed weekly by the API, so the section
+may say "Updated <date>".
 
 **Dependencies:** [API-TEAMCARD-02](API-TEAMCARD-02.md) deployed (source and
 "top prospect" rule decided there); [TEAMCARD-03](TEAMCARD-03.md).

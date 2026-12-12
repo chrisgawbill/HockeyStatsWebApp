@@ -14,49 +14,75 @@ does not authorize backend edits). Blocks [TEAMCARD-04](TEAMCARD-04.md).
 the API's mapping boundary rules ([architecture](../architecture.md#mapping-boundary):
 cache raw payloads, map after the cache read).
 
-**Product Owner checkpoint:** Two gates.
+**Product Owner checkpoint:** the "top prospect" rule (design decision 6),
+shown on real samples for three teams before the route ships.
+Recommendation: the prospect with the best (lowest) overall draft pick,
+newest draft first on ties; undrafted prospects only when none were drafted.
 
-1. Before any route work: the source. Step 1 below produces sample data and a
-   comparison; the Product Owner picks.
-2. The "top prospect" rule (design decision 6), shown on real samples for
-   three teams.
+**Decisions:**
 
-**Decisions:** 2026-12-12: candidate sources named by the Product Owner (below).
+- 2026-12-12: candidate sources named by the Product Owner.
+- 2026-12-12: free sources only: the unofficial NHL web API
+  (api-web.nhle.com). Elite Prospects is not used (Product Owner, via a
+  linked session).
+- 2026-12-12: both endpoints are undocumented and may change, so the API
+  caches them on a schedule (about weekly) rather than per request.
+
+**Response shapes (read 2026-12-11/12, recorded by the Product Owner's
+linked session; re-check before coding):**
+
+- `GET https://api-web.nhle.com/v1/prospects/{TEAM}` (e.g. `DAL`): keys
+  `forwards`, `defensemen`, `goalies`, each an array. Player fields: `id`,
+  `headshot`, `firstName.default`, `lastName.default` (may also carry
+  `fr`/`sv`), `sweaterNumber`, `positionCode` (L/R/C/D/G), `shootsCatches`,
+  `heightInInches`, `weightInPounds`, `heightInCentimeters`,
+  `weightInKilograms`, `birthDate` (YYYY-MM-DD), `birthCity.default`,
+  `birthCountry`, `birthStateProvince.default`. Some fields are missing for
+  some players. No stats, ranking, draft details or current club; those need
+  per-player lookups.
+- `GET https://api-web.nhle.com/v1/draft/rankings/now`: `draftYear`,
+  `categoryId`, `categoryKey`, `draftYears[]`, `categories[]` (`{id, name,
+  consumerKey}`: 1 north-american-skater, 2 international-skater,
+  3 north-american-goalie, 4 international-goalie), `rankings[]` of flat
+  objects: `lastName`, `firstName`, `positionCode`, `shootsCatches`,
+  `heightInInches`, `weightInPounds`, `lastAmateurClub`, `lastAmateurLeague`,
+  `birthDate`, `birthCity`, `birthStateProvince`, `birthCountry`,
+  `midtermRank`, `finalRank`. `midtermRank`, `lastAmateurClub`/`League` and
+  `birthStateProvince` can be missing; some text has broken accents
+  (`MontrÃ©al`). Per category: `/v1/draft/rankings/{season}/{category}`. On
+  2026-12-12 it still showed the 2026 draft. These are draft-eligible
+  players, not a team's prospects: useful for a later "who the team could
+  draft" idea, not for this ticket's top prospect.
 
 **Scope:**
 
-1. **Check the candidates** and write the findings into this ticket:
-   - `https://api-web.nhle.com/v1/prospects/{team}` (team prospects) and
-     `https://api-web.nhle.com/v1/draft/rankings/now` (NHL Central Scouting
-     draft rankings). Unofficial; community-documented in
-     Zmalski/NHL-API-Reference; response fields are undocumented. Record the
-     real field names, which fields are reliably present (draft round/pick,
-     birth date, current team/league, position, headshot), update cadence,
-     and whether any ranking or order is implied. Expectation to confirm:
-     the rankings list covers draft-eligible players not yet owned by any
-     team, so it suits "who the team could draft" more than "the team's top
-     prospect".
-   - Elite Prospects API: needs an API key. Record what a key costs or
-     requires, terms of use for display, the fields and any prospect
-     ranking it offers. Do not sign up or put a key anywhere without the
-     Product Owner.
-   - Recommend one source (or the NHL endpoint with Elite Prospects later)
-     with the sample payloads.
-2. After the decision: `GET /team/prospects/:triCode` returning
-   `{ prospects: [{ playerId, name, position, birthDate, currentTeam,
-   currentLeague, draftYear, draftRound, draftOverall, headshot, rank }] }`
-   (`rank` null when the source has none), cached like other NHL payloads
-   (raw payload cached, mapped on read). Keys, if any, in API configuration
-   only.
+1. **Per-player details:** the prospects list lacks draft details and current
+   club. Find the per-player endpoint that carries them (expected: the
+   player landing payload, `/v1/player/{id}/landing`; confirm its field
+   names), record the shape here, and count the calls (one per prospect,
+   roughly 15-30 per team). Keep these lookups inside the weekly refresh,
+   never on a user request.
+2. **Weekly refresh:** fetch the 32 prospects lists and their per-player
+   details about weekly, store the raw payloads, and serve the last good copy
+   when a refresh fails (with its fetch time). Follow the API's mapping
+   boundary: cache raw, map on read.
+3. **Route:** `GET /team/prospects/:triCode` returning `{ updatedAt,
+   prospects: [{ playerId, name, position, birthDate, headshot,
+   currentTeam, currentLeague, draftYear, draftRound, draftOverall }] }`.
+   Missing source fields are `null`. Names use `default`; repair
+   mis-decoded UTF-8 text (`MontrÃ©al` → `Montréal`) in the mapper, tested.
+4. **Not in scope here:** the draft rankings endpoint (recorded above for a
+   later ticket).
 
-**Exclusions:** No draft rankings page; no frontend.
+**Exclusions:** No Elite Prospects or other keyed source; no draft
+rankings page; no frontend.
 
-**Acceptance:** Step 1 findings and recommendation recorded; after the choice,
-the route returns the contract for all 32 teams, with an empty list (not an
-error) for a team the source lacks.
+**Acceptance:** per-player endpoint findings recorded; the route returns the
+contract for all 32 teams from the weekly cache, an empty list (not an
+error) for a team the source lacks, and the last good copy when NHL is down.
 
-**Verify:** mapper tests against saved sample payloads (including missing
-fields), route test, cache test.
+**Verify:** mapper tests against saved sample payloads (missing fields,
+broken accents), refresh test (failure keeps the last good copy), route test.
 
 **Evidence:** none yet.
 

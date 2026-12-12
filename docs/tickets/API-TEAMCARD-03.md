@@ -22,7 +22,10 @@ Owner request).
 it) to each roster player, mapped from the cached NHL roster payload. Additive
 only; no other field changes. Check whether the NHL roster payload carries it;
 if not, record the alternative (player landing payload, one per player,
-cached) and its request cost before adding calls.
+cached) and its request cost before adding calls. The NHL prospects payload carries
+`birthDate` (see [API-TEAMCARD-02](API-TEAMCARD-02.md)), which shows the NHL
+web API exposes it per player; prospects are not roster players, so it does
+not replace the roster field.
 
 **Exclusions:** no age computation in the API.
 
