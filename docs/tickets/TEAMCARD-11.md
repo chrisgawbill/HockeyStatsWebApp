@@ -27,7 +27,7 @@ page.
 order (then earliest favorite); a strip component in `features/my-hockey/components/`
 using the second team's scheme (stripe or badge accent, the mode tag as a
 chip in the secondary role); the mode from the same rule and odds as the main
-card (no mode tag on a neutral strip; hidden in that team's off-season);
+card (no mode tag on a neutral strip; hidden in that team's off-season, by the same rule as the main card);
 the whole strip is one link to `/team/<triCode>`; loads after the main
 card; its failure hides only the strip; hidden with one
 NHL favorite.

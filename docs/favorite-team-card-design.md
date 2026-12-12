@@ -21,7 +21,9 @@ the team's colors without being loud.
 - **Placement:** on the landing page, below the intro and above the Up next
   strip. NHL view only (the AHL view hides it, as it hides Up next). Hidden
   when signed out, with no NHL favorite team, and in the team's off-season
-  (from its elimination or Cup win until opening night); the Up
+  (a playoff team: from its playoff elimination or Cup win; a team that
+  misses the playoffs: from the end of the draft lottery; until opening
+  night); the Up
   next sign-in prompt stays the signed-out entry point.
 - **Primary team:** one favorite team is primary and sets the card's colors.
   The user picks it with **Make primary** in the favorite star's menu.
@@ -152,7 +154,8 @@ session). Tickets carry these forward; do not reopen them.
    first Diehard, then the earliest favorite.
 2. **Mode switch:** by simulated playoff odds; over 25% is playoff mode.
    Exactly 25% counts as tanking.
-3. **Off-season:** from the team's elimination (or Cup win) until opening
+3. **Off-season:** (playoff teams; see decision 17 for the rest) from the
+   team's elimination (or Cup win) until opening
    night; the card is hidden.
 4. **Odds:** simulated on the API once a night after the last game, cached,
    and the same odds served to everyone. No simulation in the browser.
@@ -184,9 +187,12 @@ session). Tickets carry these forward; do not reopen them.
 15. **Second card:** a slim strip with logo, record, mode tag (for example
     "Playoff race" or "Lottery") and one stat.
 16. **Team-page "who's back":** a section under the roster for now.
-17. **Off-season for teams that miss the playoffs:** starts at elimination,
-    the same as playoff teams (not after the lottery). Elimination is the
-    NHL standings' eliminated indicator.
+17. **Off-season for teams that miss the playoffs** (revised by the
+    Product Owner the same day, after hearing that hiding at elimination
+    would drop the lottery card in March): they keep their tanking card,
+    with lottery odds, until the draft lottery is done; then the card hides
+    until opening night. Playoff teams are unchanged: hidden from their
+    playoff elimination or Cup win.
 18. **Projections label:** "Projections" switches to "Estimates" after the
     team's 10th game.
 19. **First-year prospects:** scored mostly by draft position, with stats
@@ -215,6 +221,11 @@ review:
   proposed with the samples (API-TEAMCARD-07 sample review).
 - **Leagues missing from Vollman's table:** scored by draft position
   (API-TEAMCARD-07 sample review).
+- **How the card knows the lottery is done:** a per-season draft lottery
+  date in `lib/` (updated each season; the card hides from the day after),
+  unless the TEAMCARD-01 agent finds an NHL API field that marks the lottery
+  as run (TEAMCARD-01 screenshots). After elimination a lottery team stays
+  in tanking mode whatever its odds.
 
 ## Future ideas
 

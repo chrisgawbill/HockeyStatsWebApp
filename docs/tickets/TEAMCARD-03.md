@@ -30,6 +30,8 @@ Owner).
 - Link to the home draft lottery section.
 - A team not in the lottery list (in a playoff spot) shows "Not in the
   lottery right now" instead of a spot.
+- After the team is eliminated, the section stays until the draft lottery is
+  done (TEAMCARD-01 owns the hide rule).
 
 **Exclusions:** no new odds math; no lottery simulation on the card.
 

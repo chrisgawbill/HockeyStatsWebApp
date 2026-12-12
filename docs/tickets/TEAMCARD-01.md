@@ -35,9 +35,10 @@ follows the primary favorite team (fallback first Diehard, then earliest
 favorite, until API-TEAMCARD-01 deploys); mode by simulated playoff odds,
 over 25% playoff, exactly 25% or less tanking; from opening night the odds
 are used as they are, labeled as projections; no odds → a neutral card;
-hidden in the team's off-season (from its elimination or Cup win until
-opening night; a team that misses the playoffs is hidden from its
-elimination too); "Projections" becomes "Estimates" after the team's 10th
+hidden in the team's off-season until opening night (a playoff team from
+its playoff elimination or Cup win; a team that misses the playoffs keeps
+its tanking card, with lottery odds, until the draft lottery is done —
+revised by the Product Owner 2026-12-12); "Projections" becomes "Estimates" after the team's 10th
 game;
 `@material/material-color-utilities` with the stored primary as the seed and
 the stored secondary as a custom accent on chips and progress bars (tonal
@@ -51,10 +52,14 @@ surface with team color on the same set.
    `features/my-hockey/components/`, rendered by `LandingPage` between the
    intro and `UpNextStrip`, NHL view only. Hidden when signed out, while
    auth is restoring, with no NHL favorite, and in the team's off-season
-   (pure, unit-tested rule: after its last playoff game as the eliminated
-   team or Cup winner, or from the NHL standings' eliminated indicator for
-   a team that misses the playoffs, until the next regular season's first
-   game).
+   (pure, unit-tested rule, until the next regular season's first game):
+   a playoff team from its last playoff game as the eliminated team or Cup
+   winner; a team that misses the playoffs from the end of the draft
+   lottery. Between its elimination (NHL standings' eliminated indicator)
+   and the lottery, that team stays in tanking mode whatever its odds.
+   Lottery end: a per-season draft lottery date in `lib/` (hidden from the
+   day after), unless an NHL API field that marks the lottery as run is
+   found; record which was used (design, Still open).
 2. **Primary team (pure, unit tested):** the favorite with `isPrimary`, else
    the first Diehard, else the earliest favorite; NHL favorites only.
    `FavoriteTeam` gains optional `isPrimary` (missing reads as false).
@@ -94,7 +99,8 @@ error only.
 **Verify:** unit tests for primary resolution, mode threshold, scheme and
 contrast; Playwright `react/qa/favorite-team-card.spec.mjs` against a mocked
 API ("TEAMCARD-01 Verify: …" titles): placement, hidden states incl. the
-off-season, odds 25 vs 26, neutral card with no odds, projection label,
+off-season for a playoff team, a lottery team before and after the
+lottery date, odds 25 vs 26, neutral card with no odds, projection label,
 colors limited to stripe/badge/accents, a pale-secondary team, error and
 retry, 375/1280 light/dark.
 
