@@ -125,5 +125,18 @@ for the new hashes.
 | NHL and AHL unchanged, mock on and off | NOT RUN (browser) | Unit tests pass; NHL requests carry no `league`; the mock answers only `league=pwhl`. Spotter checks it with `league-toggle.spec.mjs` and the other specs. |
 | Live API (phase 2) | NOT RUN | Waits for `PWHL_FEED_KEY` on the dev server. |
 
+**Fix 2026-12-12 (Product Owner report: PWHL standings should show
+conferences only):** the standings page already hid its Division view for
+the PWHL, but the home standings card still offered Conference/Division.
+Both now use one rule, `hasDivisionView(league)` in
+`standingsViewHelper.ts` (unit tested); the home card passes it to its
+toggles as a prop and shows the conference table. Checks: `pnpm tsc`,
+`pnpm test` (82 files, 465 tests), `pnpm format:check`, `pnpm build` PASS.
+New spec "the home standings card shows conferences only in the PWHL"
+passes in a local Playwright run with the PWHL mock build and fails without
+the fix (not Spotter). The file's other five tests that start from NHL pages
+need Spotter's recorded NHL fixtures and fail locally on main too. Spotter:
+NOT RUN.
+
 **Release follow-ups:** deploy API-PWHL-01 before this ships (Product Owner).
 Check 2026-27 standings and game pages once PWHL games start on 2026-12-04.

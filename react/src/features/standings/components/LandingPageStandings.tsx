@@ -7,6 +7,7 @@ import {
   StandingsSection,
   StandingsView,
   getStandingsSections,
+  hasDivisionView,
 } from '@/features/standings/utils/standingsViewHelper';
 import StandingsClinchLegend from '@/features/standings/components/StandingsClinchLegend';
 import styles from '@/features/standings/components/LandingPageStandings.module.css';
@@ -29,15 +30,21 @@ function StandingsMobileTitle() {
 
 interface StandingsTablesProps {
   standingsSections: StandingsSection[];
+  /** False for a league without divisions (the PWHL): no Conference/Division toggle. */
+  showsDivisions: boolean;
   view: StandingsView;
   onViewChange: (view: StandingsView) => void;
   conference: Conference;
   onConferenceChange: (conference: Conference) => void;
 }
 
-/** The two toggles, the clinch legend, and the selected standings tables. */
+/**
+ * The view toggles (Conference/Division only when the league has
+ * divisions), the clinch legend, and the selected standings tables.
+ */
 function StandingsTables({
   standingsSections,
+  showsDivisions,
   view,
   onViewChange,
   conference,
@@ -45,16 +52,18 @@ function StandingsTables({
 }: StandingsTablesProps) {
   return (
     <>
-      <div>
-        <SlidingToggle
-          options={[
-            { label: 'Conference', value: 'conference' as StandingsView },
-            { label: 'Division', value: 'division' as StandingsView },
-          ]}
-          value={view}
-          onChange={onViewChange}
-        />
-      </div>
+      {showsDivisions && (
+        <div>
+          <SlidingToggle
+            options={[
+              { label: 'Conference', value: 'conference' as StandingsView },
+              { label: 'Division', value: 'division' as StandingsView },
+            ]}
+            value={view}
+            onChange={onViewChange}
+          />
+        </div>
+      )}
       <div>
         <SlidingToggle
           options={[
@@ -81,8 +90,8 @@ function StandingsTables({
 }
 
 /**
- * Home-page standings card with conference/division and Eastern/Western
- * toggles. While loading or after a failure the title stays and the card's
+ * Home-page standings card with conference/division (not for the PWHL,
+ * which has no divisions) and Eastern/Western toggles. While loading or after a failure the title stays and the card's
  * space shows a spinner or the error with Try again.
  */
 export default function LandingPageStandings() {
@@ -102,6 +111,7 @@ export default function LandingPageStandings() {
   const [conference, setConference] = useState<Conference>('Eastern');
   const { season } = useSeason();
   const { league } = useLeague();
+  const showsDivisions = hasDivisionView(league);
 
   const standingsData = {
     easternStandingsData,
@@ -129,10 +139,11 @@ export default function LandingPageStandings() {
           <StandingsTables
             standingsSections={getStandingsSections(
               standingsData,
-              view,
+              showsDivisions ? view : 'conference',
               conference,
               league,
             )}
+            showsDivisions={showsDivisions}
             view={view}
             onViewChange={setView}
             conference={conference}

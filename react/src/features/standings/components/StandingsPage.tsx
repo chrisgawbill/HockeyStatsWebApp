@@ -8,6 +8,7 @@ import {
   Conference,
   StandingsView,
   getStandingsSections,
+  hasDivisionView,
 } from '@/features/standings/utils/standingsViewHelper';
 import StandingsClinchLegend from '@/features/standings/components/StandingsClinchLegend';
 import StandingsPointsNote from '@/features/standings/components/StandingsPointsNote';
@@ -44,8 +45,7 @@ export default function StandingsPage() {
   const { league } = useLeague();
   const { listOfGamesData, loadingListOfGamesData } = useListOfGames();
 
-  // PWHL divisions are its conferences, so it has no separate division view.
-  const hasDivisionView = league !== 'pwhl';
+  const showsDivisions = hasDivisionView(league);
   const hasStandings =
     easternStandingsData.length > 0 || westernStandingsData.length > 0;
 
@@ -58,7 +58,7 @@ export default function StandingsPage() {
       centralStandings,
       pacificStandings,
     },
-    hasDivisionView ? view : 'conference',
+    showsDivisions ? view : 'conference',
     conference,
     league,
   );
@@ -85,7 +85,7 @@ export default function StandingsPage() {
           />
         ) : (
           <>
-            {hasDivisionView && (
+            {showsDivisions && (
               <div
                 className={`${styles['standings-page-toggle-row']} mb-2 justify-content-center`}
               >
