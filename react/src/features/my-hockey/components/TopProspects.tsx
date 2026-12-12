@@ -1,11 +1,11 @@
 import { useId, useState } from 'react';
+import { formatUpdatedLabel } from '@/lib/dateFormat';
 import { DEFAULT_HEADSHOT_URL } from '@/lib/playerHeadshot';
 import type { TeamProspect } from '@/features/my-hockey/api/prospectsApi';
 import { useTeamProspects } from '@/features/my-hockey/hooks/useTeamProspects';
 import {
   formatProspectDetail,
   formatProspectStatLine,
-  formatProspectsUpdated,
   selectCardProspects,
 } from '@/features/my-hockey/utils/prospects';
 import styles from '@/features/my-hockey/components/FavoriteTeamCard.module.css';
@@ -52,7 +52,7 @@ export default function TopProspects({ triCode }: { triCode: string }) {
   const teamProspects = useTeamProspects(triCode);
   const cardProspects = selectCardProspects(teamProspects?.prospects ?? []);
   if (cardProspects.length === 0) return null;
-  const updated = formatProspectsUpdated(teamProspects?.updatedAt ?? null);
+  const updated = formatUpdatedLabel(teamProspects?.updatedAt ?? null);
 
   return (
     <section className={styles.prospects} aria-labelledby={titleId}>

@@ -2,7 +2,7 @@
 
 Delivery rules: [development workflow](../agent-development.md).
 
-**Status:** IDEA — waits on the injury source decision.
+**Status:** ACTIVE (started 2026-12-12 at the Product Owner's request: "do the injuries on the front end first")
 
 **Goal:** In playoff mode the card lists injured players and who is due back
 soonest.
@@ -32,6 +32,36 @@ the user's local time zone.
 **Verify:** unit tests for labels and sort; Playwright with mocked injuries,
 an empty list and a failure.
 
-**Evidence:** none yet.
+**API as merged (HockeyStatsAPI bca0fa3, API-TEAMCARD-05):**
+`GET /team/injuries/:triCode` -> `{ updatedAt, source, players: [{ playerId,
+name, position, status, detail, expectedReturn, lastUpdated, source }] }`;
+ESPN with manual entries as fallback (`source: 'manual'`), 503 when neither
+answers. Statuses `day-to-day`, `out`, `injured-reserve`. Players already
+back are not served, so there is no "Returned" row.
+
+**Built to the recommendations, pending Product Owner confirmation:** up to
+3 rows, soonest back first (dated returns by date, then day-to-day, out,
+injured reserve), "+N more injured" below; each row is name, "RW ·
+Illness", and "Day-to-day · back in ~2 days" / "Out · back tomorrow" /
+"Day-to-day" / "Out, no timeline"; "No injuries" for a healthy team; the
+section is hidden while loading and when the source is down.
+
+**Decision (Product Owner, 2026-12-12):** "It should show for every single
+team": who's back shows on every card (playoff, tanking and neutral), not
+only in playoff mode. It sits between the mode body and the next game.
+
+**Evidence:**
+
+- Branch `feature/team-card-injuries` from main 839d17d. Shared
+  `components/WhosBack` (structural rows) for TEAMCARD-09; sort and wording
+  in `lib/injuryStatus.ts`; `lib/positionName.ts` and `formatUpdatedLabel`
+  moved out of the prospects code for reuse.
+- Repo checks (`react/`): `pnpm tsc` PASS; `pnpm test` PASS (85 files, 469
+  tests); `pnpm format:check` PASS; `pnpm build` PASS.
+- `qa/favorite-team-card.spec.mjs`, four "TEAMCARD-08 Verify:" tests
+  (order, wording and "+1 more"; No injuries; source down hides it with no
+  card error; shown on tanking-mode and neutral cards): 50 of 50 in the file pass in
+  a local Playwright run against a production build (not Spotter). Spotter:
+  NOT RUN. Live data: NOT RUN.
 
 **Release follow-ups:** none.

@@ -197,12 +197,13 @@ function playoffOdds(entries) {
 }
 
 /**
- * Synthetic standings, schedules, odds and prospects. Returns the state the
- * routes read, so a test can change it before a reload: `failing` holds the
- * paths that answer 500; odds of null answer 404 (API-TEAMCARD-04 not
- * deployed); league games of null fall through to the recorded season
- * schedule; a team missing from `prospects` has an empty list; `requested`
- * lists the paths asked for.
+ * Synthetic standings, schedules, odds, prospects and injuries. Returns the
+ * state the routes read, so a test can change it before a reload: `failing`
+ * holds the paths that answer 500; odds of null answer 404 (API-TEAMCARD-04
+ * not deployed); league games of null fall through to the recorded season
+ * schedule; a team missing from `prospects` or `injuries` has an empty list;
+ * `injuriesDown` makes the injuries route answer 503, as the API does when
+ * no source answers; `requested` lists the paths asked for.
  */
 async function routeHockeyApi(
   page,
@@ -212,6 +213,7 @@ async function routeHockeyApi(
     odds = null,
     leagueGames = null,
     prospects = {},
+    injuries = {},
   } = {},
 ) {
   const api = {
@@ -220,6 +222,8 @@ async function routeHockeyApi(
     odds,
     leagueGames,
     prospects,
+    injuries,
+    injuriesDown: false,
     failing: new Set(),
     requested: [],
   };
@@ -245,6 +249,22 @@ async function routeHockeyApi(
         json: api.prospects[teamProspects[1]] ?? {
           updatedAt: null,
           prospects: [],
+        },
+      });
+    }
+    const teamInjuries = path.match(/^\/team\/injuries\/([A-Z]{3})$/);
+    if (teamInjuries) {
+      if (api.injuriesDown) {
+        return route.fulfill({
+          status: 503,
+          json: { error: 'Injury data is unavailable right now.' },
+        });
+      }
+      return route.fulfill({
+        json: api.injuries[teamInjuries[1]] ?? {
+          updatedAt: '2026-12-12T12:00:00.000Z',
+          source: 'espn',
+          players: [],
         },
       });
     }
@@ -1475,6 +1495,132 @@ test.describe('top prospects', () => {
       await expect(modeChip(page)).toBeVisible();
       await expect(prospectsSection(page)).toHaveCount(0);
       expect(api.requested).not.toContain('/team/prospects/TOR');
+    },
+  );
+});
+
+// TEAMCARD-08: "who's back" on every card (playoff, tanking and neutral),
+// from `/team/injuries/:triCode` (API-TEAMCARD-05). The clock is pinned to
+// Dec 12 in Toronto.
+test.describe("who's back", () => {
+  test.use({ viewport: { width: 1280, height: 900 } });
+
+  function injury(name, overrides = {}) {
+    return {
+      playerId: 8480000 + name.length,
+      name,
+      position: 'C',
+      status: 'out',
+      detail: null,
+      expectedReturn: null,
+      lastUpdated: '2026-12-12T12:00:00.000Z',
+      source: 'espn',
+      ...overrides,
+    };
+  }
+
+  /** Four injuries in ESPN's order, not soonest back first. */
+  const TORONTO_INJURIES = {
+    updatedAt: '2026-12-12T12:00:00.000Z',
+    source: 'espn',
+    players: [
+      injury('Dan Vladar', {
+        position: 'G',
+        status: 'injured-reserve',
+        detail: 'Lower Body',
+        expectedReturn: '2027-01-03',
+      }),
+      injury('Max Out', { position: 'D' }),
+      injury('Porter Martone', {
+        position: 'R',
+        status: 'day-to-day',
+        detail: 'Illness',
+        expectedReturn: '2026-12-14',
+      }),
+      injury('Dee Tee', { status: 'day-to-day', position: 'L' }),
+    ],
+  };
+
+  async function routePlayoffTeam(page, context, injuries) {
+    await routeAccountApi(context, [favoriteTeam('TOR')]);
+    return routeHockeyApi(page, {
+      schedules: { TOR: MID_SEASON_GAMES },
+      odds: playoffOdds({ TOR: 80 }),
+      injuries: injuries ? { TOR: injuries } : {},
+    });
+  }
+
+  const whosBack = (page) =>
+    teamCard(page).getByRole('region', { name: "Who's back" });
+
+  signedInTest(
+    'TEAMCARD-08 Verify: the card lists up to three injured players, soonest back first, with status in words',
+    async ({ page, context }) => {
+      await routePlayoffTeam(page, context, TORONTO_INJURIES);
+      await openHome(page);
+
+      const rows = whosBack(page).getByRole('listitem');
+      await expect(rows).toHaveCount(3);
+      await expect(rows.nth(0)).toHaveText(
+        /Porter Martone\s*RW · Illness\s*Day-to-day · back in ~2 days/,
+      );
+      await expect(rows.nth(1)).toHaveText(
+        /Dan Vladar\s*G · Lower Body\s*Injured reserve · back in ~22 days/,
+      );
+      await expect(rows.nth(2)).toHaveText(/Dee Tee\s*LW\s*Day-to-day/);
+      await expect(whosBack(page)).toContainText('+1 more injured');
+      await expect(whosBack(page)).toContainText('Updated Dec 12');
+      expect(await findTeamColorLeaks(page)).toEqual([]);
+    },
+  );
+
+  signedInTest(
+    'TEAMCARD-08 Verify: a healthy team shows No injuries',
+    async ({ page, context }) => {
+      await routePlayoffTeam(page, context, null);
+      await openHome(page);
+      await expect(whosBack(page)).toContainText('No injuries');
+      await expect(whosBack(page).getByRole('listitem')).toHaveCount(0);
+    },
+  );
+
+  signedInTest(
+    'TEAMCARD-08 Verify: when the injury source is down the section is hidden and the card shows no error',
+    async ({ page, context }) => {
+      const api = await routePlayoffTeam(page, context, TORONTO_INJURIES);
+      api.injuriesDown = true;
+      await openHome(page);
+      await expect(modeChip(page)).toBeVisible();
+      // apiClient retries a 503 three times before giving up.
+      await expect
+        .poll(
+          () =>
+            api.requested.filter((path) => path === '/team/injuries/TOR')
+              .length,
+          ERROR_TIMEOUT,
+        )
+        .toBe(4);
+      await expect(whosBack(page)).toHaveCount(0);
+      await expect(
+        teamCard(page).getByRole('button', { name: 'Try again' }),
+      ).toHaveCount(0);
+    },
+  );
+
+  signedInTest(
+    "TEAMCARD-08 Verify: tanking-mode and neutral cards show who's back too",
+    async ({ page, context }) => {
+      const api = await routeTankingTeam(page, context);
+      api.injuries.TBL = TORONTO_INJURIES;
+      await openHome(page);
+      await expect(teamCard(page)).toContainText('odds at No. 1');
+      await expect(whosBack(page).getByRole('listitem')).toHaveCount(3);
+
+      api.odds = null;
+      await page.reload();
+      await expect(teamCard(page)).toContainText('Next game');
+      await expect(modeChip(page)).toHaveCount(0);
+      await expect(whosBack(page).getByRole('listitem')).toHaveCount(3);
     },
   );
 });

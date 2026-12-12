@@ -1,3 +1,4 @@
+import { formatPositionCode } from '@/lib/positionName';
 import { formatSavePct } from '@/lib/statFormat';
 import type {
   TeamProspect,
@@ -6,19 +7,6 @@ import type {
 
 /** How many prospects the team card lists (design decision 22). */
 export const CARD_PROSPECT_COUNT = 5;
-
-const POSITION_NAMES: Record<string, string> = {
-  C: 'C',
-  L: 'LW',
-  R: 'RW',
-  D: 'D',
-  G: 'G',
-};
-
-const UPDATED_DATE = new Intl.DateTimeFormat('en-US', {
-  month: 'short',
-  day: 'numeric',
-});
 
 type RankedProspect = TeamProspect & { rank: number };
 
@@ -55,7 +43,7 @@ export function formatProspectDetail({
   currentLeague,
 }: TeamProspect): string | null {
   const parts = [
-    position ? (POSITION_NAMES[position] ?? position) : null,
+    position ? formatPositionCode(position) : null,
     currentTeam,
     currentLeague,
   ].filter(Boolean);
@@ -93,14 +81,4 @@ export function formatProspectStatLine(prospect: TeamProspect): string | null {
     return `No. ${prospect.draftOverall} pick, ${prospect.draftYear}`;
   }
   return null;
-}
-
-/** "Updated Dec 7" from the API's ISO time; null when missing or invalid. */
-export function formatProspectsUpdated(
-  updatedAt: string | null,
-): string | null {
-  const updatedMs = updatedAt ? Date.parse(updatedAt) : NaN;
-  return Number.isNaN(updatedMs)
-    ? null
-    : `Updated ${UPDATED_DATE.format(new Date(updatedMs))}`;
 }

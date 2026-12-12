@@ -31,6 +31,7 @@ import FavoriteTeamModeTag from '@/features/my-hockey/components/FavoriteTeamMod
 import FavoriteTeamNextGame from '@/features/my-hockey/components/FavoriteTeamNextGame';
 import PlayoffModeBody from '@/features/my-hockey/components/PlayoffModeBody';
 import TankingModeBody from '@/features/my-hockey/components/TankingModeBody';
+import TeamInjuries from '@/features/my-hockey/components/TeamInjuries';
 import shared from '@/styles/shared.module.css';
 import styles from '@/features/my-hockey/components/FavoriteTeamCard.module.css';
 
@@ -91,7 +92,8 @@ function toTeamColorProperties(scheme: TeamScheme): CSSProperties {
 /**
  * Home-page card for the user's primary NHL team, above Up next: its badge,
  * name, record and league rank, the mode tag from the simulated playoff
- * odds (none on the neutral card, without odds) and its next game. Hidden
+ * odds (none on the neutral card, without odds), "who's back" from injury
+ * in every mode, and its next game. Hidden
  * signed out, without an NHL favorite, for a past season and in the team's
  * off-season. Its standings or schedule failing shows the card's own error,
  * whose Try again re-runs only the failed fetch.
@@ -218,7 +220,7 @@ interface FavoriteTeamCardContentProps {
 
 /**
  * The loaded card: header, mode tag and body when there is a mode (the
- * playoff body with tonight's clinch scenario), next game.
+ * playoff body with tonight's clinch scenario), "who's back", next game.
  */
 function FavoriteTeamCardContent({
   team,
@@ -269,6 +271,7 @@ function FavoriteTeamCardContent({
       {mode === 'playoff' && (
         <PlayoffModeBody clinchScenario={clinchScenario} />
       )}
+      <TeamInjuries triCode={team.triCode} />
       <FavoriteTeamNextGame
         team={{ triCode: team.triCode, tier: team.tier, label: team.label }}
         game={selectNextGame(games, loadedAt)}
