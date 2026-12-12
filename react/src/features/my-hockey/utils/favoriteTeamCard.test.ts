@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { FavoriteTeam } from '@/features/after-action-reports/types/afterActionReport';
 import {
+  findLotterySpot,
   findTeamPlayoffOdds,
   selectPrimaryTeam,
 } from '@/features/my-hockey/utils/favoriteTeamCard';
@@ -77,5 +78,24 @@ describe('findTeamPlayoffOdds', () => {
     );
     expect(findTeamPlayoffOdds(odds, 'MTL')).toBeNull();
     expect(findTeamPlayoffOdds(null, 'TOR')).toBeNull();
+  });
+});
+
+describe('findLotterySpot', () => {
+  const lotteryTeams = [
+    { id: '28', draftLotteryOdds: 18.5 },
+    { id: '16', draftLotteryOdds: 13.5 },
+    { id: '5', draftLotteryOdds: 11.5 },
+  ];
+
+  it('gives the 1-based board position and first-pick odds', () => {
+    expect(findLotterySpot(lotteryTeams, '16')).toEqual({
+      spot: 2,
+      firstPickOdds: 13.5,
+    });
+  });
+
+  it('is null for a team outside the lottery list', () => {
+    expect(findLotterySpot(lotteryTeams, '10')).toBeNull();
   });
 });

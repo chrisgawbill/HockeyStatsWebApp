@@ -285,6 +285,18 @@ async function readChipContrast(page) {
   });
 }
 
+/** Tampa Bay 29th in the league (9.5% at No. 1), four spots from the bottom. */
+async function routeTankingTeam(page, context, { rank = 29, odds = 12 } = {}) {
+  await routeAccountApi(context, [favoriteTeam('TBL')]);
+  return routeHockeyApi(page, {
+    standingsBody: standings({ triCode: 'TBL', rank, record: [8, 15, 3] }),
+    schedules: {
+      TBL: [scheduleGame(2026020403, '2026-12-14T00:00:00Z', 'TBL', 'BOS')],
+    },
+    odds: playoffOdds({ TBL: odds }),
+  });
+}
+
 test.describe('favorite team card', () => {
   test.use({ viewport: { width: 1280, height: 900 } });
 
@@ -613,6 +625,57 @@ test.describe('favorite team card', () => {
       await expect(error).toHaveCount(0);
     },
   );
+  signedInTest(
+    'TEAMCARD-03 Verify: tanking mode shows the lottery spot and first-pick odds the lottery board shows',
+    async ({ page, context }) => {
+      await routeTankingTeam(page, context);
+      await openHome(page);
+      const card = teamCard(page);
+      await expect(modeChip(page)).toHaveText('Lottery');
+      await expect(card).toContainText(
+        'Lottery spot No. 4 · 9.5% odds at No. 1',
+      );
+      const board = page.locator('#draft-lottery');
+      await expect(board).toContainText('Tampa Bay Lightning');
+      await expect(board).toContainText('9.5%');
+      expect(await findTeamColorLeaks(page)).toEqual([]);
+    },
+  );
+
+  signedInTest(
+    'TEAMCARD-03 Verify: a tanking team in a playoff spot is not in the lottery right now',
+    async ({ page, context }) => {
+      await routeTankingTeam(page, context, { rank: 5 });
+      await openHome(page);
+      await expect(modeChip(page)).toHaveText('Lottery');
+      await expect(teamCard(page)).toContainText(
+        'Not in the lottery right now',
+      );
+      await expect(teamCard(page)).not.toContainText('odds at No. 1');
+    },
+  );
+
+  signedInTest(
+    'TEAMCARD-03 Verify: Lottery board scrolls to the home draft lottery section',
+    async ({ page, context }) => {
+      await routeTankingTeam(page, context);
+      await openHome(page);
+      await teamCard(page)
+        .getByRole('button', { name: 'Lottery board ↓' })
+        .click();
+      await expect(page.locator('#draft-lottery')).toBeInViewport();
+    },
+  );
+
+  signedInTest(
+    'TEAMCARD-03 Verify: playoff mode has no lottery section',
+    async ({ page, context }) => {
+      await routeTankingTeam(page, context, { odds: 40 });
+      await openHome(page);
+      await expect(modeChip(page)).toHaveText('Playoff race');
+      await expect(teamCard(page)).not.toContainText('Lottery spot');
+    },
+  );
 });
 
 for (const width of [375, 1280]) {
@@ -669,6 +732,19 @@ for (const width of [375, 1280]) {
           await expect(modeChip(page)).toHaveText('Lottery');
           expect(await readChipContrast(page)).toBeGreaterThanOrEqual(3);
           await expectNoHorizontalScroll(page);
+        },
+      );
+      signedInTest(
+        'TEAMCARD-03 Verify: tanking-mode card screenshot with no horizontal scroll',
+        async ({ page, context }, testInfo) => {
+          await routeTankingTeam(page, context);
+          await openHome(page);
+          await expect(teamCard(page)).toContainText('odds at No. 1');
+          await expectNoHorizontalScroll(page);
+          await testInfo.attach(`tanking-${width}-${colorScheme}`, {
+            body: await teamCard(page).screenshot(),
+            contentType: 'image/png',
+          });
         },
       );
     });
