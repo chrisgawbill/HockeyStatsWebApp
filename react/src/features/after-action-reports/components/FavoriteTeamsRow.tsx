@@ -15,9 +15,15 @@ function getTeamDisplayName({ triCode, league }: FavoriteTeam): string {
   return team?.fullName ?? triCode;
 }
 
+/** "AHL" for an AHL team, "Primary" for the primary team (always NHL). */
+function getTeamTag({ league, isPrimary }: FavoriteTeam): string | undefined {
+  if (league === 'ahl') return 'AHL';
+  return isPrimary ? 'Primary' : undefined;
+}
+
 /**
  * Shows one favorite team: its logo with the favorite star on the card's top
- * border, the team name, an "AHL" tag for AHL teams, and the category badge.
+ * border, the team name, an "AHL" or "Primary" tag, and the category badge.
  * The card links to the team page in the team's own league, whichever league
  * the site shows; the star opens the fan category menu instead.
  */
@@ -40,7 +46,7 @@ function FavoriteTeamCard({ team }: { team: FavoriteTeam }) {
         </span>
       }
       name={teamName}
-      leagueTag={team.league === 'ahl' ? 'AHL' : undefined}
+      tag={getTeamTag(team)}
       category={team}
       linkTo={`/team/${team.triCode}?league=${team.league}`}
     />

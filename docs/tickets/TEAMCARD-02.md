@@ -2,7 +2,7 @@
 
 Delivery rules: [development workflow](../agent-development.md).
 
-**Status:** IDEA
+**Status:** ACTIVE (started by the Product Owner 2026-12-12)
 
 **Goal:** A user can choose **Make primary** for any NHL favorite team from
 the favorite star's menu, and the home card follows it. First release.
@@ -21,7 +21,15 @@ NHL teams only; the primary team's card in My Hockey shows a small
 "Primary" badge.
 
 **Decisions:** 2026-12-12: one primary team sets the theme; add a Make
-primary option now (Product Owner).
+primary option now (Product Owner). API-TEAMCARD-01 merged in HockeyStatsAPI
+(PUT/DELETE `/api/favorites/:triCode/primary`, NHL only, 409 for AHL).
+
+**PM choices pending Product Owner confirmation (built to the
+recommendation):** "Make primary" is a full-width toggle above the tiers that
+saves at once and closes the menu, like Unfavorite; on the primary team it
+reads "Primary team ✓" (pressed) and pressing it clears the flag, so the card
+falls back per TEAMCARD-01. The "Your teams" card shows a "Primary" pill (the
+pill AHL teams use for "AHL"; `FavoriteCard`'s `leagueTag` prop is now `tag`).
 
 **Scope:** API calls `setPrimaryTeam` / `clearPrimaryTeam` (optimistic with
 rollback, like `updateTeamCategory`); the menu item; the badge on the "Your
@@ -37,6 +45,21 @@ primary team falls back per TEAMCARD-01.
 **Verify:** unit tests for the optimistic update and rollback; Playwright
 against a mocked API for set, switch, failure, and menu keyboard use.
 
-**Evidence:** none yet.
+**Evidence:**
+
+- Branch `feature/primary-team` from main ee9e14c. `isPrimary` stays
+  undefined when the favorites response lacks it, which hides the item
+  (`supportsPrimaryTeam`). Optimistic save and rollback is one tested helper,
+  `saveFavoritesWithRollback`, now also used by the tier and push-mute saves.
+- Repo checks (`react/`): `pnpm tsc` PASS; `pnpm test` PASS (79 files, 436
+  tests; new tests for the primary flag read, set/clear calls, single-primary
+  update, rollback); `pnpm format:check` PASS; `pnpm build` PASS.
+- `qa/favorite-team-card.spec.mjs`, five "TEAMCARD-02 Verify:" tests (set and
+  switch without reload, failure rollback, keyboard, unfavoriting the
+  primary, hidden for AHL and an older API): 42 of 42 in the file pass in a
+  local Playwright run against a production build with unmatched API calls
+  answering 404 (not Spotter). Spotter run: NOT RUN (branch not pushed).
+- Product Owner review of the menu position: pending (screenshots at 375,
+  light and dark).
 
 **Release follow-ups:** live check against the deployed API.
