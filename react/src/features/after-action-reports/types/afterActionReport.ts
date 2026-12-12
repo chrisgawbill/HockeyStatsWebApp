@@ -11,6 +11,8 @@ export interface FavoriteTeam {
   pushMuted: boolean;
   tier: FanTier;
   label: string | null;
+  /** The team the home team card follows; false when the API predates it. */
+  isPrimary?: boolean;
 }
 
 /** One completed game involving at least one of the user's favorite teams. */

@@ -10,6 +10,7 @@ import {
 import { useStandingsData } from '@/features/standings/hooks/StandingsContext';
 import DraftLotteryOddsRow from '@/features/draft-lottery/components/DraftLotteryOddsRow';
 import UpNextStrip from '@/features/my-hockey/components/UpNextStrip';
+import FavoriteTeamCard from '@/features/my-hockey/components/FavoriteTeamCard';
 import { useSeason } from '@/features/season/hooks/SeasonContext';
 import { formatSeasonLabel } from '@/features/season/utils/seasonHelper';
 import { useLeague } from '@/lib/LeagueContext';
@@ -20,7 +21,7 @@ import { useLeague } from '@/lib/LeagueContext';
  * once; each data section shows its own loading state and its own error with
  * Try again, so one slow or failed call never hides the rest. The global nav
  * league toggle and season selector drive every section; the AHL view leaves
- * out the NHL-only draft lottery and favorites' Up next strip.
+ * out the NHL-only draft lottery, favorite team card and Up next strip.
  */
 export default function LandingPage() {
   const { season } = useSeason();
@@ -66,7 +67,12 @@ export default function LandingPage() {
           </div>
         </header>
         {/* Favorites and the draft lottery are NHL only for now. */}
-        {league === 'nhl' && <UpNextStrip />}
+        {league === 'nhl' && (
+          <>
+            <FavoriteTeamCard />
+            <UpNextStrip />
+          </>
+        )}
         <div
           className={`ds-enter ${styles['landingPage-content']} ds-grid`}
           style={{ '--ds-stagger-index': 1 } as CSSProperties}

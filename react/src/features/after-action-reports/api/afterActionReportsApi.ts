@@ -11,23 +11,28 @@ import type {
 } from '@/features/after-action-reports/types/afterActionReport';
 import { withLeagueQuery, type League } from '@/lib/league';
 
-type FavoriteTeamDto = Omit<FavoriteTeam, 'league' | 'tier' | 'label'> & {
+type FavoriteTeamDto = Omit<
+  FavoriteTeam,
+  'league' | 'tier' | 'label' | 'isPrimary'
+> & {
   league?: unknown;
   tier?: unknown;
   label?: unknown;
+  isPrimary?: unknown;
 };
 
 interface FavoritesResponseDto {
   favorites: FavoriteTeamDto[];
 }
 
-/** Fills in the league, tier and label an older API leaves out. */
+/** Fills in the league, tier, label and primary flag an older API leaves out. */
 function readFavoriteTeams(response: FavoritesResponseDto): FavoriteTeam[] {
   return response.favorites.map((favorite) => ({
     ...favorite,
     league: favorite.league === 'ahl' ? 'ahl' : 'nhl',
     tier: readFanTier(favorite.tier),
     label: readCategoryLabel(favorite.label),
+    isPrimary: favorite.isPrimary === true,
   }));
 }
 

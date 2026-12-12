@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { getContrastTextColor, toDarkModeAccentColor } from '@/lib/teamColor';
+import {
+  getContrastRatio,
+  getContrastTextColor,
+  toDarkModeAccentColor,
+} from '@/lib/teamColor';
 
 describe('teamColor', () => {
   it('toDarkModeAccentColor raises lightness to the floor, keeping hue', () => {
@@ -14,5 +18,11 @@ describe('teamColor', () => {
   it('getContrastTextColor uses white on dark colors and near-black on light', () => {
     expect(getContrastTextColor('#0b2545')).toBe('#ffffff');
     expect(getContrastTextColor('#ffb81c')).toBe('#111111');
+  });
+
+  it('getContrastRatio gives the WCAG ratio in either order', () => {
+    expect(getContrastRatio('#000000', '#ffffff')).toBeCloseTo(21);
+    expect(getContrastRatio('#ffffff', '#000000')).toBeCloseTo(21);
+    expect(getContrastRatio('#777777', '#777777')).toBe(1);
   });
 });
