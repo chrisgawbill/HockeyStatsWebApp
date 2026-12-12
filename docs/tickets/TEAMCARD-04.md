@@ -84,6 +84,9 @@ the list is ordered.
   production build with unmatched API calls answering 404 (not Spotter).
   Spotter run: NOT RUN (branch not pushed). Real data: NOT RUN (ranking not
   deployed).
+- Product Owner, 2026-12-12: merge to main without the Spotter run, with
+  the section hidden until API-TEAMCARD-07 ships; goalie save percentage
+  added to API-TEAMCARD-07's scope (recorded there).
 - Product Owner screenshots: pending (local 375px light and dark captured
   with mocked ranked data).
 
