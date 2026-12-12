@@ -51,3 +51,16 @@ export function formatLongDate(dateStr: string): string {
     year: 'numeric',
   });
 }
+
+const UPDATED_DATE = new Intl.DateTimeFormat('en-US', {
+  month: 'short',
+  day: 'numeric',
+});
+
+/** "Updated Dec 7" in local time from an ISO time; null when missing or invalid. */
+export function formatUpdatedLabel(updatedAt: string | null): string | null {
+  const updatedMs = updatedAt ? Date.parse(updatedAt) : NaN;
+  return Number.isNaN(updatedMs)
+    ? null
+    : `Updated ${UPDATED_DATE.format(new Date(updatedMs))}`;
+}

@@ -267,7 +267,10 @@ function FavoriteTeamCardContent({
         <TankingModeBody triCode={team.triCode} lotterySpot={lotterySpot} />
       )}
       {mode === 'playoff' && (
-        <PlayoffModeBody clinchScenario={clinchScenario} />
+        <PlayoffModeBody
+          triCode={team.triCode}
+          clinchScenario={clinchScenario}
+        />
       )}
       <FavoriteTeamNextGame
         team={{ triCode: team.triCode, tier: team.tier, label: team.label }}

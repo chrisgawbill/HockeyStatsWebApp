@@ -3,7 +3,6 @@ import type { TeamProspect } from '@/features/my-hockey/api/prospectsApi';
 import {
   formatProspectDetail,
   formatProspectStatLine,
-  formatProspectsUpdated,
   selectCardProspects,
 } from '@/features/my-hockey/utils/prospects';
 
@@ -122,15 +121,5 @@ describe('formatProspectDetail', () => {
         prospect(1, { position: null, currentTeam: null, currentLeague: null }),
       ),
     ).toBeNull();
-  });
-});
-
-describe('formatProspectsUpdated', () => {
-  it('shows the update day, or nothing without a valid time', () => {
-    expect(formatProspectsUpdated('2026-12-07T15:00:00.000Z')).toBe(
-      'Updated Dec 7',
-    );
-    expect(formatProspectsUpdated(null)).toBeNull();
-    expect(formatProspectsUpdated('soon')).toBeNull();
   });
 });
