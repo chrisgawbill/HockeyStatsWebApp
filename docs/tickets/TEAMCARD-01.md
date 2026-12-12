@@ -115,6 +115,16 @@ retry, 375/1280 light/dark.
 - Lottery end: no NHL API field marks the lottery as run, so
   `lib/draftLotteryDates.ts` (per-season date) is used; the 2025-26 date
   must be confirmed.
+- Fix 2026-12-12 (Product Owner report from the live site, PHI primary):
+  the card showed no record or rank. Cause: the card, its lottery spot
+  (TEAMCARD-03) and its clinch strip (TEAMCARD-06) matched standings rows
+  by the numeric NHL team id, but `StandingsTeam.id` is the tri-code (the
+  team page matches it that way); the browser spec's mocks used the same
+  wrong shape, so they passed. Fixed to match by tri-code
+  (`findStandingsRow`, unit tested); the spec's standings mocks now use the
+  tri-code. The corrected spec fails 19 of 37 tests on main 338d0aa and
+  passes 37 of 37 with the fix (local Playwright run against a production
+  build, not Spotter).
 - Product Owner experiential review: pending. Choices still open from the
   screenshots: the fidelity scheme for black-primary teams (PIT, BOS, OTT);
   the darker tonal shade for pale secondaries (PIT gold); the Lottery chip

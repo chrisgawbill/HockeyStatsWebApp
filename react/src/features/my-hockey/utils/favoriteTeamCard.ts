@@ -5,7 +5,6 @@ import {
   type ClinchRaceTeam,
   type ClinchScenario,
 } from '@/lib/clinchScenario';
-import { localTeamList } from '@/lib/teamListData';
 
 function compareSince(first: FavoriteTeam, second: FavoriteTeam): number {
   return Date.parse(first.since) - Date.parse(second.since);
@@ -46,6 +45,18 @@ export function findTeamPlayoffOdds(
   );
 }
 
+/**
+ * The team's standings row, or null. Standings rows are keyed by tri-code
+ * (`StandingsTeam.id`), as the team page reads them, not by the numeric NHL
+ * team id.
+ */
+export function findStandingsRow<Row extends { id: string }>(
+  standingsRows: Row[],
+  triCode: string,
+): Row | null {
+  return standingsRows.find((row) => row.id === triCode) ?? null;
+}
+
 /** A team's place in the draft lottery and its odds at the first pick. */
 export interface LotterySpot {
   /** 1-based position on the lottery board, worst team first. */
@@ -60,9 +71,9 @@ export interface LotterySpot {
  */
 export function findLotterySpot(
   lotteryTeams: { id: string; draftLotteryOdds: number }[],
-  teamId: string,
+  triCode: string,
 ): LotterySpot | null {
-  const index = lotteryTeams.findIndex((team) => team.id === teamId);
+  const index = lotteryTeams.findIndex((team) => team.id === triCode);
   if (index === -1) return null;
   return {
     spot: index + 1,
@@ -70,7 +81,7 @@ export function findLotterySpot(
   };
 }
 
-/** A conference standings row as the clinch scenario needs it; `id` is the NHL team id. */
+/** A conference standings row as the clinch scenario needs it; `id` is the team's tri-code. */
 export interface ConferenceStandingsRow {
   id: string;
   divisionName: string;
@@ -96,12 +107,10 @@ export interface ClinchScenarioSources {
   now: Date;
 }
 
-/** The standings row keyed by tri-code (standings rows carry the NHL team id); null for an unlisted team. */
-function toClinchRaceTeam(row: ConferenceStandingsRow): ClinchRaceTeam | null {
-  const listedTeam = localTeamList.find((team) => String(team.id) === row.id);
-  if (!listedTeam) return null;
+/** A standings row as a clinch race team. */
+function toClinchRaceTeam(row: ConferenceStandingsRow): ClinchRaceTeam {
   return {
-    triCode: listedTeam.triCode,
+    triCode: row.id,
     divisionName: row.divisionName,
     points: row.points,
     clinchingIndicator: row.clinchingIndicator,
@@ -117,9 +126,7 @@ export function findClinchScenario({
 }: ClinchScenarioSources): ClinchScenario | null {
   return buildClinchScenario({
     triCode,
-    conferenceTeams: conferenceRows.flatMap(
-      (row) => toClinchRaceTeam(row) ?? [],
-    ),
+    conferenceTeams: conferenceRows.map(toClinchRaceTeam),
     games: leagueGames.map((game) => ({
       homeTeam: game.homeTeam,
       awayTeam: game.awayTeam,
