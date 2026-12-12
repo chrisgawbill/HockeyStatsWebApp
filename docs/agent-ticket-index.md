@@ -7,6 +7,7 @@ when its state changes. Add a link here only when adding a ticket.
 Follow the [development workflow](agent-development.md) for the shared delivery
 contract. New tickets use the [ticket template](tickets/TEMPLATE.md).
 Opening Night 2.0 direction lives in [the design](opening-night-2-design.md).
+The favorite team card lives in [its design](favorite-team-card-design.md).
 
 Historical closure decisions are preserved. DONE is not evidence that a pending
 check ran; consult each ticket's recorded checks and release follow-ups.
@@ -83,6 +84,23 @@ are historical notes, not a second status field.
 | [AERO-06](tickets/AERO-06.md) | Apps use aero-md3-core 0.4.0 primitives for chrome, overlays and motion |
 | [AERO-07](tickets/AERO-07.md) | `.ds-base` specificity fix (aero-md3-core 0.4.1) and base-layer adoption |
 | [STYLE-DEDUP-01](tickets/STYLE-DEDUP-01.md) | Remove the duplicate label, header and toast styles AERO-06 left out of scope |
+| [API-TEAMCARD-01](tickets/API-TEAMCARD-01.md) | Primary favorite team flag (backend) |
+| [API-TEAMCARD-02](tickets/API-TEAMCARD-02.md) | Team prospect data (backend) |
+| [API-TEAMCARD-03](tickets/API-TEAMCARD-03.md) | Player birth dates on the team roster (backend) |
+| [API-TEAMCARD-04](tickets/API-TEAMCARD-04.md) | Simulated playoff odds, seeds and Cup odds (backend) |
+| [API-TEAMCARD-05](tickets/API-TEAMCARD-05.md) | Injury data for "who's back" (backend) |
+| [API-TEAMCARD-06](tickets/API-TEAMCARD-06.md) | Trade deadline data source (backend) |
+| [TEAMCARD-01](tickets/TEAMCARD-01.md) | Favorite team card shell on the home page |
+| [TEAMCARD-02](tickets/TEAMCARD-02.md) | Choose the primary team |
+| [TEAMCARD-03](tickets/TEAMCARD-03.md) | Tanking mode: lottery spot and first-pick odds |
+| [TEAMCARD-04](tickets/TEAMCARD-04.md) | Tanking mode: top prospect |
+| [TEAMCARD-05](tickets/TEAMCARD-05.md) | Tanking mode: young core |
+| [TEAMCARD-06](tickets/TEAMCARD-06.md) | Playoff mode: clinch-scenario strip |
+| [TEAMCARD-07](tickets/TEAMCARD-07.md) | Playoff mode: odds, projected seed, first-round opponent, Cup odds |
+| [TEAMCARD-08](tickets/TEAMCARD-08.md) | Playoff mode: "who's back" injury tracker |
+| [TEAMCARD-09](tickets/TEAMCARD-09.md) | "Who's back" on every team page |
+| [TEAMCARD-10](tickets/TEAMCARD-10.md) | Clinched look: badge, Game 1 countdown, Aero style |
+| [TEAMCARD-11](tickets/TEAMCARD-11.md) | Swipeable second favorite card |
 
 ## Dependency outline
 
@@ -116,6 +134,15 @@ API-AHL-02 -> API-PWHL-01
 API-PWHL-01 + AHL-01 -> PWHL-01
 AERO-03 -> AERO-04 -> AERO-05 -> AERO-06 -> AERO-07
 AERO-06 + AERO-07 -> STYLE-DEDUP-01
+TEAMCARD-01 -> TEAMCARD-03, TEAMCARD-06
+API-TEAMCARD-01 + TEAMCARD-01 -> TEAMCARD-02
+API-TEAMCARD-02 + TEAMCARD-03 -> TEAMCARD-04
+API-TEAMCARD-03 + TEAMCARD-03 -> TEAMCARD-05
+API-TEAMCARD-04 + TEAMCARD-06 -> TEAMCARD-07
+API-TEAMCARD-05 + TEAMCARD-07 -> TEAMCARD-08 -> TEAMCARD-09
+TEAMCARD-06 -> TEAMCARD-10
+TEAMCARD-01 accepted + mode tickets -> TEAMCARD-11
+API-TEAMCARD-06: source options only, no consumer yet
 ```
 
 ON2-09A may run early using the existing game; it gates production presentation
