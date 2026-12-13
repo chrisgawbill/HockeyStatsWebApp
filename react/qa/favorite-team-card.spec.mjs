@@ -573,14 +573,14 @@ const STRIP_STATES = [
     ],
     line: 'Clinch tonight: needs help',
   },
-  {
-    name: 'an NHL clinch',
-    points: { TOR: 95, MTL: 94 },
-    indicator: 'x',
-    leagueGames: [TORONTO_TONIGHT, MONTREAL_LATER],
-    line: 'Clinched',
-  },
 ];
+
+/** An NHL clinch: the Clinched badge (TEAMCARD-10) takes the strip's place. */
+const NHL_CLINCH = {
+  points: { TOR: 95, MTL: 94 },
+  indicator: 'x',
+  leagueGames: [TORONTO_TONIGHT, MONTREAL_LATER],
+};
 
 test.describe('favorite team card', () => {
   test.use({ viewport: { width: 1280, height: 900 } });
@@ -966,6 +966,20 @@ test.describe('favorite team card', () => {
       },
     );
   }
+
+  signedInTest(
+    'TEAMCARD-06 Verify: an NHL clinch shows the Clinched badge in place of the strip',
+    async ({ page, context }) => {
+      await routePlayoffRace(page, context, NHL_CLINCH);
+      await openHome(page);
+      await expect(modeChip(page)).toHaveText('Playoff race');
+      await expect(
+        teamCard(page).locator('.ds-aero-glass').first(),
+      ).toContainText('Clinched');
+      await expect(clinchStrip(page)).toHaveCount(0);
+      expect(await findTeamColorLeaks(page)).toEqual([]);
+    },
+  );
 
   signedInTest(
     'TEAMCARD-06 Verify: no clinch strip when tonight cannot change anything',
@@ -1621,6 +1635,136 @@ test.describe('injuries', () => {
       await expect(teamCard(page)).toContainText('Next game');
       await expect(modeChip(page)).toHaveCount(0);
       await expect(whosBack(page).getByRole('listitem')).toHaveCount(3);
+    },
+  );
+});
+
+// TEAMCARD-10: once the NHL marks a clinch, playoff mode shows a Clinched
+// badge and a Game 1 countdown, the card's only Aero glass. The countdown
+// runs on a local timer, so the clock is installed and fast-forwarded.
+test.describe('clinched look', () => {
+  const regularSeasonFinal = scheduleGame(
+    2025021300,
+    '2026-04-16T23:00:00Z',
+    'TOR',
+    'MTL',
+    [3, 1],
+  );
+  const gameOne = scheduleGame(
+    2025030111,
+    '2026-04-19T23:00:00Z',
+    'TOR',
+    'BOS',
+  );
+  const glass = (page) => teamCard(page).locator('.ds-aero-glass');
+  const BACKGROUND_REFRESHES = new Set([
+    '/team/schedule/TOR',
+    '/api/weekly-player-reports',
+    '/api/after-action-reports',
+    '/player/stats/version',
+  ]);
+
+  async function routeClinchedToronto(page, context, games, indicator = 'y') {
+    await routeAccountApi(context, [favoriteTeam('TOR')]);
+    return routeHockeyApi(page, {
+      standingsBody: standings({
+        record: [50, 22, 10],
+        clinchingIndicator: indicator,
+      }),
+      schedules: { TOR: games },
+      odds: playoffOdds({ TOR: 100 }),
+    });
+  }
+
+  signedInTest(
+    'TEAMCARD-10 Verify: a clinched team without a playoff schedule shows the badge and Game 1 date TBD',
+    async ({ page, context }) => {
+      await routeClinchedToronto(page, context, [regularSeasonFinal]);
+      await openHome(page, '2026-04-17T16:00:00Z');
+      await expect(glass(page)).toHaveCount(2);
+      await expect(glass(page).nth(0)).toHaveText('ClinchedDivision');
+      await expect(glass(page).nth(1)).toHaveText('Game 1 date TBD');
+      await expect(
+        teamCard(page).getByTestId('team-color-clinch-marker'),
+      ).toHaveCount(0);
+    },
+  );
+
+  signedInTest(
+    'TEAMCARD-10 Verify: the Game 1 countdown counts down on a local timer and links to the preview at puck drop',
+    async ({ page, context }) => {
+      const api = await routeClinchedToronto(page, context, [
+        regularSeasonFinal,
+        gameOne,
+      ]);
+      await page.clock.install({ time: new Date('2026-04-18T20:29:00Z') });
+      await page.clock.pauseAt(new Date('2026-04-18T20:30:00Z'));
+      await page.goto('./');
+      const timer = teamCard(page).getByRole('timer');
+      await expect(timer).toHaveText('in 1 day 2 hours');
+      await expect(glass(page).nth(1)).toContainText(
+        'Game 1 vs BOS · Tomorrow, 7:00 PM',
+      );
+      const requestsBefore = api.requested.length;
+
+      await page.clock.fastForward('02:00:00');
+      await expect(timer).toHaveText('in 1 day');
+      await page.clock.fastForward('23:45:00');
+      await expect(timer).toHaveText('in 45 minutes');
+      // The countdown asks for nothing: the only requests in those hours
+      // are the app's own background refreshes (Up next, the account's
+      // reports, the stats version), which run with or without it.
+      expect(
+        api.requested
+          .slice(requestsBefore)
+          .filter((path) => !BACKGROUND_REFRESHES.has(path)),
+      ).toEqual([]);
+
+      await page.clock.fastForward('00:45:00');
+      const preview = teamCard(page).getByRole('link', {
+        name: /Game 1 vs BOS.*Preview/,
+      });
+      await expect(preview).toHaveAttribute('href', /game=2025030111/);
+      await expect(timer).toHaveCount(0);
+    },
+  );
+
+  signedInTest(
+    'TEAMCARD-10 Verify: the countdown goes once Game 1 is final and the badge names the clinch',
+    async ({ page, context }) => {
+      await routeClinchedToronto(
+        page,
+        context,
+        [
+          regularSeasonFinal,
+          scheduleGame(
+            2025030111,
+            '2026-04-19T23:00:00Z',
+            'TOR',
+            'BOS',
+            [4, 2],
+          ),
+          scheduleGame(2025030112, '2026-04-21T23:00:00Z', 'TOR', 'BOS'),
+        ],
+        'x',
+      );
+      await openHome(page, '2026-04-20T16:00:00Z');
+      await expect(glass(page)).toHaveCount(1);
+      await expect(glass(page)).toHaveText('ClinchedPlayoff spot');
+    },
+  );
+
+  signedInTest(
+    'TEAMCARD-10 Verify: a playoff-mode team that has not clinched has no glass',
+    async ({ page, context }) => {
+      await routeAccountApi(context, [favoriteTeam('TOR')]);
+      await routeHockeyApi(page, {
+        schedules: { TOR: MID_SEASON_GAMES },
+        odds: playoffOdds({ TOR: 80 }),
+      });
+      await openHome(page);
+      await expect(modeChip(page)).toHaveText('Playoff race');
+      await expect(glass(page)).toHaveCount(0);
     },
   );
 });

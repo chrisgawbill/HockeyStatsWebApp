@@ -2,7 +2,7 @@
 
 Delivery rules: [development workflow](../agent-development.md).
 
-**Status:** IDEA
+**Status:** ACTIVE (started 2026-12-13 at the Product Owner's request; awaiting the screenshot checkpoint)
 
 **Goal:** Once the team clinches, playoff mode adds a Clinched badge and a
 countdown to Game 1, both in Aero glass; the rest of the card stays MD3.
@@ -12,9 +12,8 @@ standings `clinchingIndicator`, Game 1 from the season schedule's playoff
 games.
 
 **Read:** [design: clinched look](../favorite-team-card-design.md#clinched-look);
-`standings/utils/clinchStatus.ts`; `features/matchup/hooks/useHasTimePassed.ts`
-(local timer, no polling; move it to `lib/` to reuse it, never import it
-from `matchup`); aero-md3-core `.ds-aero-glass` (in use in
+`standings/utils/clinchStatus.ts`; `lib/useHasTimePassed.ts` (local timer,
+no polling; moved from `matchup` by this ticket); aero-md3-core `.ds-aero-glass` (in use in
 `components/GoogleAvatarBadge.module.css`).
 
 **Product Owner checkpoint:** 375/1280 light/dark screenshots before closing.
@@ -40,6 +39,31 @@ glass in both themes.
 **Verify:** unit tests for the countdown text and state change; Playwright with
 a clocked timer for TBD, counting down and Game 1 reached; screenshots.
 
-**Evidence:** none yet.
+**Implementation choices (for Product Owner review):**
+- The badge reads "Clinched" over the clinch level from
+  `getClinchStatus` (Presidents' Trophy, Conference, Division, Wild card,
+  Playoff spot). It replaces the clinch strip's "Clinched" line, so the card
+  doesn't say it twice.
+- Game 1 is the team's earliest first-round playoff game in its schedule.
+  The countdown reads "Game 1 vs BOS · Tomorrow, 7:00 PM" over "in 1 day 2
+  hours" (hours and minutes inside a day, minutes inside an hour). At the
+  scheduled start it becomes a link to the Game 1 preview. Once Game 1 is
+  final the countdown goes and the badge stays until TEAMCARD-13.
+- The look shows in playoff mode only: a clinched team with no playoff odds
+  (neutral card) shows neither.
+- Glass tint: the team accent at 14% over the surface; text stays
+  on-surface. No animation is added.
+
+**Evidence:**
+- `pnpm tsc`, `pnpm test` (87 files, 477 tests; new
+  `lib/gameOneCountdown.test.ts`), `pnpm format:check`, `pnpm build`: pass.
+- `qa/favorite-team-card.spec.mjs`: four "TEAMCARD-10 Verify:" tests (TBD;
+  a clocked countdown from 1 day 2 hours to the preview link with no request
+  of its own; the countdown gone after a final Game 1; no glass before a
+  clinch), and the TEAMCARD-06 clinch case now checks the badge in place of
+  the strip: 54 of 54 pass in a local Playwright run. Spotter: not run.
+- Screenshots at 375 and 1280, light and dark (countdown and TBD), taken
+  locally. Text contrast on the glass, computed for Toronto: 8.1:1 light,
+  11.3:1 dark.
 
 **Release follow-ups:** live check when the first favorite clinches.

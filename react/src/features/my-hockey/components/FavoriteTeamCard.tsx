@@ -4,6 +4,7 @@ import { useAuth } from '@/lib/auth/AuthContext';
 import { localTeamList } from '@/lib/teamListData';
 import { buildTeamScheme, type TeamScheme } from '@/lib/teamScheme';
 import { getTeamCardMode } from '@/lib/teamCardMode';
+import { findGameOne } from '@/lib/gameOneCountdown';
 import { hasPlayoffGames, isTeamInOffSeason } from '@/lib/teamOffSeason';
 import { useTheme } from '@/lib/ThemeContext';
 import { useAfterActionReports } from '@/features/after-action-reports/hooks/AfterActionReportsContext';
@@ -11,6 +12,7 @@ import type { FavoriteTeam } from '@/features/after-action-reports/types/afterAc
 import { useSeason } from '@/features/season/hooks/SeasonContext';
 import { getCurrentSeasonId } from '@/features/season/utils/seasonHelper';
 import { useStandingsData } from '@/features/standings/hooks/StandingsContext';
+import { getClinchStatus } from '@/features/standings/utils/clinchStatus';
 import { useListOfGames } from '@/features/schedule/hooks/ScheduleContext';
 import { usePlayoffOdds } from '@/features/my-hockey/hooks/usePlayoffOdds';
 import { useTeamSchedule } from '@/features/my-hockey/hooks/useTeamSchedule';
@@ -48,6 +50,7 @@ interface StandingsRow {
   otLosses: number;
   points: number;
   leagueStanding: number;
+  wildCardRank: number;
   clinchingIndicator: string;
 }
 
@@ -220,7 +223,8 @@ interface FavoriteTeamCardContentProps {
 
 /**
  * The loaded card: header, mode tag and body when there is a mode (the
- * playoff body with tonight's clinch scenario), "who's back", next game.
+ * playoff body with tonight's clinch scenario, or once clinched the badge
+ * and Game 1 countdown), injuries, next game.
  */
 function FavoriteTeamCardContent({
   team,
@@ -269,7 +273,12 @@ function FavoriteTeamCardContent({
         <TankingModeBody triCode={team.triCode} lotterySpot={lotterySpot} />
       )}
       {mode === 'playoff' && (
-        <PlayoffModeBody clinchScenario={clinchScenario} />
+        <PlayoffModeBody
+          triCode={team.triCode}
+          clinchScenario={clinchScenario}
+          clinchStatus={standingsRow ? getClinchStatus(standingsRow) : null}
+          gameOne={findGameOne(games)}
+        />
       )}
       <TeamInjuries triCode={team.triCode} />
       <FavoriteTeamNextGame
