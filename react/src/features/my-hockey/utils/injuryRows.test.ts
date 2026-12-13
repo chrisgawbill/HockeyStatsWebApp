@@ -47,13 +47,17 @@ describe('buildWhosBackRows', () => {
         key: '2-Porter Martone',
         name: 'Porter Martone',
         detail: 'RW · Illness',
+        icon: 'illness',
         status: 'Day-to-day · back in ~2 days',
+        statusTone: { lead: 'Day-to-day', tone: 'caution' },
       },
       {
         key: '1-Dan Vladar',
         name: 'Dan Vladar',
         detail: 'G · Lower Body',
+        icon: 'lowerBody',
         status: 'Injured reserve · back in ~22 days',
+        statusTone: { lead: 'Injured reserve', tone: 'serious' },
       },
     ]);
   });
@@ -72,7 +76,9 @@ describe('buildWhosBackRows', () => {
         key: 'unmatched-Unmatched',
         name: 'Unmatched',
         detail: null,
+        icon: null,
         status: 'Out, no timeline',
+        statusTone: null,
       },
     ]);
   });

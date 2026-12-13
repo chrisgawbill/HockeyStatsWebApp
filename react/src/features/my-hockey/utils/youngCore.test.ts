@@ -109,7 +109,7 @@ describe('buildYoungCore', () => {
       [4, 'firstFull'],
       [2, 'down'],
     ]);
-    expect(core.moreCount).toBe(1);
+    expect(core.moreRows.map((row) => row.playerId)).toEqual([5]);
     expect(describeYoungCoreTrend(core.rows[0])).toBe('Up 0.25');
     expect(describeYoungCoreTrend(core.rows[1])).toBe('Same as last season');
     expect(describeYoungCoreTrend(core.rows[2])).toBe('First full season');
@@ -145,7 +145,7 @@ describe('buildYoungCore', () => {
         lastSeason: new Map(),
         ageDate: AGE_DATE,
       }),
-    ).toEqual({ rows: [], moreCount: 0 });
+    ).toEqual({ rows: [], moreRows: [] });
   });
 });
 

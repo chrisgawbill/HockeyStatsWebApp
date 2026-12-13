@@ -1434,6 +1434,40 @@ test.describe('top prospects', () => {
   );
 
   signedInTest(
+    'TEAMCARD-04 Verify: +N more opens the next best prospects in place, up to ten in all',
+    async ({ page, context }) => {
+      await routeTankingTeam(page, context, {
+        prospects: { TBL: TAMPA_PROSPECTS },
+      });
+      await openHome(page);
+      await expect(prospectRows(page)).toHaveCount(5);
+
+      const more = prospectsSection(page).getByRole('button', {
+        name: '+3 more prospects',
+      });
+      await expect(more).toHaveAttribute('aria-expanded', 'false');
+      await more.click();
+      await expect(prospectRows(page)).toHaveCount(8);
+      await expect(
+        prospectRows(page).locator('span[class*="prospectName"]'),
+      ).toHaveText([
+        'Alex Arnold',
+        'Ben Brooks',
+        'Cal Cole',
+        'Dan Diaz',
+        'Gus Gray',
+        'Eli Evans',
+        'Finn Ford',
+        'Hal Hart',
+      ]);
+      await prospectsSection(page)
+        .getByRole('button', { name: 'Show fewer' })
+        .click();
+      await expect(prospectRows(page)).toHaveCount(5);
+    },
+  );
+
+  signedInTest(
     'TEAMCARD-04 Verify: missing fields are left out and a missing headshot shows the default mug',
     async ({ page, context }) => {
       await routeTankingTeam(page, context, {
@@ -1582,6 +1616,34 @@ test.describe('injuries', () => {
         /Dan Vladar\s*G · Lower Body\s*Injured reserve · back in ~22 days/,
       );
       await expect(rows.nth(2)).toHaveText(/Dee Tee\s*LW\s*Day-to-day/);
+      // Each injury gets a small decorative icon for its kind.
+      await expect(
+        rows.nth(0).locator('svg[data-icon="illness"]'),
+      ).toHaveAttribute('aria-hidden', 'true');
+      await expect(
+        rows.nth(1).locator('svg[data-icon="lowerBody"]'),
+      ).toHaveCount(1);
+      // The status words are tinted to scan: injured reserve in the theme's
+      // danger red, day-to-day in its warning amber; "Out" stays plain.
+      const statusColor = (row, words) =>
+        row
+          .getByText(words, { exact: true })
+          .evaluate((element) => getComputedStyle(element).color);
+      const themeColor = (name) =>
+        page.evaluate((token) => {
+          const probe = document.createElement('span');
+          probe.style.color = `var(${token})`;
+          document.body.append(probe);
+          const color = getComputedStyle(probe).color;
+          probe.remove();
+          return color;
+        }, name);
+      expect(await statusColor(rows.nth(1), 'Injured reserve')).toBe(
+        await themeColor('--color-danger'),
+      );
+      expect(await statusColor(rows.nth(0), 'Day-to-day')).toBe(
+        await themeColor('--ds-color-warning'),
+      );
       await expect(whosBack(page)).toContainText('+1 more injured');
       await expect(whosBack(page)).toContainText('Updated Dec 12');
       expect(await findTeamColorLeaks(page)).toEqual([]);
@@ -1849,7 +1911,7 @@ test.describe('young core', () => {
     teamCard(page).getByRole('region', { name: 'Young core' });
 
   signedInTest(
-    'TEAMCARD-05 Verify: up to four players 25 and under by points per game, each against last season, with +N more',
+    'TEAMCARD-05 Verify: up to four players 25 and under by points per game, each against last season, with +N more opening the rest in place',
     async ({ page, context }) => {
       await routeTankingTeam(page, context);
       const summaryQueries = await routeYoungCore(page);
@@ -1867,9 +1929,21 @@ test.describe('young core', () => {
       await expect(rows.nth(3)).toContainText('Dan Same');
       await expect(rows.nth(3)).toContainText('Same as last season');
       await expect(youngCore(page)).not.toContainText('Old Vet');
-      await expect(
-        youngCore(page).getByRole('link', { name: '+2 more on the roster' }),
-      ).toHaveAttribute('href', /\/team\/TBL$/);
+      // "+2 more" opens the other two in place, in the same order.
+      const more = youngCore(page).getByRole('button', {
+        name: '+2 more on the roster',
+      });
+      await expect(more).toHaveAttribute('aria-expanded', 'false');
+      await more.click();
+      await expect(rows).toHaveCount(6);
+      await expect(rows.nth(4)).toContainText('Eli Rookie');
+      await expect(rows.nth(4)).toContainText('First season');
+      await expect(rows.nth(5)).toContainText('Gus Goalie');
+      await expect(rows.nth(5)).toContainText('.912 SV%');
+      const fewer = youngCore(page).getByRole('button', { name: 'Show fewer' });
+      await expect(fewer).toHaveAttribute('aria-expanded', 'true');
+      await fewer.click();
+      await expect(rows).toHaveCount(4);
 
       // This season by team; last season league-wide, so trades are found.
       expect(summaryQueries).toContain(

@@ -20,12 +20,26 @@ const STATUS_NAMES: Record<string, string> = {
 const UNDATED_ORDER = ['day-to-day', 'out', 'injured-reserve'];
 
 /** "Day-to-day", "Injured reserve"; an unknown status in sentence case; "Out" when missing. */
-function nameStatus(status: string | null): string {
+export function nameStatus(status: string | null): string {
   if (!status) return 'Out';
   const knownName = STATUS_NAMES[status];
   if (knownName) return knownName;
   const words = status.replace(/-/g, ' ');
   return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+/**
+ * How a status line is tinted to scan faster: injured reserve (long-term
+ * included) is serious, day-to-day is caution; other statuses stay plain.
+ */
+export type InjuryStatusTone = 'serious' | 'caution';
+
+export function getInjuryStatusTone(
+  status: string | null,
+): InjuryStatusTone | null {
+  if (status === 'day-to-day') return 'caution';
+  if (status?.includes('injured-reserve')) return 'serious';
+  return null;
 }
 
 /** Whole days from the local `today` to a YYYY-MM-DD date. */

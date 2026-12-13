@@ -7,7 +7,7 @@ import type {
 export const YOUNG_CORE_MAX_AGE = 25;
 /** Games a season needs before its line counts. */
 export const YOUNG_CORE_MIN_GAMES = 10;
-/** Rows the card shows; the rest are "+N more". */
+/** Rows the card shows at first; the rest open under "+N more". */
 export const YOUNG_CORE_MAX_ROWS = 4;
 
 /**
@@ -29,9 +29,10 @@ export interface YoungCoreRow {
 }
 
 export interface YoungCore {
+  /** The rows shown at first, up to four. */
   rows: YoungCoreRow[];
-  /** Qualifying players past the shown rows. */
-  moreCount: number;
+  /** The other qualifying players, in the same order, shown on request. */
+  moreRows: YoungCoreRow[];
 }
 
 /**
@@ -87,7 +88,7 @@ function compare(
 /**
  * The card's young core: roster players 25 and under on the regular
  * season's first day (a birthday that day already counts) with at least 10 games this season, skaters by points per game, then
- * goalies by save percentage, up to four. A player without a birth date is
+ * goalies by save percentage: four, then the rest on request. A player without a birth date is
  * left out.
  */
 export function buildYoungCore({
@@ -132,7 +133,7 @@ export function buildYoungCore({
   );
   return {
     rows: qualifying.slice(0, YOUNG_CORE_MAX_ROWS),
-    moreCount: Math.max(0, qualifying.length - YOUNG_CORE_MAX_ROWS),
+    moreRows: qualifying.slice(YOUNG_CORE_MAX_ROWS),
   };
 }
 

@@ -64,6 +64,12 @@ present.
   while `savePct` is missing).
 - No "NHL equivalent" number in the first release.
 
+**Decision (Product Owner, 2026-12-13):** "Do the same thing with
+prospects where we can show max of 10 but we have that +5 more link just
+like young core does." The card still shows five; "+N more prospects" drops
+the next best by rank open in place, up to ten in all, and "Show fewer"
+closes them (`selectMoreProspects`, shared `CardMoreRows`).
+
 **PM layout (accepted with the above):** name; "C · London Knights · OHL"
 (position, club, league); "1.4 pts/game · 25 GP" for skaters (one decimal,
 as in the design's example; the league sits on the detail line so it is not

@@ -55,6 +55,40 @@ only in playoff mode. It sits between the mode body and the next game.
 heading lives in the shared `components/WhosBack`, so team pages
 (TEAMCARD-09) get it too.
 
+**Decision (Product Owner, 2026-12-13):** color the status words so they
+scan: "IR verbage can be in a readable red font (not bright red but not too
+dark). Day to day can be ... dark orange yellow." The leading status words
+are tinted and bold, the "back in ..." part stays plain: injured reserve
+(long-term included) in the theme's error color (`--color-danger`: #ba1a1a
+light, #ffb4ab dark), day-to-day in its warning color
+(`--ds-color-warning`: #8a5000 light, #ffb95c dark); "Out" stays plain.
+Contrast on the card, computed from the tokens: about 5.8:1 light and
+10:1 dark. The words carry the meaning, so color is never the only signal.
+
+**Decision (Product Owner, 2026-12-13):** "Add the icons" and "Also map out
+icons for possible hockey injury reasons so we aren't limited." Each row's
+detail line starts with a small muted icon for the injury reason: inline
+stroke SVGs like the app's other icons, never emoji, decorative
+(`aria-hidden`) because the reason is written next to it. One ordered table
+in `lib/injuryIcon.ts` (`INJURY_ICON_KEYWORDS`) matches whole words, case
+ignored; the first group that matches wins, a reason that matches none gets
+the plain bandage, and a row with no reason gets no icon:
+
+| Icon            | Kind        | Keywords                                                                                                                                    |
+| --------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| Thermometer     | `illness`   | illness, ill, sick, flu, virus, viral, covid, infection, fever, mono, stomach                                                               |
+| Head in profile | `head`      | head, concussion, neck                                                                                                                      |
+| Eye             | `face`      | face, facial, eye, orbital, jaw, mouth, dental, tooth, teeth, nose                                                                          |
+| Hand            | `arm`       | shoulder, collarbone, clavicle, arm, bicep(s), tricep(s), elbow, forearm, wrist, hand, finger, thumb                                        |
+| Leg and foot    | `lowerBody` | lower body, hip, groin, pelvis, leg, thigh, hamstring, quad(riceps), knee, acl, mcl, meniscus, calf, shin, achilles, ankle, foot, feet, toe |
+| Shirt           | `upperBody` | upper body, chest, rib(s), sternum, core, abdominal, abdomen, oblique, back, spine, torso                                                   |
+| House           | `personal`  | personal, family, bereavement, paternity                                                                                                    |
+| Moon            | `rest`      | rest, maintenance, load management                                                                                                          |
+| Bandage         | `general`   | anything else (undisclosed, unknown wording)                                                                                                |
+
+"Upper body" and "lower body" also match with a hyphen. Adding a reason is
+one keyword in the table.
+
 **Evidence:**
 
 - Branch `feature/team-card-injuries` from main 839d17d. Shared

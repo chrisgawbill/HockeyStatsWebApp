@@ -6,7 +6,9 @@ import {
   formatProspectDetail,
   formatProspectStatLine,
   selectCardProspects,
+  selectMoreProspects,
 } from '@/features/my-hockey/utils/prospects';
+import CardMoreRows from '@/features/my-hockey/components/CardMoreRows';
 import PlayerPhoto from '@/features/my-hockey/components/PlayerPhoto';
 import styles from '@/features/my-hockey/components/FavoriteTeamCard.module.css';
 
@@ -29,14 +31,17 @@ function ProspectRow({ prospect }: { prospect: TeamProspect }) {
 }
 
 /**
- * Tanking mode's top prospects: up to five in the API's rank order, last
- * year's first-rounders always among them, with real stats. Renders nothing
+ * Tanking mode's top prospects: five in the API's rank order, last year's
+ * first-rounders always among them, with real stats; "+N more" opens the
+ * next best in place, up to ten in all. Renders nothing
  * while loading, when the list is empty or unranked, or when the fetch fails.
  */
 export default function TopProspects({ triCode }: { triCode: string }) {
   const titleId = useId();
   const teamProspects = useTeamProspects(triCode);
-  const cardProspects = selectCardProspects(teamProspects?.prospects ?? []);
+  const allProspects = teamProspects?.prospects ?? [];
+  const cardProspects = selectCardProspects(allProspects);
+  const moreProspects = selectMoreProspects(allProspects, cardProspects);
   if (cardProspects.length === 0) return null;
   const updated = formatUpdatedLabel(teamProspects?.updatedAt ?? null);
 
@@ -53,6 +58,13 @@ export default function TopProspects({ triCode }: { triCode: string }) {
           <ProspectRow key={prospect.playerId} prospect={prospect} />
         ))}
       </ol>
+      <CardMoreRows
+        items={moreProspects}
+        shownCount={cardProspects.length}
+        moreLabel={`+${moreProspects.length} more prospects`}
+        getKey={(prospect) => prospect.playerId}
+        renderItem={(prospect) => <ProspectRow prospect={prospect} />}
+      />
     </section>
   );
 }

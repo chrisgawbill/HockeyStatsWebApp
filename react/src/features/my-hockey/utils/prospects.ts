@@ -7,6 +7,8 @@ import type {
 
 /** How many prospects the team card lists (design decision 22). */
 export const CARD_PROSPECT_COUNT = 5;
+/** Most prospects the card lists with "+N more" open (Product Owner, 2026-12-13). */
+export const CARD_PROSPECT_MAX = 10;
 
 type RankedProspect = TeamProspect & { rank: number };
 
@@ -34,6 +36,22 @@ export function selectCardProspects(
     .filter((prospect) => !prospect.alwaysListed)
     .slice(0, openSlots);
   return [...alwaysListed, ...best].sort(compareRank);
+}
+
+/**
+ * The prospects "+N more" opens: the best ranked ones not already shown, in
+ * rank order, up to ten on the card in all.
+ */
+export function selectMoreProspects(
+  prospects: TeamProspect[],
+  shown: TeamProspect[],
+): RankedProspect[] {
+  const shownIds = new Set(shown.map((prospect) => prospect.playerId));
+  return prospects
+    .filter(hasRank)
+    .filter((prospect) => !shownIds.has(prospect.playerId))
+    .sort(compareRank)
+    .slice(0, Math.max(CARD_PROSPECT_MAX - shown.length, 0));
 }
 
 /** "C · London Knights · OHL", leaving out what is missing; null when all is. */
