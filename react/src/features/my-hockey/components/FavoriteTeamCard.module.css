@@ -281,3 +281,61 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
+
+/* TEAMCARD-10: the Clinched badge and Game 1 countdown are the card's only
+   Aero glass, lightly tinted with the team accent; text keeps the app's
+   on-surface color for contrast in both themes. */
+.clinchedLook {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-2);
+}
+
+.clinchedGlass {
+  --ds-aero-glass-tint: color-mix(
+    in srgb,
+    var(--team-accent) 14%,
+    color-mix(in srgb, var(--color-surface) 82%, transparent)
+  );
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  margin: 0;
+  padding: var(--ds-space-2) var(--ds-space-3);
+  border-radius: var(--ds-radius-medium);
+  color: var(--color-text);
+  line-height: 1.25;
+}
+
+.clinchedWord {
+  font-size: var(--text-base);
+  font-weight: 700;
+}
+
+.clinchedLevel,
+.countdownLabel {
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+.countdownValue {
+  font-size: var(--text-base);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.countdownLink {
+  flex: 1 1 12rem;
+  text-decoration: none;
+}
+
+.countdownLink:hover .countdownValue {
+  text-decoration: underline;
+}
+
+.countdownLink:focus-visible {
+  outline: var(--ds-focus-outline-width) solid var(--color-text);
+  outline-offset: 2px;
+}
