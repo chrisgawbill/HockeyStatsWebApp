@@ -1,6 +1,12 @@
 import type { WhosBackRow } from '@/components/WhosBack';
 import type { TeamInjury } from '@/features/my-hockey/api/injuriesApi';
-import { describeInjuryStatus, sortSoonestBack } from '@/lib/injuryStatus';
+import {
+  describeInjuryStatus,
+  getInjuryStatusTone,
+  nameStatus,
+  sortSoonestBack,
+} from '@/lib/injuryStatus';
+import { getInjuryIconKind } from '@/lib/injuryIcon';
 import { formatPositionCode } from '@/lib/positionName';
 
 /** "D · Lower Body", leaving out what is missing; null when both are. */
@@ -23,10 +29,15 @@ export function buildWhosBackRows(
     .filter((injury): injury is TeamInjury & { name: string } =>
       Boolean(injury.name),
     )
-    .map((injury) => ({
-      key: `${injury.playerId ?? 'unmatched'}-${injury.name}`,
-      name: injury.name,
-      detail: describePlayer(injury),
-      status: describeInjuryStatus(injury, today),
-    }));
+    .map((injury) => {
+      const tone = getInjuryStatusTone(injury.status);
+      return {
+        key: `${injury.playerId ?? 'unmatched'}-${injury.name}`,
+        name: injury.name,
+        detail: describePlayer(injury),
+        icon: getInjuryIconKind(injury.detail),
+        status: describeInjuryStatus(injury, today),
+        statusTone: tone ? { lead: nameStatus(injury.status), tone } : null,
+      };
+    });
 }

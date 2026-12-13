@@ -4,6 +4,7 @@ import {
   formatProspectDetail,
   formatProspectStatLine,
   selectCardProspects,
+  selectMoreProspects,
 } from '@/features/my-hockey/utils/prospects';
 
 function prospect(
@@ -29,6 +30,30 @@ function prospect(
 
 const listIds = (prospects: TeamProspect[]) =>
   prospects.map((entry) => entry.playerId);
+
+describe('selectMoreProspects', () => {
+  it('adds the next best by rank, up to ten in all, skipping the shown ones', () => {
+    const prospects = [
+      ...Array.from({ length: 12 }, (_, index) =>
+        prospect(index + 1, { rank: index + 1 }),
+      ),
+      prospect(20, { rank: 20, alwaysListed: true }),
+      prospect(30),
+    ];
+    const shown = selectCardProspects(prospects);
+    expect(listIds(shown)).toEqual([1, 2, 3, 4, 20]);
+    expect(listIds(selectMoreProspects(prospects, shown))).toEqual([
+      5, 6, 7, 8, 9,
+    ]);
+  });
+
+  it('is empty when every ranked prospect is shown', () => {
+    const prospects = [1, 2].map((rank) => prospect(rank, { rank }));
+    expect(
+      selectMoreProspects(prospects, selectCardProspects(prospects)),
+    ).toEqual([]);
+  });
+});
 
 describe('selectCardProspects', () => {
   it('lists the top five by rank, in rank order', () => {

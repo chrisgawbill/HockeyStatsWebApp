@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   describeInjuryStatus,
+  getInjuryStatusTone,
   sortSoonestBack,
   type InjuryTiming,
 } from '@/lib/injuryStatus';
@@ -73,5 +74,15 @@ describe('sortSoonestBack', () => {
       'Other',
     ]);
     expect(injuries[0].name).toBe('IR');
+  });
+});
+
+describe('getInjuryStatusTone', () => {
+  it('tints injured reserve serious and day-to-day caution', () => {
+    expect(getInjuryStatusTone('injured-reserve')).toBe('serious');
+    expect(getInjuryStatusTone('long-term-injured-reserve')).toBe('serious');
+    expect(getInjuryStatusTone('day-to-day')).toBe('caution');
+    expect(getInjuryStatusTone('out')).toBeNull();
+    expect(getInjuryStatusTone(null)).toBeNull();
   });
 });

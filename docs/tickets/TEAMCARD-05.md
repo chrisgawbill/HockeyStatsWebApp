@@ -72,7 +72,12 @@ minimum games, goalies, first-season players; Playwright screenshot.
 - Last season's lines are read league-wide, so a player traded in keeps
   his comparison. This season's are the team's.
 - Rows: skaters by points per game, then goalies by save percentage, up to
-  4, with "+N more on the roster" linking to the team page. Each row has
+  4. "+N more on the roster" drops the rest open in place, in the same
+  order and row style, and "Show fewer" closes them (Product Owner,
+  2026-12-13: "a modal ... or an animated drop down"; the in-place drop-down
+  was chosen as it suits the card on phones). The drop-down animates in
+  and stays still with reduced motion. Top prospects uses the same shared
+  `CardMoreRows` (TEAMCARD-04). Each row has
   the player star. The trend is in words ("Up 0.25", "Down .008", "Same as
   last season"); the arrow only repeats it.
 - Until API-TEAMCARD-03 ships, the roster has no birth dates: the card asks

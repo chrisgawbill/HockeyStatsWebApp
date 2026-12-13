@@ -1,5 +1,4 @@
 import { useId } from 'react';
-import { Link } from 'react-router-dom';
 import FavoritePlayerStar from '@/features/favorite-players/components/FavoritePlayerStar';
 import { useYoungCore } from '@/features/my-hockey/hooks/useYoungCore';
 import {
@@ -9,6 +8,7 @@ import {
   type YoungCoreRow,
   type YoungCoreTrend,
 } from '@/features/my-hockey/utils/youngCore';
+import CardMoreRows from '@/features/my-hockey/components/CardMoreRows';
 import PlayerPhoto from '@/features/my-hockey/components/PlayerPhoto';
 import styles from '@/features/my-hockey/components/FavoriteTeamCard.module.css';
 
@@ -50,7 +50,7 @@ function YoungCoreRowItem({ row }: { row: YoungCoreRow }) {
  * Tanking mode's young core: up to four roster players 25 and under (on
  * the regular season's first day), by
  * this season's points per game (goalies by save percentage after the
- * skaters), each against last season, with "+N more" to the team page.
+ * skaters), each against last season; "+N more" opens the rest in place.
  * Renders nothing while loading, when no player qualifies (an API without
  * roster birth dates included) or when a fetch fails.
  */
@@ -67,7 +67,7 @@ export default function YoungCore({
   const titleId = useId();
   const loaded = useYoungCore(triCode, teamId);
   if (!loaded || !ageDate) return null;
-  const { rows, moreCount } = buildYoungCore({ ...loaded, ageDate });
+  const { rows, moreRows } = buildYoungCore({ ...loaded, ageDate });
   if (rows.length === 0) return null;
 
   return (
@@ -83,11 +83,13 @@ export default function YoungCore({
           <YoungCoreRowItem key={row.playerId} row={row} />
         ))}
       </ol>
-      {moreCount > 0 && (
-        <Link to={`/team/${triCode}`} className={styles.youngCoreMore}>
-          +{moreCount} more on the roster
-        </Link>
-      )}
+      <CardMoreRows
+        items={moreRows}
+        shownCount={rows.length}
+        moreLabel={`+${moreRows.length} more on the roster`}
+        getKey={(row) => row.playerId}
+        renderItem={(row) => <YoungCoreRowItem row={row} />}
+      />
     </section>
   );
 }
