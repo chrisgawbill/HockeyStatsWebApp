@@ -1999,3 +1999,324 @@ test.describe('young core', () => {
     },
   );
 });
+
+// TEAMCARD-11: a slim strip under the card for the second NHL favorite, in
+// its own colors, with its record, mode chip and one stat; the whole strip
+// links to its team page.
+test.describe('second team strip', () => {
+  const secondStrip = (page) =>
+    page.getByRole('region', { name: 'Your second team' });
+
+  /** Montréal's schedule: a final, then a game ahead. */
+  const MONTREAL_GAMES = [
+    scheduleGame(2026020391, '2026-12-10T00:00:00Z', 'MTL', 'BUF', [4, 2]),
+    scheduleGame(2026020405, '2026-12-14T00:00:00Z', 'MTL', 'DET'),
+  ];
+
+  /** The `--team-stripe` a team-colored root sets. */
+  function readStripeColor(locator) {
+    return locator
+      .locator('[style*="--team-stripe"]')
+      .first()
+      .evaluate((root) => root.style.getPropertyValue('--team-stripe'));
+  }
+
+  /** Toronto (Diehard, primary) and Montréal (Fan), both in playoff mode. */
+  async function routeTwoFavorites(page, context, favorites) {
+    await routeAccountApi(
+      context,
+      favorites ?? [
+        favoriteTeam('TOR', { tier: 'diehard' }),
+        favoriteTeam('MTL'),
+      ],
+    );
+    return routeHockeyApi(page, {
+      schedules: { TOR: MID_SEASON_GAMES, MTL: MONTREAL_GAMES },
+      odds: playoffOdds({ TOR: 60, MTL: 61.6 }),
+    });
+  }
+
+  signedInTest(
+    'TEAMCARD-11 Verify: the second favorite shows under the card with its record, Playoff race tag and playoff odds, linking to its team page',
+    async ({ page, context }) => {
+      await page.setViewportSize({ width: 1280, height: 900 });
+      await routeTwoFavorites(page, context);
+      await openHome(page);
+
+      const strip = secondStrip(page);
+      const link = strip.getByRole('link', { name: /Montréal Canadiens/ });
+      await expect(link).toHaveAttribute('href', /#\/team\/MTL$/);
+      await expect(link).toContainText('10-10-3 · 23 pts');
+      await expect(strip.getByTestId('strip-color-chip')).toHaveText(
+        'Playoff race',
+      );
+      await expect(link).toContainText('62% playoff odds');
+      await expect(
+        teamCard(page).getByRole('heading', { name: 'Toronto Maple Leafs' }),
+      ).toBeVisible();
+
+      const cardBox = await teamCard(page).boundingBox();
+      const stripBox = await strip.boundingBox();
+      expect(stripBox.y).toBeGreaterThanOrEqual(cardBox.y + cardBox.height);
+      expect(stripBox.height).toBeLessThan(cardBox.height / 2);
+
+      // Its colors are Montréal's own, not the card's Toronto colors.
+      const cardStripe = await readStripeColor(teamCard(page));
+      const stripStripe = await readStripeColor(strip);
+      expect(stripStripe).not.toBe('');
+      expect(stripStripe).not.toBe(cardStripe);
+      const accent = await strip
+        .getByTestId('strip-color-accent')
+        .evaluate((bar) => getComputedStyle(bar).backgroundColor);
+      expect(accent).not.toBe('rgba(0, 0, 0, 0)');
+
+      await link.click();
+      await expect(page).toHaveURL(/#\/team\/MTL$/);
+    },
+  );
+
+  signedInTest(
+    'TEAMCARD-11 Verify: one NHL favorite shows no strip',
+    async ({ page, context }) => {
+      const api = await routeTwoFavorites(page, context, [
+        favoriteTeam('TOR'),
+        favoriteTeam('MTL', { league: 'ahl' }),
+      ]);
+      await openHome(page);
+      await waitForCardRequests(api, 'TOR');
+      await expect(
+        teamCard(page).getByRole('heading', { name: 'Toronto Maple Leafs' }),
+      ).toBeVisible();
+      await expect(secondStrip(page)).toHaveCount(0);
+      expect(api.requested).not.toContain('/team/schedule/MTL');
+    },
+  );
+
+  signedInTest(
+    'TEAMCARD-11 Verify: a tanking second team shows the Lottery tag and its lottery spot',
+    async ({ page, context }) => {
+      await routeAccountApi(context, [
+        favoriteTeam('TBL', { tier: 'diehard' }),
+        favoriteTeam('DAL'),
+      ]);
+      await routeHockeyApi(page, {
+        standingsBody: standingsWithTampaInPlayoffSpot(),
+        schedules: {
+          TBL: [
+            scheduleGame(
+              2026020391,
+              '2026-12-10T00:00:00Z',
+              'TBL',
+              'MTL',
+              [4, 2],
+            ),
+            scheduleGame(2026020403, '2026-12-14T00:00:00Z', 'TBL', 'BOS'),
+          ],
+          DAL: [
+            scheduleGame(
+              2026020392,
+              '2026-12-10T00:00:00Z',
+              'DAL',
+              'CHI',
+              [1, 5],
+            ),
+            scheduleGame(2026020406, '2026-12-14T00:00:00Z', 'DAL', 'STL'),
+          ],
+        },
+        odds: playoffOdds({ TBL: 70, DAL: 1 }),
+      });
+      await openHome(page);
+
+      const strip = secondStrip(page);
+      await expect(strip).toContainText('Dallas Stars');
+      await expect(strip.getByTestId('strip-color-chip')).toHaveText('Lottery');
+      await expect(strip).toContainText('Lottery spot No. 1');
+      await expect(strip).not.toContainText('playoff odds');
+    },
+  );
+
+  signedInTest(
+    'TEAMCARD-11 Verify: in the playoffs the strip shows the series score',
+    async ({ page, context }) => {
+      await routeAccountApi(context, [
+        favoriteTeam('TOR', { tier: 'diehard' }),
+        favoriteTeam('BOS'),
+      ]);
+      await routeHockeyApi(page, {
+        standingsBody: standings({
+          record: [50, 22, 10],
+          clinchingIndicator: 'y',
+        }),
+        schedules: {
+          TOR: [
+            scheduleGame(
+              2025021300,
+              '2026-04-16T23:00:00Z',
+              'TOR',
+              'MTL',
+              [3, 1],
+            ),
+            scheduleGame(
+              2025030111,
+              '2026-04-19T23:00:00Z',
+              'TOR',
+              'OTT',
+              [4, 2],
+            ),
+            scheduleGame(2025030112, '2026-04-23T23:00:00Z', 'TOR', 'OTT'),
+          ],
+          BOS: [
+            scheduleGame(
+              2025030121,
+              '2026-04-18T23:00:00Z',
+              'BOS',
+              'FLA',
+              [3, 2],
+            ),
+            scheduleGame(
+              2025030122,
+              '2026-04-20T23:00:00Z',
+              'BOS',
+              'FLA',
+              [1, 4],
+            ),
+            scheduleGame(
+              2025030123,
+              '2026-04-21T23:00:00Z',
+              'FLA',
+              'BOS',
+              [2, 5],
+            ),
+            scheduleGame(2025030124, '2026-04-24T23:00:00Z', 'FLA', 'BOS'),
+          ],
+        },
+        odds: playoffOdds({ TOR: 100, BOS: 100 }),
+      });
+      await openHome(page, '2026-04-22T17:00:00Z');
+
+      const strip = secondStrip(page);
+      await expect(strip).toContainText('Boston Bruins');
+      await expect(strip).toContainText('Up 2-1 vs FLA');
+      await expect(strip).not.toContainText('playoff odds');
+    },
+  );
+
+  signedInTest(
+    "TEAMCARD-11 Verify: in the primary team's off-season the strip shows on its own",
+    async ({ page, context }) => {
+      await routeAccountApi(context, [
+        favoriteTeam('TOR', { tier: 'diehard' }),
+        favoriteTeam('BOS'),
+      ]);
+      // Toronto is swept by Ottawa in round 1; Boston leads Florida 2-1.
+      const torontoLosses = [1, 2, 3, 4].map((gameNumber) =>
+        scheduleGame(
+          Number(`202503011${gameNumber}`),
+          `2026-04-${18 + gameNumber}T23:00:00Z`,
+          'OTT',
+          'TOR',
+          [3, 1],
+        ),
+      );
+      const api = await routeHockeyApi(page, {
+        standingsBody: standings({
+          record: [50, 22, 10],
+          clinchingIndicator: 'y',
+        }),
+        schedules: {
+          TOR: [
+            scheduleGame(
+              2025021300,
+              '2026-04-16T23:00:00Z',
+              'TOR',
+              'MTL',
+              [3, 1],
+            ),
+            ...torontoLosses,
+          ],
+          BOS: [
+            scheduleGame(
+              2025030121,
+              '2026-04-18T23:00:00Z',
+              'BOS',
+              'FLA',
+              [3, 2],
+            ),
+            scheduleGame(
+              2025030122,
+              '2026-04-20T23:00:00Z',
+              'BOS',
+              'FLA',
+              [1, 4],
+            ),
+            scheduleGame(
+              2025030123,
+              '2026-04-21T23:00:00Z',
+              'FLA',
+              'BOS',
+              [2, 5],
+            ),
+            scheduleGame(2025030124, '2026-04-24T23:00:00Z', 'FLA', 'BOS'),
+          ],
+        },
+        odds: playoffOdds({ TOR: 100, BOS: 100 }),
+      });
+      await openHome(page, '2026-04-23T17:00:00Z');
+      await waitForCardRequests(api, 'TOR');
+
+      const strip = secondStrip(page);
+      await expect(strip).toContainText('Boston Bruins');
+      await expect(strip).toContainText('Up 2-1 vs FLA');
+      await expect(teamCard(page)).toHaveCount(0);
+    },
+  );
+
+  signedInTest(
+    "TEAMCARD-11 Verify: a failing second team's schedule hides only the strip",
+    async ({ page, context }) => {
+      const api = await routeTwoFavorites(page, context);
+      api.failing.add('/team/schedule/MTL');
+      await openHome(page);
+
+      await expect(
+        teamCard(page).getByRole('heading', { name: 'Toronto Maple Leafs' }),
+      ).toBeVisible();
+      // apiClient retries a 500 three times before the request fails.
+      await expect
+        .poll(
+          () =>
+            api.requested.filter((path) => path === '/team/schedule/MTL')
+              .length,
+          ERROR_TIMEOUT,
+        )
+        .toBeGreaterThanOrEqual(4);
+      await expect(secondStrip(page)).toHaveCount(0);
+      await expect(teamCard(page).getByRole('alert')).toHaveCount(0);
+      await expect(page.getByText(/Couldn't load .*schedule/)).toHaveCount(0);
+      await expect(teamCard(page)).toContainText('12-8-3 · 27 pts');
+    },
+  );
+
+  for (const width of [375, 1280]) {
+    for (const colorScheme of ['light', 'dark']) {
+      test.describe(`${width} ${colorScheme}`, () => {
+        test.use({ viewport: { width, height: 900 }, colorScheme });
+
+        signedInTest(
+          `TEAMCARD-11 Verify: the strip fits at ${width} ${colorScheme} with no horizontal scroll`,
+          async ({ page, context }) => {
+            await routeTwoFavorites(page, context);
+            await openHome(page);
+            const strip = secondStrip(page);
+            await expect(strip).toContainText('62% playoff odds');
+            await expectNoHorizontalScroll(page);
+            const stripBox = await strip.boundingBox();
+            const cardBox = await teamCard(page).boundingBox();
+            expect(stripBox.x).toBeCloseTo(cardBox.x, 0);
+            expect(stripBox.x + stripBox.width).toBeLessThanOrEqual(width);
+          },
+        );
+      });
+    }
+  }
+});

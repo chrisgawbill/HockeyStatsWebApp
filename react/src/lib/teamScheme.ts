@@ -5,6 +5,7 @@ import {
   SchemeFidelity,
   TonalPalette,
 } from '@material/material-color-utilities';
+import type { CSSProperties } from 'react';
 import { getContrastRatio, getContrastTextColor } from '@/lib/teamColor';
 import type { Theme } from '@/lib/themeSchedule';
 
@@ -128,4 +129,16 @@ export function buildTeamScheme(
     onAccent: hexFromArgb(scheme.onPrimary),
     ...resolveSecondary(colors, theme),
   };
+}
+
+/** The team colors as the CSS custom properties the team card's styles read. */
+export function toTeamColorProperties(scheme: TeamScheme): CSSProperties {
+  return {
+    '--team-stripe': scheme.stripe,
+    '--team-badge': scheme.badge,
+    '--team-accent': scheme.accent,
+    '--team-on-accent': scheme.onAccent,
+    '--team-secondary': scheme.secondary,
+    '--team-on-secondary': scheme.onSecondary,
+  } as CSSProperties;
 }

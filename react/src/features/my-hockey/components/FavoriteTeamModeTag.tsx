@@ -1,7 +1,8 @@
 import { getOddsLabel, type TeamCardMode } from '@/lib/teamCardMode';
 import styles from '@/features/my-hockey/components/FavoriteTeamCard.module.css';
 
-const MODE_NAMES: Record<Exclude<TeamCardMode, null>, string> = {
+/** The mode chip's words, shared with the second team's strip. */
+export const MODE_NAMES: Record<Exclude<TeamCardMode, null>, string> = {
   playoff: 'Playoff race',
   tanking: 'Lottery',
 };
