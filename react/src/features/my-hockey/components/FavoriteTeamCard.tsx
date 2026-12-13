@@ -1,8 +1,8 @@
-import { useMemo, type CSSProperties } from 'react';
+import { useMemo } from 'react';
 import SectionLoadState from '@/components/SectionLoadState';
 import { useAuth } from '@/lib/auth/AuthContext';
 import { localTeamList } from '@/lib/teamListData';
-import { buildTeamScheme, type TeamScheme } from '@/lib/teamScheme';
+import { buildTeamScheme, toTeamColorProperties } from '@/lib/teamScheme';
 import { getTeamCardMode } from '@/lib/teamCardMode';
 import { findGameOne } from '@/lib/gameOneCountdown';
 import { isRegularSeasonGameId } from '@/lib/nhlGameId';
@@ -23,6 +23,7 @@ import {
   findStandingsRow,
   findTeamPlayoffOdds,
   selectPrimaryTeam,
+  selectSecondTeam,
   type ConferenceStandingsRow,
   type LeagueScheduleGame,
   type LotterySpot,
@@ -33,6 +34,7 @@ import type { FeedGame } from '@/features/my-hockey/types/myHockey';
 import FavoriteTeamCardHeader from '@/features/my-hockey/components/FavoriteTeamCardHeader';
 import FavoriteTeamModeTag from '@/features/my-hockey/components/FavoriteTeamModeTag';
 import FavoriteTeamNextGame from '@/features/my-hockey/components/FavoriteTeamNextGame';
+import SecondTeamStrip from '@/features/my-hockey/components/SecondTeamStrip';
 import PlayoffModeBody from '@/features/my-hockey/components/PlayoffModeBody';
 import TankingModeBody from '@/features/my-hockey/components/TankingModeBody';
 import TeamInjuries from '@/features/my-hockey/components/TeamInjuries';
@@ -56,19 +58,28 @@ interface StandingsRow {
   clinchingIndicator: string;
 }
 
+/** The NHL favorites the card and the strip under it follow. */
+interface CardTeams {
+  primaryTeam: FavoriteTeam | null;
+  secondTeam: FavoriteTeam | null;
+}
+
 /**
- * The primary NHL favorite while the card may show: signed in, the saved
- * session settled, and the current season selected (the card's record is
- * always the current one).
+ * The primary and second NHL favorites while the card may show: signed in,
+ * the saved session settled, and the current season selected (the card's
+ * record is always the current one).
  */
-function useCardTeam(): FavoriteTeam | null {
+function useCardTeams(): CardTeams {
   const { isSignedIn, favorites } = useAfterActionReports();
   const { isRestoring } = useAuth();
   const { season } = useSeason();
   if (!isSignedIn || isRestoring || season !== getCurrentSeasonId()) {
-    return null;
+    return { primaryTeam: null, secondTeam: null };
   }
-  return selectPrimaryTeam(favorites);
+  return {
+    primaryTeam: selectPrimaryTeam(favorites),
+    secondTeam: selectSecondTeam(favorites),
+  };
 }
 
 /** The standings rows of the conference the team plays in. */
@@ -82,18 +93,6 @@ function findConferenceRows<Row extends { id: string }>(
     : westernRows;
 }
 
-/** The team colors as the CSS custom properties the card's styles read. */
-function toTeamColorProperties(scheme: TeamScheme): CSSProperties {
-  return {
-    '--team-stripe': scheme.stripe,
-    '--team-badge': scheme.badge,
-    '--team-accent': scheme.accent,
-    '--team-on-accent': scheme.onAccent,
-    '--team-secondary': scheme.secondary,
-    '--team-on-secondary': scheme.onSecondary,
-  } as CSSProperties;
-}
-
 /**
  * Home-page card for the user's primary NHL team, above Up next: its badge,
  * name, record and league rank, the mode tag from the simulated playoff
@@ -101,10 +100,12 @@ function toTeamColorProperties(scheme: TeamScheme): CSSProperties {
  * in every mode, and its next game. Hidden
  * signed out, without an NHL favorite, for a past season and in the team's
  * off-season. Its standings or schedule failing shows the card's own error,
- * whose Try again re-runs only the failed fetch.
+ * whose Try again re-runs only the failed fetch. Once it has loaded, the
+ * second NHL favorite's strip follows under it, and stays on its own in the
+ * primary team's off-season.
  */
 export default function FavoriteTeamCard() {
-  const cardTeam = useCardTeam();
+  const { primaryTeam: cardTeam, secondTeam } = useCardTeams();
   const listedTeam = cardTeam
     ? localTeamList.find((team) => team.triCode === cardTeam.triCode)
     : undefined;
@@ -128,10 +129,8 @@ export default function FavoriteTeamCard() {
   );
   if (!cardTeam || !listedTeam || !scheme) return null;
 
-  const standingsRow = findStandingsRow(
-    [...easternStandingsData, ...westernStandingsData],
-    listedTeam.triCode,
-  );
+  const allStandingsRows = [...easternStandingsData, ...westernStandingsData];
+  const standingsRow = findStandingsRow(allStandingsRows, listedTeam.triCode);
   const isEliminated =
     standingsRow?.clinchingIndicator === ELIMINATED_INDICATOR;
   const isLoading =
@@ -141,6 +140,17 @@ export default function FavoriteTeamCard() {
   const error =
     errorStandingsData ??
     (scheduleLoad.status === 'error' ? SCHEDULE_ERROR : null);
+  const secondTeamStrip =
+    secondTeam && !isLoading && !error ? (
+      <SecondTeamStrip
+        team={secondTeam}
+        standingsRows={allStandingsRows}
+        playoffOdds={playoffOdds}
+        lotteryTeams={draftLotteryOdds}
+      />
+    ) : null;
+  // In the primary team's off-season the card hides, but the second team's
+  // strip stays on its own while that team has a season to show.
   if (
     !loadingStandingsData &&
     !errorStandingsData &&
@@ -152,7 +162,7 @@ export default function FavoriteTeamCard() {
       now: new Date(scheduleLoad.loadedAt),
     })
   ) {
-    return null;
+    return secondTeamStrip;
   }
 
   const retryFailedFetches = () => {
@@ -161,52 +171,58 @@ export default function FavoriteTeamCard() {
   };
 
   return (
-    <section className={styles.slot} aria-label="Your team">
-      <div
-        className={`ds-enter ${shared.surface} ${styles.card}`}
-        style={toTeamColorProperties(scheme)}
-      >
-        <span
-          className={styles.stripe}
-          data-testid="team-color-stripe"
-          aria-hidden="true"
-        />
-        <SectionLoadState
-          loading={isLoading}
-          error={error}
-          loadingLabel="Loading your team"
-          onRetry={retryFailedFetches}
-          className={styles.placeholder}
+    <>
+      <section className={styles.slot} aria-label="Your team">
+        <div
+          className={`ds-enter ${shared.surface} ${styles.card}`}
+          style={toTeamColorProperties(scheme)}
         >
-          {scheduleLoad.status === 'ready' && (
-            <FavoriteTeamCardContent
-              team={cardTeam}
-              teamId={listedTeam.id}
-              teamName={listedTeam.fullName}
-              standingsRow={standingsRow}
-              isEliminated={isEliminated}
-              games={scheduleLoad.games}
-              loadedAt={scheduleLoad.loadedAt}
-              conferenceRows={findConferenceRows(
-                easternStandingsData,
-                westernStandingsData,
-                listedTeam.triCode,
-              )}
-              leagueGames={
-                loadingListOfGamesData || errorListOfGamesData
-                  ? null
-                  : listOfGamesData
-              }
-              playoffOdds={findTeamPlayoffOdds(playoffOdds, listedTeam.triCode)}
-              lotterySpot={findLotterySpot(
-                draftLotteryOdds,
-                listedTeam.triCode,
-              )}
-            />
-          )}
-        </SectionLoadState>
-      </div>
-    </section>
+          <span
+            className={styles.stripe}
+            data-testid="team-color-stripe"
+            aria-hidden="true"
+          />
+          <SectionLoadState
+            loading={isLoading}
+            error={error}
+            loadingLabel="Loading your team"
+            onRetry={retryFailedFetches}
+            className={styles.placeholder}
+          >
+            {scheduleLoad.status === 'ready' && (
+              <FavoriteTeamCardContent
+                team={cardTeam}
+                teamId={listedTeam.id}
+                teamName={listedTeam.fullName}
+                standingsRow={standingsRow}
+                isEliminated={isEliminated}
+                games={scheduleLoad.games}
+                loadedAt={scheduleLoad.loadedAt}
+                conferenceRows={findConferenceRows(
+                  easternStandingsData,
+                  westernStandingsData,
+                  listedTeam.triCode,
+                )}
+                leagueGames={
+                  loadingListOfGamesData || errorListOfGamesData
+                    ? null
+                    : listOfGamesData
+                }
+                playoffOdds={findTeamPlayoffOdds(
+                  playoffOdds,
+                  listedTeam.triCode,
+                )}
+                lotterySpot={findLotterySpot(
+                  draftLotteryOdds,
+                  listedTeam.triCode,
+                )}
+              />
+            )}
+          </SectionLoadState>
+        </div>
+      </section>
+      {secondTeamStrip}
+    </>
   );
 }
 

@@ -2,7 +2,7 @@
 
 Delivery rules: [development workflow](../agent-development.md).
 
-**Status:** IDEA — in the first release (Product Owner, 2026-12-12).
+**Status:** ACTIVE (started 2026-12-13 at the Product Owner's request: "Start it"; screenshots reviewed and merge approved 2026-12-13; Spotter not run)
 
 **Goal:** A user with two or more NHL favorite teams sees a slim strip for
 their second team under the main card: logo, record, a mode tag ("Playoff
@@ -40,6 +40,51 @@ are its own team's; the main card is unaffected by a strip failure.
 **Verify:** unit tests for second-team selection and the stat per mode;
 Playwright at 375/1280 light/dark, a failing strip, one favorite only.
 
-**Evidence:** none yet.
+**Decisions (Product Owner, 2026-12-13, after the screenshots):** "Strip
+alone, then merge":
+
+- **Playoffs stat:** the series score, as the PM default proposed, counted
+  from the team's own final playoff games in its latest round (the same
+  count the off-season rule uses, so no API change): "Round 1 vs BOS"
+  before a game is final, then "Up 3-2 vs BOS", "Down 1-2", "Tied 2-2", and
+  "Won 4-2 vs BOS" until the next round's games are scheduled.
+- **Strip alone:** when the main card hides for the primary team's
+  off-season, the strip stays on its own while the second team has a season
+  to show (for example, a second team still in the playoffs). It still
+  waits for the card's standings and schedule, and hides with the card when
+  signed out, for a past season or on a card error.
+
+**Built to the recommendations:**
+
+- **Stat wording:** "62% playoff odds" in playoff mode and "Lottery spot
+  No. 4" in tanking mode, as the main card words them; a tanking team
+  outside the lottery list, or a neutral strip, has no stat.
+- **Second team:** the next NHL favorite after the primary in tier order,
+  the earliest favorite first within a tier (`selectSecondTeam`).
+- **Look:** one row, under the card and the same width: a 4px stripe on the
+  left and a 36px badge ring in the team's colors, its name and "W-L-OTL ·
+  N pts", then the mode chip in the team's secondary role over the stat in
+  its accent. Its own landmark, "Your second team", outside the card's.
+
+**Evidence:**
+
+- Branch `feature/team-card-second-team` from main 92981a1. New
+  `lib/playoffSeries.ts` (series count shared with `lib/teamOffSeason.ts`),
+  `selectSecondTeam` and `describeStripStat` in
+  `utils/favoriteTeamCard.ts`, `components/SecondTeamStrip.tsx`;
+  `toTeamColorProperties` moved to `lib/teamScheme.ts` for both.
+- Repo checks (`react/`): `pnpm tsc` PASS; `pnpm test` PASS (90 files, 527
+  tests; new tests for second-team selection, the stat per mode and the
+  series score); `pnpm format:check` PASS; `pnpm build` PASS.
+- `qa/favorite-team-card.spec.mjs`, ten "TEAMCARD-11 Verify:" tests (team,
+  record, tag, odds, own colors and the team-page link; one NHL favorite
+  shows no strip; tanking shows the lottery spot; playoffs show the series
+  score; the strip alone in the primary team's off-season; a failing
+  schedule hides only the strip; 375/1280 light/dark with no horizontal
+  scroll): 69 of 69 in the file pass in a local Playwright run
+  against a production build (not Spotter). Spotter: NOT RUN. Live data:
+  NOT RUN.
+- Screenshots: 375 and 1280, light and dark, plus the tanking and series
+  strips, taken locally for the Product Owner checkpoint.
 
 **Release follow-ups:** none.

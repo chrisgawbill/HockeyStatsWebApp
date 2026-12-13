@@ -1,5 +1,11 @@
 import type { FavoriteTeam } from '@/features/after-action-reports/types/afterActionReport';
 import type { PlayoffOdds } from '@/features/my-hockey/api/playoffOddsApi';
+import { sortByFanTier } from '@/lib/favoriteCategory';
+import {
+  describeSeriesScore,
+  type PlayoffSeriesScore,
+} from '@/lib/playoffSeries';
+import type { TeamCardMode } from '@/lib/teamCardMode';
 import {
   buildClinchScenario,
   type ClinchRaceTeam,
@@ -31,6 +37,21 @@ export function selectPrimaryTeam(
     ) ??
     findEarliestFavorite(nhlFavorites)
   );
+}
+
+/**
+ * The NHL favorite the slim strip under the card follows: the next one after
+ * the primary in tier order, the earliest favorite first within a tier; null
+ * with fewer than two NHL favorites.
+ */
+export function selectSecondTeam(
+  favorites: FavoriteTeam[],
+): FavoriteTeam | null {
+  const primaryTeam = selectPrimaryTeam(favorites);
+  const otherTeams = favorites.filter(
+    (team) => team.league === 'nhl' && team !== primaryTeam,
+  );
+  return sortByFanTier([...otherTeams].sort(compareSince))[0] ?? null;
 }
 
 /** A team's simulated playoff odds; null before the first run or when the team is missing. */
@@ -136,4 +157,34 @@ export function findClinchScenario({
     })),
     now,
   });
+}
+
+export interface StripStatFacts {
+  mode: TeamCardMode;
+  /** Simulated playoff odds, 0-100; null when there are none. */
+  playoffOdds: number | null;
+  lotterySpot: LotterySpot | null;
+  /** The team's latest playoff series; null before the playoffs. */
+  series: PlayoffSeriesScore | null;
+}
+
+/**
+ * The one stat on the second team's strip: the series score once the team
+ * is in the playoffs, else its playoff odds in playoff mode or its lottery
+ * spot in tanking mode; null when there is none to show.
+ */
+export function describeStripStat({
+  mode,
+  playoffOdds,
+  lotterySpot,
+  series,
+}: StripStatFacts): string | null {
+  if (series) return describeSeriesScore(series);
+  if (mode === 'playoff' && playoffOdds !== null) {
+    return `${Math.round(playoffOdds)}% playoff odds`;
+  }
+  if (mode === 'tanking' && lotterySpot) {
+    return `Lottery spot No. ${lotterySpot.spot}`;
+  }
+  return null;
 }

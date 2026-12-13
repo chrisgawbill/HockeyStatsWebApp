@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import type { FavoriteTeam } from '@/features/after-action-reports/types/afterActionReport';
 import {
+  describeStripStat,
   findClinchScenario,
   findLotterySpot,
   findStandingsRow,
   findTeamPlayoffOdds,
   selectPrimaryTeam,
+  selectSecondTeam,
 } from '@/features/my-hockey/utils/favoriteTeamCard';
 
 function favorite(
@@ -148,6 +150,77 @@ describe('findClinchScenario', () => {
         leagueGames: [],
         now: new Date(2027, 3, 10),
       }),
+    ).toBeNull();
+  });
+});
+
+describe('selectSecondTeam', () => {
+  it('is null with one NHL favorite, whatever the AHL ones', () => {
+    expect(
+      selectSecondTeam([favorite('TOR'), favorite('TOR', { league: 'ahl' })]),
+    ).toBeNull();
+  });
+
+  it('picks the next NHL favorite after the primary by tier', () => {
+    const favorites = [
+      favorite('TOR', { isPrimary: true, tier: 'curious' }),
+      favorite('BOS', { tier: 'curious', since: '2026-01-01T00:00:00Z' }),
+      favorite('MTL', { tier: 'fan', since: '2026-09-01T00:00:00Z' }),
+    ];
+    expect(selectSecondTeam(favorites)?.triCode).toBe('MTL');
+  });
+
+  it('picks the earliest favorite within the tier, never the primary', () => {
+    const favorites = [
+      favorite('MTL', { since: '2026-09-01T00:00:00Z' }),
+      favorite('TOR', { tier: 'diehard' }),
+      favorite('BOS', { since: '2026-03-01T00:00:00Z' }),
+    ];
+    expect(selectPrimaryTeam(favorites)?.triCode).toBe('TOR');
+    expect(selectSecondTeam(favorites)?.triCode).toBe('BOS');
+  });
+});
+
+describe('describeStripStat', () => {
+  const noStat = {
+    mode: null,
+    playoffOdds: null,
+    lotterySpot: null,
+    series: null,
+  } as const;
+
+  it('shows the playoff odds in playoff mode', () => {
+    expect(
+      describeStripStat({ ...noStat, mode: 'playoff', playoffOdds: 61.6 }),
+    ).toBe('62% playoff odds');
+  });
+
+  it('shows the lottery spot in tanking mode', () => {
+    expect(
+      describeStripStat({
+        ...noStat,
+        mode: 'tanking',
+        playoffOdds: 4,
+        lotterySpot: { spot: 3, firstPickOdds: 11.5 },
+      }),
+    ).toBe('Lottery spot No. 3');
+  });
+
+  it('shows the series score once the team is in the playoffs', () => {
+    expect(
+      describeStripStat({
+        ...noStat,
+        mode: 'playoff',
+        playoffOdds: 100,
+        series: { round: 1, opponent: 'BOS', teamWins: 3, opponentWins: 2 },
+      }),
+    ).toBe('Up 3-2 vs BOS');
+  });
+
+  it('has no stat on a neutral strip or a tanking team out of the lottery', () => {
+    expect(describeStripStat(noStat)).toBeNull();
+    expect(
+      describeStripStat({ ...noStat, mode: 'tanking', playoffOdds: 20 }),
     ).toBeNull();
   });
 });
