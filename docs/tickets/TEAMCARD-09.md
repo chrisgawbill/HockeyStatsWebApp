@@ -38,7 +38,7 @@ this section.
 warning amber, bold; the injury-reason icons from the one keyword table,
 with the bandage fallback. The team page reuses the card's list, not a copy.
 
-**Built to the recommendations, pending Product Owner confirmation:**
+**Built to the recommendations; the Product Owner approved merging them as built (2026-12-13, PR #161):**
 
 - **Every player, not three:** the page has room, so it lists every
   injured player (no "+N more"); two columns from 768px.

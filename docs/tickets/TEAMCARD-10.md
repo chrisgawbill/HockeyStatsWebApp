@@ -2,7 +2,7 @@
 
 Delivery rules: [development workflow](../agent-development.md).
 
-**Status:** ACTIVE (started 2026-12-13 at the Product Owner's request; awaiting the screenshot checkpoint)
+**Status:** DONE (Product Owner closure 2026-12-13 after the screenshot checkpoint; Spotter NOT RUN)
 
 **Goal:** Once the team clinches, playoff mode adds a Clinched badge and a
 countdown to Game 1, both in Aero glass; the rest of the card stays MD3.
@@ -66,4 +66,15 @@ a clocked timer for TBD, counting down and Game 1 reached; screenshots.
   locally. Text contrast on the glass, computed for Toronto: 8.1:1 light,
   11.3:1 dark.
 
-**Release follow-ups:** live check when the first favorite clinches.
+**Acceptance (Product Owner, 2026-12-13):** signed off on the screenshot
+checkpoint and asked for the ticket to be marked done. The screenshots, from
+main after #160: 375 and 1280, light and dark, each in the three states
+(Game 1 date TBD; counting down, "in 1 day 2 hours"; Game 1 reached, "Puck
+drop · Preview"). The implementation choices above stand as built. This is a
+Product Owner closure: Spotter has not run, so its browser check (only
+clinched teams get the look, glass only on the badge and countdown, no
+countdown requests, AA contrast on the glass in both themes) is not implied
+to pass.
+
+**Release follow-ups:** live check when the first favorite clinches; a
+Spotter run on main.
