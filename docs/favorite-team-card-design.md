@@ -50,7 +50,8 @@ the team's colors without being loud.
   (for example "1.4 pts/game · OHL"), ranked by the API's blended score
   (decision 7). The card lists the top 5; last year's first-round picks are
   always on the list.
-- Young core: the team's under-23 players and their growth against last
+- Young core: every roster player 25 and under, trades included
+  (2026-12-13; was under 23), up to 4, and their growth against last
   season, with a toggle to compare their last 10 games with their own
   season average.
 - Next game.
@@ -174,7 +175,8 @@ session). Tickets carry these forward; do not reopen them.
 8. **League adjustment:** a published NHL equivalency table, used behind
    the scenes for ranking only. The card shows real stats; an "NHL
    equivalent" number is optional.
-9. **Young core:** under-23 players' growth against last season, with a
+9. **Young core:** players 25 and under (changed from under 23 on
+   2026-12-13), their growth against last season, with a
    toggle that compares their last 10 games with their own season average.
 10. **Clinched look:** Aero glass only on the Clinched badge and the Game 1
     countdown; the rest stays MD3.
