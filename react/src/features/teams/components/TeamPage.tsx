@@ -11,6 +11,7 @@ import RosterTab from '@/features/teams/components/tabs/RosterTab';
 import ScheduleTab from '@/features/teams/components/tabs/ScheduleTab';
 import TeamDna from '@/components/TeamDna';
 import TeamFormPanel from '@/components/TeamFormPanel';
+import TeamInjuriesSection from '@/features/teams/components/TeamInjuriesSection';
 import { getTeamList } from '@/lib/teamListData';
 import {
   TeamOverview,
@@ -19,6 +20,7 @@ import {
 import { buildTeamOverview } from '@/features/teams/utils/teamPageHelper';
 import { useStandingsContext } from '@/features/standings/hooks/StandingsContext';
 import { useSeason } from '@/features/season/hooks/SeasonContext';
+import { getCurrentSeasonId } from '@/features/season/utils/seasonHelper';
 import { useLeague } from '@/lib/LeagueContext';
 import { useTheme } from '@/lib/ThemeContext';
 import { toDarkModeAccentColor } from '@/lib/teamColor';
@@ -106,6 +108,12 @@ export default function TeamPage() {
   const primaryColor: string = teamEntry?.primary ?? FALLBACK_PRIMARY_COLOR;
   const primaryColorForTheme =
     theme === 'dark' ? toDarkModeAccentColor(primaryColor) : primaryColor;
+
+  // Injuries are today's, so only the current NHL season shows them.
+  const showsInjuries = league === 'nhl' && season === getCurrentSeasonId();
+  const sections = TEAM_SECTIONS.filter(
+    (section) => section.key !== 'injuries' || showsInjuries,
+  );
 
   const pageRef = useRef<HTMLDivElement>(null);
   const navRef = useRef<HTMLElement>(null);
@@ -205,7 +213,7 @@ export default function TeamPage() {
             className={styles['team-tabs']}
             aria-label="Team sections"
           >
-            {TEAM_SECTIONS.map((section) => (
+            {sections.map((section) => (
               <a
                 key={section.key}
                 href={`#${section.key}`}
@@ -247,6 +255,11 @@ export default function TeamPage() {
               goalieStats={goalieStats}
             />
           </section>
+          {showsInjuries && (
+            <section id="injuries" className={styles['team-section']}>
+              <TeamInjuriesSection triCode={triCode} />
+            </section>
+          )}
           <section id="schedule" className={styles['team-section']}>
             <ScheduleTab
               games={schedule}
