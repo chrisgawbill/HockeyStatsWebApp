@@ -9,12 +9,12 @@ import { buildWhosBackRows } from '@/features/my-hockey/utils/injuryRows';
  * source is down.
  */
 export default function TeamInjuries({ triCode }: { triCode: string }) {
-  const teamInjuries = useTeamInjuries(triCode);
-  if (!teamInjuries) return null;
+  const { load } = useTeamInjuries(triCode);
+  if (load.status !== 'ready') return null;
   return (
     <WhosBack
-      rows={buildWhosBackRows(teamInjuries.players, new Date())}
-      updatedLabel={formatUpdatedLabel(teamInjuries.updatedAt)}
+      rows={buildWhosBackRows(load.injuries.players, new Date())}
+      updatedLabel={formatUpdatedLabel(load.injuries.updatedAt)}
     />
   );
 }

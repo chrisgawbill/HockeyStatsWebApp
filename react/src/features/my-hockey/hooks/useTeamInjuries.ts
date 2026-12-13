@@ -1,31 +1,42 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
   fetchTeamInjuries,
   type TeamInjuries,
 } from '@/features/my-hockey/api/injuriesApi';
 
+export type TeamInjuriesLoad =
+  { status: 'loading' | 'error' } | { status: 'ready'; injuries: TeamInjuries };
+
+export interface TeamInjuriesState {
+  load: TeamInjuriesLoad;
+  /** Asks for the injuries again after an error. */
+  retry: () => void;
+}
+
 /**
- * A team's injuries. Null while loading and when the request fails (the API
- * client logs it): "who's back" is optional, so a failure hides it rather
- * than showing a card error.
+ * A team's injuries, with their own loading and error state (the API client
+ * logs a failure). The card hides the section unless it is ready; the team
+ * page shows its loading and error.
  */
-export function useTeamInjuries(triCode: string): TeamInjuries | null {
-  const [teamInjuries, setTeamInjuries] = useState<TeamInjuries | null>(null);
+export function useTeamInjuries(triCode: string): TeamInjuriesState {
+  const [load, setLoad] = useState<TeamInjuriesLoad>({ status: 'loading' });
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let isCurrent = true;
-    setTeamInjuries(null);
+    setLoad({ status: 'loading' });
     fetchTeamInjuries(triCode)
       .then((injuries) => {
-        if (isCurrent) setTeamInjuries(injuries);
+        if (isCurrent) setLoad({ status: 'ready', injuries });
       })
       .catch(() => {
-        if (isCurrent) setTeamInjuries(null);
+        if (isCurrent) setLoad({ status: 'error' });
       });
     return () => {
       isCurrent = false;
     };
-  }, [triCode]);
+  }, [triCode, attempt]);
 
-  return teamInjuries;
+  const retry = useCallback(() => setAttempt((count) => count + 1), []);
+  return { load, retry };
 }

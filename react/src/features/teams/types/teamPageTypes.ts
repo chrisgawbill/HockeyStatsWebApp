@@ -18,12 +18,14 @@ export interface TeamOverview {
 }
 
 /** Anchor sections of the team detail page (`#stats`, `#roster`, etc). */
-export type TeamSection = 'stats' | 'leaders' | 'roster' | 'schedule';
+export type TeamSection =
+  'stats' | 'leaders' | 'roster' | 'injuries' | 'schedule';
 
 export const TEAM_SECTIONS: { key: TeamSection; label: string }[] = [
   { key: 'stats', label: 'Stats' },
   { key: 'leaders', label: 'Leaders' },
   { key: 'roster', label: 'Roster' },
+  { key: 'injuries', label: 'Injuries' },
   { key: 'schedule', label: 'Schedule' },
 ];
 
