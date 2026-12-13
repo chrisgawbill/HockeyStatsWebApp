@@ -1768,3 +1768,160 @@ test.describe('clinched look', () => {
     },
   );
 });
+
+// TEAMCARD-05: tanking mode's young core, roster players 25 and under (ages
+// on the regular season's first day) against last season. The roster,
+// this season's team lines and last season's league-wide lines are
+// synthetic; the clock is mid-season 2026-27.
+test.describe('young core', () => {
+  test.use({ viewport: { width: 1280, height: 900 } });
+
+  function rosterPlayer(id, name, birthDate, position = 'C') {
+    return { id, name, number: id % 100, position, headshot: '', birthDate };
+  }
+
+  /** Tampa Bay's roster: five qualifying players, one 26, one goalie. */
+  const ROSTER = [
+    rosterPlayer(8480001, 'Ava Center', '2004-02-10'),
+    rosterPlayer(8480002, 'Ben Wing', '2003-07-01', 'L'),
+    rosterPlayer(8480003, 'Cal Traded', '2002-11-20', 'R'),
+    rosterPlayer(8480004, 'Dan Same', '2005-01-05', 'D'),
+    rosterPlayer(8480005, 'Eli Rookie', '2006-03-03'),
+    rosterPlayer(8480006, 'Old Vet', '2000-09-14'),
+    rosterPlayer(8480007, 'Gus Goalie', '2002-04-04', 'G'),
+  ];
+  const skaterLine = (playerId, gamesPlayed, points) => ({
+    playerId,
+    gamesPlayed,
+    points,
+  });
+  const THIS_SEASON_SKATERS = [
+    skaterLine(8480001, 26, 26),
+    skaterLine(8480002, 26, 13),
+    skaterLine(8480003, 26, 20),
+    skaterLine(8480004, 26, 13),
+    skaterLine(8480005, 20, 9),
+    skaterLine(8480006, 26, 30),
+  ];
+  // Cal Traded's line is under another team: the league-wide list finds it.
+  const LAST_SEASON_SKATERS = [
+    skaterLine(8480001, 80, 60),
+    skaterLine(8480002, 80, 60),
+    skaterLine(8480003, 70, 35),
+    skaterLine(8480004, 40, 20),
+  ];
+  const THIS_SEASON_GOALIES = [
+    { goalieId: 8480007, gamesPlayed: 15, savePctg: 0.912 },
+  ];
+
+  /**
+   * Routes the young core's requests after routeHockeyApi (later routes win).
+   * Returns the summary requests' query strings; `rosterAsked` turns true
+   * once the roster is requested.
+   */
+  async function routeYoungCore(
+    page,
+    { roster = ROSTER, summariesDown = false } = {},
+  ) {
+    const summaryQueries = [];
+    await page.route(`${API}/team/roster/TBL**`, (route) => {
+      summaryQueries.rosterAsked = true;
+      return route.fulfill({ json: { players: roster } });
+    });
+    await page.route(`${API}/player/*/summary**`, (route) => {
+      const url = new URL(route.request().url());
+      summaryQueries.push(`${url.pathname}?${url.searchParams}`);
+      if (summariesDown) {
+        return route.fulfill({ status: 500, json: { error: 'down' } });
+      }
+      const isThisSeason = url.searchParams.get('season') === '20262027';
+      if (url.pathname.endsWith('/goalie/summary')) {
+        return route.fulfill({ json: isThisSeason ? THIS_SEASON_GOALIES : [] });
+      }
+      return route.fulfill({
+        json: isThisSeason ? THIS_SEASON_SKATERS : LAST_SEASON_SKATERS,
+      });
+    });
+    return summaryQueries;
+  }
+
+  const youngCore = (page) =>
+    teamCard(page).getByRole('region', { name: 'Young core' });
+
+  signedInTest(
+    'TEAMCARD-05 Verify: up to four players 25 and under by points per game, each against last season, with +N more',
+    async ({ page, context }) => {
+      await routeTankingTeam(page, context);
+      const summaryQueries = await routeYoungCore(page);
+      await openHome(page);
+
+      const rows = youngCore(page).getByRole('listitem');
+      await expect(rows).toHaveCount(4);
+      await expect(rows.nth(0)).toContainText('Ava Center');
+      await expect(rows.nth(0)).toContainText('1.00 pts/game');
+      await expect(rows.nth(0)).toContainText('Up 0.25');
+      await expect(rows.nth(1)).toContainText('Cal Traded');
+      await expect(rows.nth(1)).toContainText('Up 0.27');
+      await expect(rows.nth(2)).toContainText('Ben Wing');
+      await expect(rows.nth(2)).toContainText('Down 0.25');
+      await expect(rows.nth(3)).toContainText('Dan Same');
+      await expect(rows.nth(3)).toContainText('Same as last season');
+      await expect(youngCore(page)).not.toContainText('Old Vet');
+      await expect(
+        youngCore(page).getByRole('link', { name: '+2 more on the roster' }),
+      ).toHaveAttribute('href', /\/team\/TBL$/);
+
+      // This season by team; last season league-wide, so trades are found.
+      expect(summaryQueries).toContain(
+        '/player/skater/summary?season=20262027&teamId=14',
+      );
+      expect(summaryQueries).toContain(
+        '/player/skater/summary?season=20252026',
+      );
+    },
+  );
+
+  signedInTest(
+    'TEAMCARD-05 Verify: a roster without birth dates hides the section and asks for no season lines',
+    async ({ page, context }) => {
+      await routeTankingTeam(page, context);
+      const summaryQueries = await routeYoungCore(page, {
+        roster: ROSTER.map(({ birthDate, ...player }) => player),
+      });
+      await openHome(page);
+      await expect(modeChip(page)).toHaveText('Lottery');
+      await expect.poll(() => summaryQueries.rosterAsked).toBe(true);
+      await expect(youngCore(page)).toHaveCount(0);
+      expect([...summaryQueries]).toEqual([]);
+    },
+  );
+
+  signedInTest(
+    'TEAMCARD-05 Verify: failed season lines hide the section without a card error',
+    async ({ page, context }) => {
+      await routeTankingTeam(page, context);
+      await routeYoungCore(page, { summariesDown: true });
+      await openHome(page);
+      await expect(modeChip(page)).toHaveText('Lottery');
+      await page.waitForTimeout(8_000);
+      await expect(youngCore(page)).toHaveCount(0);
+      await expect(teamCard(page)).not.toContainText("Couldn't load");
+    },
+  );
+
+  signedInTest(
+    'TEAMCARD-05 Verify: playoff mode has no young core',
+    async ({ page, context }) => {
+      await routeAccountApi(context, [favoriteTeam('TOR')]);
+      await routeHockeyApi(page, {
+        schedules: { TOR: MID_SEASON_GAMES },
+        odds: playoffOdds({ TOR: 80 }),
+      });
+      await openHome(page);
+      await expect(modeChip(page)).toHaveText('Playoff race');
+      await expect(
+        teamCard(page).getByRole('region', { name: 'Young core' }),
+      ).toHaveCount(0);
+    },
+  );
+});

@@ -1,6 +1,5 @@
-import { useId, useState } from 'react';
+import { useId } from 'react';
 import { formatUpdatedLabel } from '@/lib/dateFormat';
-import { DEFAULT_HEADSHOT_URL } from '@/lib/playerHeadshot';
 import type { TeamProspect } from '@/features/my-hockey/api/prospectsApi';
 import { useTeamProspects } from '@/features/my-hockey/hooks/useTeamProspects';
 import {
@@ -8,21 +7,8 @@ import {
   formatProspectStatLine,
   selectCardProspects,
 } from '@/features/my-hockey/utils/prospects';
+import PlayerPhoto from '@/features/my-hockey/components/PlayerPhoto';
 import styles from '@/features/my-hockey/components/FavoriteTeamCard.module.css';
-
-/** The prospect's photo, or the NHL's default mug when it is missing or fails. */
-function ProspectHeadshot({ headshot }: { headshot: string | null }) {
-  const [hasFailed, setHasFailed] = useState(false);
-  return (
-    <img
-      className={styles.prospectHeadshot}
-      src={headshot && !hasFailed ? headshot : DEFAULT_HEADSHOT_URL}
-      alt=""
-      loading="lazy"
-      onError={() => setHasFailed(true)}
-    />
-  );
-}
 
 /** One prospect: photo, name, position · club · league, and the stat line. */
 function ProspectRow({ prospect }: { prospect: TeamProspect }) {
@@ -30,7 +16,7 @@ function ProspectRow({ prospect }: { prospect: TeamProspect }) {
   const statLine = formatProspectStatLine(prospect);
   return (
     <li className={styles.prospectRow}>
-      <ProspectHeadshot headshot={prospect.headshot} />
+      <PlayerPhoto headshot={prospect.headshot} />
       <span className={styles.prospectText}>
         {prospect.name && (
           <span className={styles.prospectName}>{prospect.name}</span>

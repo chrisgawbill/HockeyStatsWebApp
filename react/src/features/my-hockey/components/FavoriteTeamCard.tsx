@@ -5,6 +5,7 @@ import { localTeamList } from '@/lib/teamListData';
 import { buildTeamScheme, type TeamScheme } from '@/lib/teamScheme';
 import { getTeamCardMode } from '@/lib/teamCardMode';
 import { findGameOne } from '@/lib/gameOneCountdown';
+import { isRegularSeasonGameId } from '@/lib/nhlGameId';
 import { hasPlayoffGames, isTeamInOffSeason } from '@/lib/teamOffSeason';
 import { useTheme } from '@/lib/ThemeContext';
 import { useAfterActionReports } from '@/features/after-action-reports/hooks/AfterActionReportsContext';
@@ -27,6 +28,7 @@ import {
   type LotterySpot,
 } from '@/features/my-hockey/utils/favoriteTeamCard';
 import { selectNextGame } from '@/features/my-hockey/utils/feedSelection';
+import { getSeasonAgeDate } from '@/features/my-hockey/utils/youngCore';
 import type { FeedGame } from '@/features/my-hockey/types/myHockey';
 import FavoriteTeamCardHeader from '@/features/my-hockey/components/FavoriteTeamCardHeader';
 import FavoriteTeamModeTag from '@/features/my-hockey/components/FavoriteTeamModeTag';
@@ -179,6 +181,7 @@ export default function FavoriteTeamCard() {
           {scheduleLoad.status === 'ready' && (
             <FavoriteTeamCardContent
               team={cardTeam}
+              teamId={listedTeam.id}
               teamName={listedTeam.fullName}
               standingsRow={standingsRow}
               isEliminated={isEliminated}
@@ -209,6 +212,8 @@ export default function FavoriteTeamCard() {
 
 interface FavoriteTeamCardContentProps {
   team: FavoriteTeam;
+  /** The NHL team id. */
+  teamId: number;
   teamName: string;
   standingsRow: StandingsRow | null;
   isEliminated: boolean;
@@ -222,12 +227,34 @@ interface FavoriteTeamCardContentProps {
 }
 
 /**
+ * The regular season's first day from the league schedule, or from the
+ * team's own schedule while the league's is missing.
+ */
+function findRegularSeasonFirstDay(
+  leagueGames: LeagueScheduleGame[] | null,
+  games: FeedGame[],
+): string | null {
+  return leagueGames
+    ? getSeasonAgeDate(
+        leagueGames
+          .filter((game) => !game.isPlayoff && !game.isPreseason)
+          .map((game) => game.gameTime),
+      )
+    : getSeasonAgeDate(
+        games
+          .filter((game) => isRegularSeasonGameId(game.gameId))
+          .map((game) => game.startTime),
+      );
+}
+
+/**
  * The loaded card: header, mode tag and body when there is a mode (the
  * playoff body with tonight's clinch scenario, or once clinched the badge
  * and Game 1 countdown), injuries, next game.
  */
 function FavoriteTeamCardContent({
   team,
+  teamId,
   teamName,
   standingsRow,
   isEliminated,
@@ -270,7 +297,12 @@ function FavoriteTeamCardContent({
         />
       )}
       {mode === 'tanking' && (
-        <TankingModeBody triCode={team.triCode} lotterySpot={lotterySpot} />
+        <TankingModeBody
+          triCode={team.triCode}
+          teamId={teamId}
+          youngCoreAgeDate={findRegularSeasonFirstDay(leagueGames, games)}
+          lotterySpot={lotterySpot}
+        />
       )}
       {mode === 'playoff' && (
         <PlayoffModeBody

@@ -2,7 +2,9 @@
 
 Delivery rules: [development workflow](../agent-development.md).
 
-**Status:** IDEA
+**Status:** BLOCKED on API-TEAMCARD-03 for release (frontend built
+2026-12-13 at the Product Owner's request; the section stays hidden until
+roster players carry `birthDate`)
 
 **Goal:** In tanking mode the card lists the team's players 25 and under and their
 growth against last season.
@@ -57,6 +59,36 @@ minimum games, goalies, first-season players; Playwright screenshot.
 3. Rows: up to 4, as recommended at the checkpoint.
 4. Modes: tanking mode only.
 
-**Evidence:** none yet.
+**Implementation choices (for Product Owner review):**
+- Ages are taken on the regular season's first day (2026-09-29 this
+  season), as the API counts its young core; a birthday that day already
+  counts (Product Owner, 2026-12-13: "Fix it", after a first build used
+  September 15). The card reads the day from the league schedule's earliest
+  regular-season game (Eastern date), or the team's own schedule while the
+  league's is missing.
+- At least 10 games this season to be listed. Last season needs 10 games
+  too; with fewer the row reads "First full season", and with no line at
+  all "First season".
+- Last season's lines are read league-wide, so a player traded in keeps
+  his comparison. This season's are the team's.
+- Rows: skaters by points per game, then goalies by save percentage, up to
+  4, with "+N more on the roster" linking to the team page. Each row has
+  the player star. The trend is in words ("Up 0.25", "Down .008", "Same as
+  last season"); the arrow only repeats it.
+- Until API-TEAMCARD-03 ships, the roster has no birth dates: the card asks
+  for the roster only, gets no ages, and shows nothing. No season lines are
+  requested then.
+
+**Evidence:**
+- `pnpm tsc`, `pnpm test` (88 files, 485 tests; new
+  `features/my-hockey/utils/youngCore.test.ts`), `pnpm format:check`,
+  `pnpm build`: pass.
+- `qa/favorite-team-card.spec.mjs`: four "TEAMCARD-05 Verify:" tests (order,
+  trend words and "+2 more" with a 26-year-old left out and a traded
+  player found league-wide; no birth dates hides the section with no season
+  requests; failed season lines hide it with no card error; playoff mode has
+  none): 58 of 58 pass in a local Playwright run with mocked responses.
+  Spotter and live data: not run.
+- Screenshots at 375 and 1280, light and dark, taken locally.
 
 **Release follow-ups:** none.
