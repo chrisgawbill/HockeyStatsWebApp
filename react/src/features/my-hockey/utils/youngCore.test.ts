@@ -1,11 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import type { YoungCoreSeasonLine } from '@/features/my-hockey/api/youngCoreApi';
+import type { YoungCoreRecentLine } from '@/features/my-hockey/api/youngCoreRecentApi';
 import {
+  buildLastTenRows,
   buildYoungCore,
+  describeLastTenTrend,
   describeYoungCoreTrend,
+  formatLastTenValue,
   formatYoungCoreValue,
   getAgeOn,
   getSeasonAgeDate,
+  type YoungCoreRow,
 } from '@/features/my-hockey/utils/youngCore';
 
 const AGE_DATE = '2026-09-29';
@@ -153,5 +158,94 @@ describe('formatYoungCoreValue', () => {
   it('shows points per game and save percentage', () => {
     expect(formatYoungCoreValue('skater', 0.8512)).toBe('0.85 pts/game');
     expect(formatYoungCoreValue('goalie', 0.9154)).toBe('.915 SV%');
+  });
+});
+
+describe('buildLastTenRows', () => {
+  /** A season row: 0.50 pts/game for skaters, .910 for goalies. */
+  function seasonRow(
+    playerId: number,
+    kind: 'skater' | 'goalie' = 'skater',
+  ): YoungCoreRow {
+    return {
+      playerId,
+      name: `Player ${playerId}`,
+      headshot: '',
+      kind,
+      value: kind === 'skater' ? 0.5 : 0.91,
+      previous: null,
+      trend: 'first',
+    };
+  }
+  const recentSkater = (
+    gamesPlayed: number,
+    points: number,
+  ): YoungCoreRecentLine => ({ type: 'skater', gamesPlayed, points });
+
+  it("compares each player's last 10 with their own season, keeping the rows and their order", () => {
+    const rows = buildLastTenRows(
+      [seasonRow(1), seasonRow(2), seasonRow(3)],
+      new Map([
+        [1, recentSkater(10, 9)],
+        [2, recentSkater(10, 3)],
+        [3, recentSkater(10, 5)],
+      ]),
+    );
+    expect(rows.map((row) => [row.playerId, row.trend])).toEqual([
+      [1, 'up'],
+      [2, 'down'],
+      [3, 'same'],
+    ]);
+    expect(rows[0]).toMatchObject({ value: 0.9, seasonValue: 0.5 });
+    expect(formatLastTenValue(rows[0])).toBe('0.90 pts/game');
+    expect(describeLastTenTrend(rows[0])).toBe('Up 0.40');
+    expect(describeLastTenTrend(rows[1])).toBe('Down 0.20');
+    expect(describeLastTenTrend(rows[2])).toBe('Same as season average');
+  });
+
+  it('shows the real count for a short sample', () => {
+    const [six, one] = buildLastTenRows(
+      [seasonRow(1), seasonRow(2)],
+      new Map([
+        [1, recentSkater(6, 3)],
+        [2, recentSkater(1, 1)],
+      ]),
+    );
+    expect(six.gamesPlayed).toBe(6);
+    expect(formatLastTenValue(six)).toBe('0.50 pts/game · Last 6 games');
+    expect(formatLastTenValue(one)).toBe('1.00 pts/game · Last 1 game');
+  });
+
+  it("measures goalies by save percentage over the last games' shots", () => {
+    const [row] = buildLastTenRows(
+      [seasonRow(30, 'goalie')],
+      new Map<number, YoungCoreRecentLine>([
+        [
+          30,
+          { type: 'goalie', gamesPlayed: 10, saves: 230, shotsAgainst: 260 },
+        ],
+      ]),
+    );
+    expect(row.value).toBeCloseTo(0.8846, 4);
+    expect(row.trend).toBe('down');
+    expect(formatLastTenValue(row)).toBe('.885 SV%');
+    expect(describeLastTenTrend(row)).toBe('Down .025');
+  });
+
+  it('says "No recent games" without games or shots, and "Last 10 not available" when the API could not read them', () => {
+    const rows = buildLastTenRows(
+      [seasonRow(1), seasonRow(30, 'goalie'), seasonRow(2)],
+      new Map<number, YoungCoreRecentLine>([
+        [1, recentSkater(0, 0)],
+        [30, { type: 'goalie', gamesPlayed: 1, saves: 0, shotsAgainst: 0 }],
+      ]),
+    );
+    expect(rows.map((row) => row.trend)).toEqual(['none', 'none', 'none']);
+    expect(rows.map(formatLastTenValue)).toEqual([
+      'No recent games',
+      'No recent games',
+      'Last 10 not available',
+    ]);
+    expect(rows.map(describeLastTenTrend)).toEqual(['', '', '']);
   });
 });

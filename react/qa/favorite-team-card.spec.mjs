@@ -2036,17 +2036,52 @@ test.describe('young core', () => {
   const THIS_SEASON_GOALIES = [
     { goalieId: 8480007, gamesPlayed: 15, savePctg: 0.912 },
   ];
+  // TEAMCARD-12: last-10 totals. Ben Wing has played 6 of them; Dan Same's
+  // game log could not be read; Old Vet (26) is not served.
+  const RECENT = {
+    players: [
+      {
+        playerId: 8480001,
+        last10: { gamesPlayed: 10, goals: 6, assists: 9, points: 15 },
+      },
+      {
+        playerId: 8480002,
+        last10: { gamesPlayed: 6, goals: 1, assists: 2, points: 3 },
+      },
+      {
+        playerId: 8480003,
+        last10: { gamesPlayed: 10, goals: 2, assists: 3, points: 5 },
+      },
+      { playerId: 8480004, last10: null },
+      {
+        playerId: 8480005,
+        last10: { gamesPlayed: 10, goals: 2, assists: 4, points: 6 },
+      },
+      {
+        playerId: 8480007,
+        last10: { gamesPlayed: 10, saves: 180, shotsAgainst: 200 },
+      },
+    ],
+  };
 
   /**
    * Routes the young core's requests after routeHockeyApi (later routes win).
    * Returns the summary requests' query strings; `rosterAsked` turns true
-   * once the roster is requested.
+   * once the roster is requested; `recentAsked` counts last-10 requests
+   * (`recentDown` makes them answer 500).
    */
   async function routeYoungCore(
     page,
-    { roster = ROSTER, summariesDown = false } = {},
+    { roster = ROSTER, summariesDown = false, recentDown = false } = {},
   ) {
     const summaryQueries = [];
+    summaryQueries.recentAsked = 0;
+    await page.route(`${API}/team/young-core-recent/TBL**`, (route) => {
+      summaryQueries.recentAsked += 1;
+      return recentDown
+        ? route.fulfill({ status: 500, json: { error: 'down' } })
+        : route.fulfill({ json: RECENT });
+    });
     await page.route(`${API}/team/roster/TBL**`, (route) => {
       summaryQueries.rosterAsked = true;
       return route.fulfill({ json: { players: roster } });
@@ -2143,6 +2178,162 @@ test.describe('young core', () => {
       await expect(teamCard(page)).not.toContainText("Couldn't load");
     },
   );
+
+  const viewButton = (page, name) =>
+    youngCore(page)
+      .getByRole('group', { name: 'Young core comparison' })
+      .getByRole('button', { name, exact: true });
+
+  signedInTest(
+    'TEAMCARD-12 Verify: Last 10 switches the same rows to last 10 games against the season average, without a reload',
+    async ({ page, context }) => {
+      await routeTankingTeam(page, context);
+      const queries = await routeYoungCore(page);
+      await openHome(page);
+
+      const rows = youngCore(page).getByRole('listitem');
+      await expect(viewButton(page, 'Season')).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      );
+      await expect(youngCore(page)).toContainText('vs last season');
+      await expect(rows.nth(0)).toContainText('Up 0.25');
+      await page.evaluate(() => {
+        window.notReloaded = true;
+      });
+
+      await viewButton(page, 'Last 10').click();
+      await expect(viewButton(page, 'Last 10')).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      );
+      await expect(youngCore(page)).toContainText(
+        'Last 10 games vs season average',
+      );
+      await expect(rows).toHaveCount(4);
+      await expect(rows.nth(0)).toContainText('Ava Center');
+      await expect(rows.nth(0)).toContainText('1.50 pts/game');
+      await expect(rows.nth(0)).toContainText('Up 0.50');
+      await expect(rows.nth(1)).toContainText('Cal Traded');
+      await expect(rows.nth(1)).toContainText('0.50 pts/game');
+      await expect(rows.nth(1)).toContainText('Down 0.27');
+      // A short sample shows its real count.
+      await expect(rows.nth(2)).toContainText('0.50 pts/game · Last 6 games');
+      await expect(rows.nth(2)).toContainText('Same as season average');
+      await expect(rows.nth(3)).toContainText('Last 10 not available');
+      await youngCore(page)
+        .getByRole('button', { name: '+2 more on the roster' })
+        .click();
+      await expect(rows.nth(4)).toContainText('Up 0.15');
+      await expect(rows.nth(5)).toContainText('.900 SV%');
+      await expect(rows.nth(5)).toContainText('Down .012');
+
+      await viewButton(page, 'Season').click();
+      await expect(rows.nth(0)).toContainText('Up 0.25');
+      expect(await page.evaluate(() => window.notReloaded)).toBe(true);
+      expect(queries.recentAsked).toBe(1);
+    },
+  );
+
+  signedInTest(
+    'TEAMCARD-12 Verify: the keyboard reaches and switches the toggle',
+    async ({ page, context }) => {
+      await routeTankingTeam(page, context);
+      await routeYoungCore(page);
+      await openHome(page);
+
+      await viewButton(page, 'Season').focus();
+      await expect(viewButton(page, 'Season')).toBeFocused();
+      await page.keyboard.press('Tab');
+      await expect(viewButton(page, 'Last 10')).toBeFocused();
+      await page.keyboard.press('Enter');
+      await expect(viewButton(page, 'Last 10')).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      );
+      await expect(youngCore(page).getByRole('listitem').nth(0)).toContainText(
+        '1.50 pts/game',
+      );
+      await page.keyboard.press('Shift+Tab');
+      await page.keyboard.press('Space');
+      await expect(viewButton(page, 'Season')).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      );
+    },
+  );
+
+  signedInTest(
+    'TEAMCARD-12 Verify: the choice holds for the session, and a new visit starts on Season',
+    async ({ page, context }) => {
+      await routeTankingTeam(page, context);
+      await routeYoungCore(page);
+      await openHome(page);
+      await viewButton(page, 'Last 10').click();
+
+      await page.reload();
+      await expect(viewButton(page, 'Last 10')).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      );
+
+      const newVisit = await context.newPage();
+      await routeTankingTeam(newVisit, context);
+      await routeYoungCore(newVisit);
+      await openHome(newVisit);
+      await expect(viewButton(newVisit, 'Season')).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      );
+    },
+  );
+
+  signedInTest(
+    'TEAMCARD-12 Verify: a failing last-10 fetch leaves the season view with no toggle and no card error',
+    async ({ page, context }) => {
+      await routeTankingTeam(page, context);
+      const queries = await routeYoungCore(page, { recentDown: true });
+      await openHome(page);
+
+      const rows = youngCore(page).getByRole('listitem');
+      await expect(rows.nth(0)).toContainText('Up 0.25');
+      await expect.poll(() => queries.recentAsked, ERROR_TIMEOUT).toBe(4);
+      await expect(
+        youngCore(page).getByRole('group', { name: 'Young core comparison' }),
+      ).toHaveCount(0);
+      await expect(youngCore(page)).toContainText('vs last season');
+      await expect(teamCard(page)).not.toContainText("Couldn't load");
+    },
+  );
+
+  for (const width of [375, 1280]) {
+    for (const colorScheme of ['light', 'dark']) {
+      test.describe(`${width} ${colorScheme}`, () => {
+        test.use({ viewport: { width, height: 900 }, colorScheme });
+
+        signedInTest(
+          'TEAMCARD-12 Verify: Last 10 view screenshot with no horizontal scroll',
+          async ({ page, context }, testInfo) => {
+            await routeTankingTeam(page, context);
+            await routeYoungCore(page);
+            await openHome(page);
+            await viewButton(page, 'Last 10').click();
+            await expect(
+              youngCore(page).getByRole('listitem').nth(0),
+            ).toContainText('1.50 pts/game');
+            await expectNoHorizontalScroll(page);
+            await testInfo.attach(
+              `young-core-last-10-${width}-${colorScheme}`,
+              {
+                body: await teamCard(page).screenshot(),
+                contentType: 'image/png',
+              },
+            );
+          },
+        );
+      });
+    }
+  }
 
   signedInTest(
     'TEAMCARD-05 Verify: playoff mode has no young core',
