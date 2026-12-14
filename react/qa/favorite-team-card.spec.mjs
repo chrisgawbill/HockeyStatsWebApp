@@ -815,10 +815,11 @@ test.describe('favorite team card', () => {
       api.odds = playoffOdds({ TOR: 26 });
       await page.reload();
       await expect(modeChip(page)).toHaveText('Playoff race');
-      // In playoff mode the odds and their label move to the odds row
-      // (TEAMCARD-07).
+      // In playoff mode the odds move to the odds row (TEAMCARD-07), dated
+      // without an Estimates label (Product Owner, 2026-12-14).
       await expect(outlookValue(page, 'Playoff odds')).toHaveText('26%');
-      await expect(playoffOutlook(page)).toContainText('Estimates · updated');
+      await expect(playoffOutlook(page)).toContainText('Updated Fri, Dec 11');
+      await expect(teamCard(page)).not.toContainText('Estimates');
     },
   );
 
@@ -829,12 +830,15 @@ test.describe('favorite team card', () => {
       await routeHockeyApi(page, {
         standingsBody: standings({ record: [6, 3, 1] }),
         schedules: { TOR: MID_SEASON_GAMES },
-        odds: playoffOdds({ TOR: 61.4 }),
+        odds: playoffOdds({ TOR: 21.4 }),
       });
+      // The label shows on the tanking card's caption; playoff mode's odds
+      // row carries only its date (TEAMCARD-07).
       await openHome(page, '2026-10-30T16:00:00Z');
-      await expect(modeChip(page)).toHaveText('Playoff race');
-      await expect(outlookValue(page, 'Playoff odds')).toHaveText('61%');
-      await expect(playoffOutlook(page)).toContainText('Projections · updated');
+      await expect(modeChip(page)).toHaveText('Lottery');
+      await expect(teamCard(page)).toContainText(
+        '21% playoff odds · Projections',
+      );
     },
   );
 
@@ -1890,9 +1894,7 @@ test.describe('playoff odds', () => {
       await expect(playoffOutlook(page)).toContainText(
         'Likely first roundBoston Bruins24%',
       );
-      await expect(playoffOutlook(page)).toContainText(
-        'Estimates · updated Fri, Dec 11',
-      );
+      await expect(playoffOutlook(page)).toContainText('Updated Fri, Dec 11');
       // The mode tag leaves the odds to the row below it.
       await expect(teamCard(page)).not.toContainText('playoff odds ·');
       expect(await findTeamColorLeaks(page)).toEqual([]);

@@ -40,6 +40,15 @@ link opens the matchup page.
 **Verify:** unit tests for formatting and opponent pick; Playwright with
 mocked odds, including fetch failure.
 
+**Decision (Product Owner, 2026-12-14, estimate label checkpoint):** "Get
+rid of "Estimates" and just have "Updated"": the line under the odds row
+reads "Updated Sat, Dec 12" (the night of games the run counts through),
+with no "Estimates" or "Projections" word, in every week of the season.
+This sets aside, for the playoff odds row, the 2026-12-12 decisions that
+the odds are labeled as estimates (API-TEAMCARD-04, design) and as
+"Projections" then "Estimates" (TEAMCARD-01); the tanking card's caption
+keeps that label (outside this ticket, unchanged).
+
 **Dependency check (2026-12-14):** API-TEAMCARD-04 is live: the API runs
 main 697c69a (Jenkins #33, migrations 020-022 applied);
 `GET /standings/playoff-odds` returns 200 with all 32 teams; the notifier
@@ -54,13 +63,14 @@ TEAMCARD-06's playoff body is merged; no open pull request edits it.
   "Projected seed", "Cup odds"; then "Likely first round" with the
   opponent's logo, name and share of runs, linking to
   `/matchup?teamA=<team>&teamB=<opponent>` (the existing page, no game
-  picked; `lib/gamePath.ts` `getMatchupPath`); then the label line
-  "Estimates · updated Sat, Dec 12" (the night the run counts through,
-  `basedOnGamesThrough`; "Projections" through the 10th game).
+  picked; `lib/gamePath.ts` `getMatchupPath`); then "Updated Sat, Dec 12"
+  (the night the run counts through, `basedOnGamesThrough`; see the
+  Product Owner's decision above).
 - In playoff mode the mode tag drops its "NN% playoff odds · Estimates"
-  caption, since the row and its label line now say it; tanking mode keeps
-  the caption. The three TEAMCARD-01 browser checks of that caption now
-  read the row.
+  caption, since the row now gives the odds; tanking mode keeps the
+  caption. Two TEAMCARD-01 browser checks of that caption now read the
+  row; the Projections-through-the-10th-game check moved to a tanking
+  team, where the label still shows.
 - Projected seed in NHL terms: the API's conference seeds 1-2 read
   "Div. 1st", 3-4 "Div. 2nd", 5-6 "Div. 3rd", 7 "WC1", 8 "WC2"; no seed
   tile when the runs give none.

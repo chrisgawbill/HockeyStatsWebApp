@@ -75,12 +75,10 @@ describe('describeProjectedSeed', () => {
 
 describe('describeOddsUpdate', () => {
   it('names the night of games the run counts through', () => {
-    expect(describeOddsUpdate('Estimates', '2026-12-12')).toBe(
-      'Estimates · updated Sat, Dec 12',
-    );
+    expect(describeOddsUpdate('2026-12-12')).toBe('Updated Sat, Dec 12');
   });
 
-  it('shows only the label when the run has no date', () => {
-    expect(describeOddsUpdate('Projections', undefined)).toBe('Projections');
+  it('has no line when the run has no date', () => {
+    expect(describeOddsUpdate(undefined)).toBeNull();
   });
 });

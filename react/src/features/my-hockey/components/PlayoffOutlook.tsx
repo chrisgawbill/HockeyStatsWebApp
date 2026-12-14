@@ -17,8 +17,6 @@ export interface PlayoffOutlookProps {
   teamOdds: TeamPlayoffOdds;
   /** Set when the standings have decided the team's playoff spot. */
   playoffSpotSettled: SettledOutcome | null;
-  /** "Projections" or "Estimates", by the team's games played. */
-  oddsLabel: string;
   /** The last night of games the run counts. */
   basedOnGamesThrough: string | undefined;
 }
@@ -89,9 +87,9 @@ function LikelyOpponentLink({ triCode, opponent }: LikelyOpponentLinkProps) {
 export default function PlayoffOutlook({
   teamOdds,
   playoffSpotSettled,
-  oddsLabel,
   basedOnGamesThrough,
 }: PlayoffOutlookProps) {
+  const updated = describeOddsUpdate(basedOnGamesThrough);
   const opponent = pickLikelyOpponent(teamOdds.firstRoundOpponents);
   return (
     <section className={styles.outlook} aria-label="Playoff odds">
@@ -111,9 +109,7 @@ export default function PlayoffOutlook({
       {opponent && (
         <LikelyOpponentLink triCode={teamOdds.triCode} opponent={opponent} />
       )}
-      <p className={styles.outlookUpdated}>
-        {describeOddsUpdate(oddsLabel, basedOnGamesThrough)}
-      </p>
+      {updated && <p className={styles.outlookUpdated}>{updated}</p>}
     </section>
   );
 }

@@ -3,7 +3,7 @@ import SectionLoadState from '@/components/SectionLoadState';
 import { useAuth } from '@/lib/auth/AuthContext';
 import { localTeamList } from '@/lib/teamListData';
 import { buildTeamScheme, toTeamColorProperties } from '@/lib/teamScheme';
-import { getOddsLabel, getTeamCardMode } from '@/lib/teamCardMode';
+import { getTeamCardMode } from '@/lib/teamCardMode';
 import { findGameOne } from '@/lib/gameOneCountdown';
 import { isRegularSeasonGameId } from '@/lib/nhlGameId';
 import { hasPlayoffGames, isTeamInOffSeason } from '@/lib/teamOffSeason';
@@ -308,7 +308,7 @@ function FavoriteTeamCardContent({
       {mode && (
         <FavoriteTeamModeTag
           mode={mode}
-          // In playoff mode the odds section below shows the odds and label.
+          // In playoff mode the odds section below shows the odds.
           playoffOdds={
             mode === 'tanking' ? (teamOdds?.playoffOdds ?? null) : null
           }
@@ -334,7 +334,6 @@ function FavoriteTeamCardContent({
             teamOdds && {
               teamOdds,
               playoffSpotSettled,
-              oddsLabel: getOddsLabel(gamesPlayed),
               basedOnGamesThrough: playoffOdds?.basedOnGamesThrough,
             }
           }

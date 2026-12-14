@@ -67,15 +67,13 @@ const GAME_NIGHT = new Intl.DateTimeFormat('en-US', {
 });
 
 /**
- * The line under the odds: the label ("Projections" or "Estimates") and the
- * night of games the run counts through, e.g. "Estimates · updated Sat, Dec
- * 12"; only the label when the run has no date.
+ * The line under the odds: the night of games the run counts through, e.g.
+ * "Updated Sat, Dec 12" (Product Owner, 2026-12-14: no "Estimates" word);
+ * null when the run has no date.
  */
 export function describeOddsUpdate(
-  oddsLabel: string,
   basedOnGamesThrough: string | undefined,
-): string {
-  if (!basedOnGamesThrough) return oddsLabel;
-  const gameNight = GAME_NIGHT.format(parseLocalDate(basedOnGamesThrough));
-  return `${oddsLabel} · updated ${gameNight}`;
+): string | null {
+  if (!basedOnGamesThrough) return null;
+  return `Updated ${GAME_NIGHT.format(parseLocalDate(basedOnGamesThrough))}`;
 }
