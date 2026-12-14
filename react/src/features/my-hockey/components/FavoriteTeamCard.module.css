@@ -282,6 +282,95 @@
   overflow-wrap: anywhere;
 }
 
+/* TEAMCARD-07: playoff mode's simulated odds. Team color on the numbers only. */
+.outlook {
+  margin-top: var(--ds-space-3);
+}
+
+.outlook:first-child {
+  margin-top: 0;
+}
+
+.outlookStats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr));
+  gap: var(--ds-space-2);
+  margin: 0;
+}
+
+/* The value reads first; the label stays first in the markup. */
+.outlookStat {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 2px;
+  min-width: 0;
+}
+
+.outlookStatLabel {
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs);
+}
+
+.outlookStatValue {
+  margin: 0;
+  color: var(--team-accent);
+  font-size: var(--text-lg);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.outlookOpponent {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-1) var(--ds-space-2);
+  margin: var(--ds-space-2) 0 0;
+  font-size: var(--text-sm);
+}
+
+.outlookOpponentLabel {
+  color: var(--color-text-secondary);
+}
+
+.outlookOpponentLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-1);
+  min-width: 0;
+  border-radius: var(--ds-radius-small);
+  color: var(--color-text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+}
+
+.outlookOpponentLink:hover .outlookOpponentName {
+  text-decoration: underline;
+}
+
+.outlookOpponentLink:focus-visible {
+  outline: var(--ds-focus-outline-width) solid var(--ds-focus-outline-color);
+  outline-offset: 2px;
+}
+
+.outlookOpponentLogo {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.outlookOpponentName {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.outlookUpdated {
+  margin: var(--ds-space-1) 0 0;
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs);
+}
+
 /* TEAMCARD-10: the Clinched badge and Game 1 countdown are the card's only
    Aero glass, lightly tinted with the team accent; text keeps the app's
    on-surface color for contrast in both themes. */

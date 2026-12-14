@@ -15,13 +15,16 @@ import { getCurrentSeasonId } from '@/features/season/utils/seasonHelper';
 import { useStandingsData } from '@/features/standings/hooks/StandingsContext';
 import { getClinchStatus } from '@/features/standings/utils/clinchStatus';
 import { useListOfGames } from '@/features/schedule/hooks/ScheduleContext';
+import type { PlayoffOdds } from '@/features/my-hockey/api/playoffOddsApi';
 import { usePlayoffOdds } from '@/features/my-hockey/hooks/usePlayoffOdds';
 import { useTeamSchedule } from '@/features/my-hockey/hooks/useTeamSchedule';
 import {
+  ELIMINATED_INDICATOR,
   findClinchScenario,
   findLotterySpot,
   findStandingsRow,
-  findTeamPlayoffOdds,
+  findSettledPlayoffSpot,
+  findTeamOddsEntry,
   selectPrimaryTeam,
   selectSecondTeam,
   type ConferenceStandingsRow,
@@ -42,9 +45,6 @@ import shared from '@/styles/shared.module.css';
 import styles from '@/features/my-hockey/components/FavoriteTeamCard.module.css';
 
 const SCHEDULE_ERROR = "Couldn't load your team's schedule.";
-
-/** The standings indicator for a team eliminated from the playoffs. */
-const ELIMINATED_INDICATOR = 'e';
 
 /** A team's standings row; `id` is the team's tri-code. */
 interface StandingsRow {
@@ -208,10 +208,7 @@ export default function FavoriteTeamCard() {
                     ? null
                     : listOfGamesData
                 }
-                playoffOdds={findTeamPlayoffOdds(
-                  playoffOdds,
-                  listedTeam.triCode,
-                )}
+                playoffOdds={playoffOdds}
                 lotterySpot={findLotterySpot(
                   draftLotteryOdds,
                   listedTeam.triCode,
@@ -238,7 +235,8 @@ interface FavoriteTeamCardContentProps {
   conferenceRows: ConferenceStandingsRow[];
   /** The league schedule; null while it loads or after it failed (no strip). */
   leagueGames: LeagueScheduleGame[] | null;
-  playoffOdds: number | null;
+  /** The latest nightly run; null before the first run or when it failed. */
+  playoffOdds: PlayoffOdds | null;
   lotterySpot: LotterySpot | null;
 }
 
@@ -281,8 +279,9 @@ function FavoriteTeamCardContent({
   playoffOdds,
   lotterySpot,
 }: FavoriteTeamCardContentProps) {
+  const teamOdds = findTeamOddsEntry(playoffOdds, team.triCode);
   const mode = getTeamCardMode({
-    playoffOdds,
+    playoffOdds: teamOdds?.playoffOdds ?? null,
     isEliminated,
     hasPlayoffGames: hasPlayoffGames(games),
   });
@@ -295,9 +294,7 @@ function FavoriteTeamCardContent({
           now: new Date(loadedAt),
         })
       : null;
-  const gamesPlayed = standingsRow
-    ? standingsRow.wins + standingsRow.losses + standingsRow.otLosses
-    : 0;
+  const playoffSpotSettled = findSettledPlayoffSpot(standingsRow);
   return (
     <>
       <FavoriteTeamCardHeader
@@ -308,8 +305,11 @@ function FavoriteTeamCardContent({
       {mode && (
         <FavoriteTeamModeTag
           mode={mode}
-          playoffOdds={playoffOdds}
-          gamesPlayed={gamesPlayed}
+          // In playoff mode the odds section below shows the odds.
+          playoffOdds={
+            mode === 'tanking' ? (teamOdds?.playoffOdds ?? null) : null
+          }
+          oddsSettled={playoffSpotSettled}
         />
       )}
       {mode === 'tanking' && (
@@ -326,6 +326,13 @@ function FavoriteTeamCardContent({
           clinchScenario={clinchScenario}
           clinchStatus={standingsRow ? getClinchStatus(standingsRow) : null}
           gameOne={findGameOne(games)}
+          outlook={
+            teamOdds && {
+              teamOdds,
+              playoffSpotSettled,
+              basedOnGamesThrough: playoffOdds?.basedOnGamesThrough,
+            }
+          }
         />
       )}
       <TeamInjuries triCode={team.triCode} />

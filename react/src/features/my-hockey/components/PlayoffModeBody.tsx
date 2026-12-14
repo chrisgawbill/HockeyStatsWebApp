@@ -3,6 +3,9 @@ import type { ClinchStatus } from '@/features/standings/utils/clinchStatus';
 import type { FeedGame } from '@/features/my-hockey/types/myHockey';
 import ClinchScenarioStrip from '@/features/my-hockey/components/ClinchScenarioStrip';
 import ClinchedLook from '@/features/my-hockey/components/ClinchedLook';
+import PlayoffOutlook, {
+  type PlayoffOutlookProps,
+} from '@/features/my-hockey/components/PlayoffOutlook';
 import styles from '@/features/my-hockey/components/FavoriteTeamCard.module.css';
 
 export interface PlayoffModeBodyProps {
@@ -13,34 +16,47 @@ export interface PlayoffModeBodyProps {
   clinchStatus: ClinchStatus | null;
   /** The team's first-round Game 1; null while the schedule has none. */
   gameOne: FeedGame | null;
+  /** The nightly run's odds for the team; null when the team has none. */
+  outlook: PlayoffOutlookProps | null;
+}
+
+/** Tonight's strip, or once clinched the badge and Game 1 countdown. */
+function PlayoffHeadline({
+  triCode,
+  clinchScenario,
+  clinchStatus,
+  gameOne,
+}: Omit<PlayoffModeBodyProps, 'outlook'>) {
+  if (clinchStatus) {
+    return (
+      <ClinchedLook
+        triCode={triCode}
+        clinchStatus={clinchStatus}
+        gameOne={gameOne}
+      />
+    );
+  }
+  return clinchScenario ? (
+    <ClinchScenarioStrip scenario={clinchScenario} />
+  ) : null;
 }
 
 /**
  * Playoff mode's body on the favorite team card: the clinch-scenario strip,
  * or once the team has clinched, the Clinched badge and Game 1 countdown in
- * its place (the badge already says "Clinched").
+ * its place (the badge already says "Clinched"), then the simulated odds.
  */
 export default function PlayoffModeBody({
-  triCode,
-  clinchScenario,
-  clinchStatus,
-  gameOne,
+  outlook,
+  ...headline
 }: PlayoffModeBodyProps) {
-  if (clinchStatus) {
-    return (
-      <div className={styles.modeBody}>
-        <ClinchedLook
-          triCode={triCode}
-          clinchStatus={clinchStatus}
-          gameOne={gameOne}
-        />
-      </div>
-    );
+  if (!headline.clinchStatus && !headline.clinchScenario && !outlook) {
+    return null;
   }
-  if (!clinchScenario) return null;
   return (
     <div className={styles.modeBody}>
-      <ClinchScenarioStrip scenario={clinchScenario} />
+      <PlayoffHeadline {...headline} />
+      {outlook && <PlayoffOutlook {...outlook} />}
     </div>
   );
 }

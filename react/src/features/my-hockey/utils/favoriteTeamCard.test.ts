@@ -3,6 +3,8 @@ import type { FavoriteTeam } from '@/features/after-action-reports/types/afterAc
 import {
   describeStripStat,
   findClinchScenario,
+  findSettledPlayoffSpot,
+  findTeamOddsEntry,
   findLotterySpot,
   findStandingsRow,
   findTeamPlayoffOdds,
@@ -185,6 +187,7 @@ describe('describeStripStat', () => {
   const noStat = {
     mode: null,
     playoffOdds: null,
+    oddsSettled: null,
     lotterySpot: null,
     series: null,
   } as const;
@@ -193,6 +196,14 @@ describe('describeStripStat', () => {
     expect(
       describeStripStat({ ...noStat, mode: 'playoff', playoffOdds: 61.6 }),
     ).toBe('62% playoff odds');
+  });
+
+  it('rounds the strip odds like the card: >99% until the NHL marks a clinch', () => {
+    const nearlyIn = { ...noStat, mode: 'playoff', playoffOdds: 100 } as const;
+    expect(describeStripStat(nearlyIn)).toBe('>99% playoff odds');
+    expect(describeStripStat({ ...nearlyIn, oddsSettled: 'certain' })).toBe(
+      '100% playoff odds',
+    );
   });
 
   it('shows the lottery spot in tanking mode', () => {
@@ -222,5 +233,52 @@ describe('describeStripStat', () => {
     expect(
       describeStripStat({ ...noStat, mode: 'tanking', playoffOdds: 20 }),
     ).toBeNull();
+  });
+});
+
+describe('findSettledPlayoffSpot', () => {
+  it('is certain for any NHL clinch mark and impossible once eliminated', () => {
+    expect(
+      findSettledPlayoffSpot({ clinchingIndicator: 'x', wildCardRank: 0 }),
+    ).toBe('certain');
+    expect(
+      findSettledPlayoffSpot({ clinchingIndicator: 'p', wildCardRank: 0 }),
+    ).toBe('certain');
+    expect(
+      findSettledPlayoffSpot({ clinchingIndicator: 'e', wildCardRank: 0 }),
+    ).toBe('impossible');
+  });
+
+  it('is open with no mark or no standings row', () => {
+    expect(
+      findSettledPlayoffSpot({ clinchingIndicator: '', wildCardRank: 3 }),
+    ).toBeNull();
+    expect(findSettledPlayoffSpot(null)).toBeNull();
+  });
+});
+
+describe('findTeamOddsEntry', () => {
+  const car = { triCode: 'CAR', playoffOdds: 93.1, cupOdds: 11.4 };
+
+  it("finds the team's entry in the latest run", () => {
+    expect(
+      findTeamOddsEntry(
+        { simulatedAt: '2026-12-13T06:00:00Z', teams: [car] },
+        'CAR',
+      ),
+    ).toBe(car);
+  });
+
+  it('has none before the first run, for a missing team or without odds', () => {
+    expect(
+      findTeamOddsEntry({ simulatedAt: null, teams: [car] }, 'CAR'),
+    ).toBeNull();
+    expect(
+      findTeamOddsEntry(
+        { simulatedAt: '2026-12-13T06:00:00Z', teams: [car] },
+        'PHI',
+      ),
+    ).toBeNull();
+    expect(findTeamOddsEntry(null, 'CAR')).toBeNull();
   });
 });

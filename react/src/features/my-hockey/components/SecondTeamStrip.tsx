@@ -13,15 +13,14 @@ import { MODE_NAMES } from '@/features/my-hockey/components/FavoriteTeamModeTag'
 import { useTeamSchedule } from '@/features/my-hockey/hooks/useTeamSchedule';
 import {
   describeStripStat,
+  ELIMINATED_INDICATOR,
   findLotterySpot,
+  findSettledPlayoffSpot,
   findStandingsRow,
   findTeamPlayoffOdds,
 } from '@/features/my-hockey/utils/favoriteTeamCard';
 import shared from '@/styles/shared.module.css';
 import styles from '@/features/my-hockey/components/FavoriteTeamCard.module.css';
-
-/** The standings indicator for a team eliminated from the playoffs. */
-const ELIMINATED_INDICATOR = 'e';
 
 /** A standings row as the strip reads it; `id` is the team's tri-code. */
 interface StripStandingsRow {
@@ -31,6 +30,7 @@ interface StripStandingsRow {
   otLosses: number;
   points: number;
   clinchingIndicator: string;
+  wildCardRank: number;
 }
 
 export interface SecondTeamStripProps {
@@ -92,6 +92,7 @@ export default function SecondTeamStrip({
   const stat = describeStripStat({
     mode,
     playoffOdds: teamPlayoffOdds,
+    oddsSettled: findSettledPlayoffSpot(standingsRow),
     lotterySpot: findLotterySpot(lotteryTeams, triCode),
     series: findLatestSeries(triCode, load.games),
   });

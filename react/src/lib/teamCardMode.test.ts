@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getOddsLabel, getTeamCardMode } from '@/lib/teamCardMode';
+import { getTeamCardMode } from '@/lib/teamCardMode';
 
 const inRace = { isEliminated: false, hasPlayoffGames: false };
 
@@ -31,13 +31,5 @@ describe('getTeamCardMode', () => {
         playoffOdds: 100,
       }),
     ).toBe('playoff');
-  });
-});
-
-describe('getOddsLabel', () => {
-  it('reads Projections through the 10th game and Estimates from the 11th', () => {
-    expect(getOddsLabel(0)).toBe('Projections');
-    expect(getOddsLabel(10)).toBe('Projections');
-    expect(getOddsLabel(11)).toBe('Estimates');
   });
 });

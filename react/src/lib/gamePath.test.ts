@@ -1,5 +1,6 @@
 import {
   getGamePath,
+  getMatchupPath,
   getMatchupPreviewPath,
   isPreviewGame,
 } from '@/lib/gamePath';
@@ -35,6 +36,12 @@ describe('isPreviewGame', () => {
 
   it('accepts a Date start time', () => {
     expect(isPreviewGame('FUT', new Date(LATER), NOW)).toBe(true);
+  });
+});
+
+describe('getMatchupPath', () => {
+  it('opens the head-to-head page for two teams without a game', () => {
+    expect(getMatchupPath('PHI', 'CAR')).toBe('/matchup?teamA=PHI&teamB=CAR');
   });
 });
 

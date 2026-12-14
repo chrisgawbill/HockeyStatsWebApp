@@ -189,10 +189,11 @@ function playoffOdds(entries) {
     simulatedAt: '2026-12-12T08:00:00Z',
     basedOnGamesThrough: '2026-12-11',
     runs: 20000,
-    teams: Object.entries(entries).map(([triCode, odds]) => ({
-      triCode,
-      playoffOdds: odds,
-    })),
+    teams: Object.entries(entries).map(([triCode, odds]) =>
+      typeof odds === 'number'
+        ? { triCode, playoffOdds: odds }
+        : { triCode, ...odds },
+    ),
   };
 }
 
@@ -283,6 +284,13 @@ const teamCard = (page) => page.getByRole('region', { name: 'Your team' });
 const upNextHeading = (page) =>
   page.getByRole('heading', { name: 'Up next', exact: true });
 const modeChip = (page) => teamCard(page).getByTestId('team-color-chip');
+const playoffOutlook = (page) =>
+  teamCard(page).getByRole('region', { name: 'Playoff odds' });
+/** One figure in the odds row, found by its label. */
+const outlookValue = (page, label) =>
+  playoffOutlook(page)
+    .locator('div', { has: page.getByText(label, { exact: true }) })
+    .locator('dd');
 
 /** Opens home at a pinned time. */
 async function openHome(page, time = MID_SEASON) {
@@ -779,7 +787,7 @@ test.describe('favorite team card', () => {
       await openHome(page, '2026-05-05T22:00:00Z');
       const card = teamCard(page);
       await expect(modeChip(page)).toHaveText('Lottery');
-      await expect(card).toContainText('0% playoff odds · Estimates');
+      await expect(card).toContainText('0% playoff odds');
       await expect(card).toContainText('No games scheduled');
 
       api.requested.length = 0;
@@ -800,33 +808,38 @@ test.describe('favorite team card', () => {
       });
       await openHome(page);
       await expect(modeChip(page)).toHaveText('Lottery');
-      await expect(teamCard(page)).toContainText(
-        '25% playoff odds · Estimates',
-      );
+      await expect(teamCard(page)).toContainText('25% playoff odds');
 
       api.odds = playoffOdds({ TOR: 26 });
       await page.reload();
       await expect(modeChip(page)).toHaveText('Playoff race');
-      await expect(teamCard(page)).toContainText(
-        '26% playoff odds · Estimates',
-      );
+      // In playoff mode the odds move to the odds row (TEAMCARD-07), dated
+      // with no Estimates label (Product Owner, 2026-12-14).
+      await expect(outlookValue(page, 'Playoff odds')).toHaveText('26%');
+      await expect(playoffOutlook(page)).toContainText('Updated Fri, Dec 11');
+      await expect(teamCard(page)).not.toContainText('Estimates');
     },
   );
 
   signedInTest(
-    'TEAMCARD-01 Verify: early-season odds are labeled Projections through the 10th game',
+    'TEAMCARD-01 Verify: early-season odds carry no Projections or Estimates label (Product Owner, 2026-12-14)',
     async ({ page, context }) => {
       await routeAccountApi(context, [favoriteTeam('TOR')]);
-      await routeHockeyApi(page, {
+      const api = await routeHockeyApi(page, {
         standingsBody: standings({ record: [6, 3, 1] }),
         schedules: { TOR: MID_SEASON_GAMES },
-        odds: playoffOdds({ TOR: 61.4 }),
+        odds: playoffOdds({ TOR: 21.4 }),
       });
       await openHome(page, '2026-10-30T16:00:00Z');
+      await expect(modeChip(page)).toHaveText('Lottery');
+      await expect(teamCard(page)).toContainText('21% playoff odds');
+      await expect(teamCard(page)).not.toContainText(/Projections|Estimates/);
+
+      api.odds = playoffOdds({ TOR: 61.4 });
+      await page.reload();
       await expect(modeChip(page)).toHaveText('Playoff race');
-      await expect(teamCard(page)).toContainText(
-        '61% playoff odds · Projections',
-      );
+      await expect(playoffOutlook(page)).toContainText('Updated Fri, Dec 11');
+      await expect(teamCard(page)).not.toContainText(/Projections|Estimates/);
     },
   );
 
@@ -1835,6 +1848,154 @@ test.describe('clinched look', () => {
 // on the regular season's first day) against last season. The roster,
 // this season's team lines and last season's league-wide lines are
 // synthetic; the clock is mid-season 2026-27.
+// TEAMCARD-07: playoff mode's odds row, likely first-round opponent and
+// estimate label, all from the API's nightly run.
+test.describe('playoff odds', () => {
+  test.use({ viewport: { width: 1280, height: 900 } });
+
+  /** Toronto in a playoff race, as one night's run might give it. */
+  const TORONTO_ODDS = {
+    playoffOdds: 72.4,
+    seedOdds: { 3: 18.1, 4: 21.6, 5: 14.2, 6: 9.5, 7: 5.3, 8: 3.7 },
+    projectedSeed: 4,
+    firstRoundOpponents: [
+      { triCode: 'TBL', pct: 19.8 },
+      { triCode: 'BOS', pct: 24.3 },
+      { triCode: 'CAR', pct: 11.6 },
+    ],
+    cupOdds: 4.6,
+  };
+
+  /** Montréal's schedule, for the second team's strip. */
+  const MONTREAL_GAMES = [
+    scheduleGame(2026020391, '2026-12-10T00:00:00Z', 'MTL', 'BUF', [4, 2]),
+    scheduleGame(2026020405, '2026-12-14T00:00:00Z', 'MTL', 'DET'),
+  ];
+
+  async function routeTorontoOdds(page, context, odds, standingsBody) {
+    await routeAccountApi(context, [favoriteTeam('TOR')]);
+    return routeHockeyApi(page, {
+      standingsBody,
+      schedules: { TOR: MID_SEASON_GAMES },
+      odds: playoffOdds({ TOR: odds }),
+    });
+  }
+
+  signedInTest(
+    "TEAMCARD-07 Verify: the odds row shows the API's playoff odds, projected seed and Cup odds, with the likeliest opponent and the run's night",
+    async ({ page, context }) => {
+      await routeTorontoOdds(page, context, TORONTO_ODDS);
+      await openHome(page);
+
+      await expect(modeChip(page)).toHaveText('Playoff race');
+      await expect(outlookValue(page, 'Playoff odds')).toHaveText('72%');
+      await expect(outlookValue(page, 'Projected seed')).toHaveText('Div. 2nd');
+      await expect(outlookValue(page, 'Cup odds')).toHaveText('5%');
+      // Boston has the highest share of runs, though the API lists it second.
+      await expect(playoffOutlook(page)).toContainText(
+        'Likely first roundBoston Bruins24%',
+      );
+      await expect(playoffOutlook(page)).toContainText('Updated Fri, Dec 11');
+      // The mode tag leaves the odds to the row below it.
+      await expect(teamCard(page)).not.toContainText('playoff odds ·');
+      expect(await findTeamColorLeaks(page)).toEqual([]);
+    },
+  );
+
+  signedInTest(
+    'TEAMCARD-07 Verify: the likely opponent opens the two teams on the matchup page',
+    async ({ page, context }) => {
+      await routeTorontoOdds(page, context, TORONTO_ODDS);
+      await openHome(page);
+
+      const opponent = playoffOutlook(page).getByRole('link', {
+        name: /Boston Bruins/,
+      });
+      await expect(opponent).toHaveAttribute(
+        'href',
+        /#\/matchup\?teamA=TOR&teamB=BOS$/,
+      );
+      await opponent.click();
+      await expect(page).toHaveURL(/#\/matchup\?teamA=TOR&teamB=BOS$/);
+    },
+  );
+
+  signedInTest(
+    'TEAMCARD-07 Verify: odds under 1% read "<1%" and over 99% ">99%" until the NHL marks a clinch, then 100%',
+    async ({ page, context }) => {
+      const nearlyIn = {
+        playoffOdds: 99.6,
+        projectedSeed: 1,
+        firstRoundOpponents: [{ triCode: 'CBJ', pct: 0.3 }],
+        cupOdds: 0,
+      };
+      const api = await routeTorontoOdds(page, context, nearlyIn);
+      await openHome(page);
+
+      await expect(outlookValue(page, 'Playoff odds')).toHaveText('>99%');
+      await expect(outlookValue(page, 'Projected seed')).toHaveText('Div. 1st');
+      await expect(outlookValue(page, 'Cup odds')).toHaveText('<1%');
+      await expect(
+        playoffOutlook(page).getByTestId('team-color-opponent-odds'),
+      ).toHaveText('<1%');
+
+      api.standingsBody = standings({ clinchingIndicator: 'x' });
+      api.odds = playoffOdds({ TOR: { ...nearlyIn, playoffOdds: 100 } });
+      await page.reload();
+      await expect(outlookValue(page, 'Playoff odds')).toHaveText('100%');
+    },
+  );
+
+  signedInTest(
+    'TEAMCARD-07 Verify: when the odds fail, the odds row is hidden and the second team strip still shows',
+    async ({ page, context }) => {
+      await routeAccountApi(context, [
+        favoriteTeam('TOR', { tier: 'diehard' }),
+        favoriteTeam('MTL'),
+      ]);
+      const api = await routeHockeyApi(page, {
+        schedules: { TOR: MID_SEASON_GAMES, MTL: MONTREAL_GAMES },
+        odds: playoffOdds({ TOR: TORONTO_ODDS, MTL: 61.6 }),
+      });
+      api.failing.add('/standings/playoff-odds');
+      await openHome(page);
+
+      await expect(
+        page
+          .getByRole('region', { name: 'Your second team' })
+          .getByRole('link', { name: /Montréal Canadiens/ }),
+      ).toBeVisible(ERROR_TIMEOUT);
+      await expect(
+        teamCard(page).getByRole('link', { name: /TOR vs BOS/ }),
+      ).toBeVisible();
+      await expect(playoffOutlook(page)).toHaveCount(0);
+      await expect(teamCard(page).getByRole('alert')).toHaveCount(0);
+    },
+  );
+
+  for (const width of [375, 1280]) {
+    for (const colorScheme of ['light', 'dark']) {
+      test.describe(`${width} ${colorScheme}`, () => {
+        test.use({ viewport: { width, height: 900 }, colorScheme });
+
+        signedInTest(
+          'TEAMCARD-07 Verify: odds row screenshot with no horizontal scroll',
+          async ({ page, context }, testInfo) => {
+            await routeTorontoOdds(page, context, TORONTO_ODDS);
+            await openHome(page);
+            await expect(outlookValue(page, 'Cup odds')).toHaveText('5%');
+            await expectNoHorizontalScroll(page);
+            await testInfo.attach(`playoff-odds-${width}-${colorScheme}`, {
+              body: await teamCard(page).screenshot(),
+              contentType: 'image/png',
+            });
+          },
+        );
+      });
+    }
+  }
+});
+
 test.describe('young core', () => {
   test.use({ viewport: { width: 1280, height: 900 } });
 

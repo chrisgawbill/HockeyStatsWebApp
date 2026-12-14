@@ -1,9 +1,6 @@
 /** Playoff odds (percent) above which a team's card is in playoff mode. */
 const PLAYOFF_MODE_MIN_ODDS = 25;
 
-/** Games after which the simulated odds read as estimates, not projections. */
-const PROJECTION_GAMES = 10;
-
 /** The favorite team card's mode; null is the neutral card. */
 export type TeamCardMode = 'playoff' | 'tanking' | null;
 
@@ -29,9 +26,4 @@ export function getTeamCardMode({
   if (isEliminated && !hasPlayoffGames) return 'tanking';
   if (playoffOdds === null) return null;
   return playoffOdds > PLAYOFF_MODE_MIN_ODDS ? 'playoff' : 'tanking';
-}
-
-/** "Projections" through the team's 10th game, "Estimates" from its 11th. */
-export function getOddsLabel(gamesPlayed: number): 'Projections' | 'Estimates' {
-  return gamesPlayed <= PROJECTION_GAMES ? 'Projections' : 'Estimates';
 }
