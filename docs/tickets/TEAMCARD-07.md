@@ -62,9 +62,11 @@ PM's three picks and two label questions):**
    ticket's pull request so both modes change together; `getOddsLabel`
    and its tests are removed).
 
-**Layout review:** screenshots with Utah's live odds sent 2026-12-14;
-the Product Owner's sign-off on the layout comes with the pull request
-approval.
+**Layout review:** screenshots with Utah's live odds sent 2026-12-14.
+
+**Acceptance (Product Owner, 2026-12-14):** "Merge both": pull request
+#163 approved and merged, accepting the layout. The ticket stays ACTIVE
+until Spotter runs (skipped at the Product Owner's call).
 
 **Dependency check (2026-12-14):** API-TEAMCARD-04 is live: the API runs
 main 697c69a (Jenkins #33, migrations 020-022 applied);
