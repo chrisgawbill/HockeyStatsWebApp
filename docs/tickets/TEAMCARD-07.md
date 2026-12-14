@@ -104,6 +104,13 @@ TEAMCARD-06's playoff body is merged; no open pull request edits it.
   checks. The one failure, TEAMCARD-10's Game 1 countdown request check,
   fails the same way on main d153ed5 in this stand-in: home sections with
   no recorded fixtures retry in the background.
+- Layout review screenshots with real numbers (2026-12-14): Utah's entry
+  exactly as `GET /standings/playoff-odds` served it (run
+  2026-12-13T06:00:00.042Z, games through 2026-12-12; pulled on the API
+  host): 52.8 / seed 8 / Cup 0.5 / EDM 19.2 read "53%", "WC2", "<1%",
+  "Edmonton Oilers 19%", "Updated Sat, Dec 12"; 375 and 1280, light and
+  dark, no horizontal scroll (local build; header record and schedule were
+  test values). Product Owner review pending.
 - Spotter run: NOT RUN (Product Owner's call to skip Spotter on this
   ticket).
 
