@@ -2,6 +2,7 @@ import type {
   YoungCoreRosterPlayer,
   YoungCoreSeasonLine,
 } from '@/features/my-hockey/api/youngCoreApi';
+import type { YoungCoreRecentLine } from '@/features/my-hockey/api/youngCoreRecentApi';
 
 /** Oldest age, on the regular season's first day, that counts as young core. */
 export const YOUNG_CORE_MAX_AGE = 25;
@@ -9,6 +10,8 @@ export const YOUNG_CORE_MAX_AGE = 25;
 export const YOUNG_CORE_MIN_GAMES = 10;
 /** Rows the card shows at first; the rest open under "+N more". */
 export const YOUNG_CORE_MAX_ROWS = 4;
+/** Games the last-10 view looks back over. */
+export const LAST_TEN_GAMES = 10;
 
 /**
  * How the player's number moved against last season: `first` with no line
@@ -147,16 +150,97 @@ export function formatYoungCoreValue(
     : `${value.toFixed(3).replace(/^0/, '')} SV%`;
 }
 
+/** "Up 0.21" or "Down .008": a change at the precision the card shows. */
+function describeChange(
+  kind: YoungCoreRow['kind'],
+  direction: 'up' | 'down',
+  change: number,
+): string {
+  const amount =
+    kind === 'skater'
+      ? Math.abs(change).toFixed(2)
+      : Math.abs(change).toFixed(3).replace(/^0/, '');
+  return `${direction === 'up' ? 'Up' : 'Down'} ${amount}`;
+}
+
 /** The trend in words: "Up 0.21", "Down .008", "Same as last season", "First season". */
 export function describeYoungCoreTrend(row: YoungCoreRow): string {
   if (row.trend === 'first') return 'First season';
   if (row.trend === 'firstFull') return 'First full season';
   if (row.trend === 'same' || row.previous === null)
     return 'Same as last season';
-  const change = Math.abs(row.value - row.previous);
-  const amount =
-    row.kind === 'skater'
-      ? change.toFixed(2)
-      : change.toFixed(3).replace(/^0/, '');
-  return `${row.trend === 'up' ? 'Up' : 'Down'} ${amount}`;
+  return describeChange(row.kind, row.trend, row.value - row.previous);
+}
+
+/** How a player's last games compare with their own season; `none` with no games to measure. */
+export type LastTenTrend = 'up' | 'down' | 'same' | 'none';
+
+export interface LastTenRow {
+  playerId: number;
+  name: string;
+  headshot: string;
+  kind: YoungCoreRow['kind'];
+  /** The rate over the player's last games; null with no games or shots to measure. */
+  value: number | null;
+  /** The player's full-season rate, the comparison base. */
+  seasonValue: number;
+  /** Games the last-10 totals cover: 10, fewer for a short sample; null when the API could not read them. */
+  gamesPlayed: number | null;
+  trend: LastTenTrend;
+}
+
+/** Points per game or save percentage over the last games; null when there is nothing to divide. */
+function readRecentValue(
+  kind: YoungCoreRow['kind'],
+  line: YoungCoreRecentLine | undefined,
+): number | null {
+  if (!line || line.type !== kind || line.gamesPlayed === 0) return null;
+  if (line.type === 'skater') return line.points / line.gamesPlayed;
+  return line.shotsAgainst > 0 ? line.saves / line.shotsAgainst : null;
+}
+
+/**
+ * The last-10 view of the same young core rows, in the same order: each
+ * player's last-10 rate (fewer games when they have played fewer) against
+ * their own full-season rate.
+ */
+export function buildLastTenRows(
+  rows: YoungCoreRow[],
+  recent: Map<number, YoungCoreRecentLine>,
+): LastTenRow[] {
+  return rows.map((row) => {
+    const line = recent.get(row.playerId);
+    const value = readRecentValue(row.kind, line);
+    return {
+      playerId: row.playerId,
+      name: row.name,
+      headshot: row.headshot,
+      kind: row.kind,
+      value,
+      seasonValue: row.value,
+      gamesPlayed: line?.gamesPlayed ?? null,
+      trend: value === null ? 'none' : compare(row.kind, value, row.value),
+    };
+  });
+}
+
+/**
+ * "1.20 pts/game", with the real count for a short sample ("· Last 6
+ * games"); "No recent games" without any; "Last 10 not available" when the
+ * API could not read the player's games.
+ */
+export function formatLastTenValue(row: LastTenRow): string {
+  if (row.gamesPlayed === null) return 'Last 10 not available';
+  if (row.value === null) return 'No recent games';
+  const value = formatYoungCoreValue(row.kind, row.value);
+  if (row.gamesPlayed >= LAST_TEN_GAMES) return value;
+  const games = row.gamesPlayed === 1 ? 'game' : 'games';
+  return `${value} · Last ${row.gamesPlayed} ${games}`;
+}
+
+/** The last-10 trend against the season: "Up 0.35", "Down .012", "Same as season average"; empty without games. */
+export function describeLastTenTrend(row: LastTenRow): string {
+  if (row.trend === 'none' || row.value === null) return '';
+  if (row.trend === 'same') return 'Same as season average';
+  return describeChange(row.kind, row.trend, row.value - row.seasonValue);
 }

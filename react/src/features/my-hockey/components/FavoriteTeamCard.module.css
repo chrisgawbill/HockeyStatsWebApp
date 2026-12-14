@@ -431,6 +431,19 @@
 
 /* TEAMCARD-05: the young core's trend reads in words; the arrow only
    repeats it, so color is never the only signal. */
+/* TEAMCARD-12: a compact Season / Last 10 switch beside the heading. */
+.youngCoreToggle {
+  flex: none;
+  width: 13rem;
+  font-size: var(--text-sm);
+}
+
+.youngCoreCaption {
+  margin: 2px 0 0;
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs);
+}
+
 .youngCoreTrend {
   color: var(--color-text-secondary);
   font-size: var(--text-sm);
