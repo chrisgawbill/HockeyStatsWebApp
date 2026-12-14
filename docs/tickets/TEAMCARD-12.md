@@ -79,8 +79,16 @@ Owner). TEAMCARD-05 is merged.
   error, 375/1280 light/dark screenshots with no horizontal scroll). The
   one failure, TEAMCARD-10's Game 1 countdown request check, fails the same
   way on main d153ed5 in this stand-in.
+- Rebased on main after TEAMCARD-07 (#163, 2f0d21c4) and re-run: `pnpm
+  tsc`, `pnpm test` (91 files, 547 tests), `pnpm format:check` and `pnpm
+  build` PASS; the local card spec 84 of 85 PASS, the one failure the same
+  TEAMCARD-10 stand-in gap as on main.
 - Spotter run: NOT RUN (Product Owner's call to skip Spotter on this
   ticket).
+
+**Acceptance (Product Owner, 2026-12-14):** "Merge both": pull request
+#164 approved and merged. The ticket stays ACTIVE until Spotter runs
+(skipped at the Product Owner's call).
 
 **Release follow-ups:** Spotter run on the pushed branch (skipped at the
 Product Owner's call, 2026-12-14).
