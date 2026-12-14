@@ -1,4 +1,4 @@
-import { getOddsLabel, type TeamCardMode } from '@/lib/teamCardMode';
+import type { TeamCardMode } from '@/lib/teamCardMode';
 import {
   formatOddsPercent,
   type SettledOutcome,
@@ -17,19 +17,17 @@ export interface FavoriteTeamModeTagProps {
   playoffOdds: number | null;
   /** Set when the standings have decided the team's playoff spot. */
   oddsSettled: SettledOutcome | null;
-  /** Games the team has played this season. */
-  gamesPlayed: number;
 }
 
 /**
  * The card's mode chip ("Playoff race" or "Lottery") in the team's secondary
- * color, and the odds it follows, e.g. "26% playoff odds · Projections".
+ * color, and the odds it follows, e.g. "12% playoff odds" (no Projections or
+ * Estimates label: Product Owner, 2026-12-14).
  */
 export default function FavoriteTeamModeTag({
   mode,
   playoffOdds,
   oddsSettled,
-  gamesPlayed,
 }: FavoriteTeamModeTagProps) {
   return (
     <div className={styles.modeTag}>
@@ -38,8 +36,7 @@ export default function FavoriteTeamModeTag({
       </span>
       {playoffOdds !== null && (
         <span className={styles.oddsCaption}>
-          {formatOddsPercent(playoffOdds, oddsSettled)} playoff odds ·{' '}
-          {getOddsLabel(gamesPlayed)}
+          {formatOddsPercent(playoffOdds, oddsSettled)} playoff odds
         </span>
       )}
     </div>

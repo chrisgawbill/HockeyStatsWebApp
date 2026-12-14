@@ -44,10 +44,27 @@ mocked odds, including fetch failure.
 rid of "Estimates" and just have "Updated"": the line under the odds row
 reads "Updated Sat, Dec 12" (the night of games the run counts through),
 with no "Estimates" or "Projections" word, in every week of the season.
-This sets aside, for the playoff odds row, the 2026-12-12 decisions that
-the odds are labeled as estimates (API-TEAMCARD-04, design) and as
-"Projections" then "Estimates" (TEAMCARD-01); the tanking card's caption
-keeps that label (outside this ticket, unchanged).
+This sets aside the 2026-12-12 decisions that the odds are labeled as
+estimates (API-TEAMCARD-04, design) and as "Projections" then "Estimates"
+(TEAMCARD-01).
+
+**Decisions (Product Owner, 2026-12-14, "Yes to everything", answering the
+PM's three picks and two label questions):**
+
+1. Playoff mode's tag shows no odds caption; the odds row carries them.
+2. Projected seed in NHL terms: "Div. 1st/2nd/3rd", "WC1", "WC2".
+3. Likely opponent's percentage is its share of all simulated seasons, as
+   the API gives it.
+4. The odds row shows only "Updated <night>" in the first 10 games too
+   (no "Projections").
+5. The tanking card's caption drops its label too: "12% playoff odds", no
+   "Estimates" or "Projections" (a TEAMCARD-01 change, made in this
+   ticket's pull request so both modes change together; `getOddsLabel`
+   and its tests are removed).
+
+**Layout review:** screenshots with Utah's live odds sent 2026-12-14;
+the Product Owner's sign-off on the layout comes with the pull request
+approval.
 
 **Dependency check (2026-12-14):** API-TEAMCARD-04 is live: the API runs
 main 697c69a (Jenkins #33, migrations 020-022 applied);
@@ -57,7 +74,8 @@ runs the nightly schedule; latest run `simulatedAt`
 (checked on the API host and reported by the Product Owner).
 TEAMCARD-06's playoff body is merged; no open pull request edits it.
 
-**Implementation choices (PM, for the Product Owner's layout review):**
+**Implementation choices (PM; the label, caption, seed and opponent choices
+were approved by the Product Owner on 2026-12-14, above):**
 
 - One row under the clinch strip or the Clinched look: "Playoff odds",
   "Projected seed", "Cup odds"; then "Likely first round" with the

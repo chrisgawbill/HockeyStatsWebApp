@@ -787,7 +787,7 @@ test.describe('favorite team card', () => {
       await openHome(page, '2026-05-05T22:00:00Z');
       const card = teamCard(page);
       await expect(modeChip(page)).toHaveText('Lottery');
-      await expect(card).toContainText('0% playoff odds · Estimates');
+      await expect(card).toContainText('0% playoff odds');
       await expect(card).toContainText('No games scheduled');
 
       api.requested.length = 0;
@@ -808,15 +808,13 @@ test.describe('favorite team card', () => {
       });
       await openHome(page);
       await expect(modeChip(page)).toHaveText('Lottery');
-      await expect(teamCard(page)).toContainText(
-        '25% playoff odds · Estimates',
-      );
+      await expect(teamCard(page)).toContainText('25% playoff odds');
 
       api.odds = playoffOdds({ TOR: 26 });
       await page.reload();
       await expect(modeChip(page)).toHaveText('Playoff race');
       // In playoff mode the odds move to the odds row (TEAMCARD-07), dated
-      // without an Estimates label (Product Owner, 2026-12-14).
+      // with no Estimates label (Product Owner, 2026-12-14).
       await expect(outlookValue(page, 'Playoff odds')).toHaveText('26%');
       await expect(playoffOutlook(page)).toContainText('Updated Fri, Dec 11');
       await expect(teamCard(page)).not.toContainText('Estimates');
@@ -824,21 +822,24 @@ test.describe('favorite team card', () => {
   );
 
   signedInTest(
-    'TEAMCARD-01 Verify: early-season odds are labeled Projections through the 10th game',
+    'TEAMCARD-01 Verify: early-season odds carry no Projections or Estimates label (Product Owner, 2026-12-14)',
     async ({ page, context }) => {
       await routeAccountApi(context, [favoriteTeam('TOR')]);
-      await routeHockeyApi(page, {
+      const api = await routeHockeyApi(page, {
         standingsBody: standings({ record: [6, 3, 1] }),
         schedules: { TOR: MID_SEASON_GAMES },
         odds: playoffOdds({ TOR: 21.4 }),
       });
-      // The label shows on the tanking card's caption; playoff mode's odds
-      // row carries only its date (TEAMCARD-07).
       await openHome(page, '2026-10-30T16:00:00Z');
       await expect(modeChip(page)).toHaveText('Lottery');
-      await expect(teamCard(page)).toContainText(
-        '21% playoff odds · Projections',
-      );
+      await expect(teamCard(page)).toContainText('21% playoff odds');
+      await expect(teamCard(page)).not.toContainText(/Projections|Estimates/);
+
+      api.odds = playoffOdds({ TOR: 61.4 });
+      await page.reload();
+      await expect(modeChip(page)).toHaveText('Playoff race');
+      await expect(playoffOutlook(page)).toContainText('Updated Fri, Dec 11');
+      await expect(teamCard(page)).not.toContainText(/Projections|Estimates/);
     },
   );
 

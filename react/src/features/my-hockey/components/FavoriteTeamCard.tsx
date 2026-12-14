@@ -294,9 +294,6 @@ function FavoriteTeamCardContent({
           now: new Date(loadedAt),
         })
       : null;
-  const gamesPlayed = standingsRow
-    ? standingsRow.wins + standingsRow.losses + standingsRow.otLosses
-    : 0;
   const playoffSpotSettled = findSettledPlayoffSpot(standingsRow);
   return (
     <>
@@ -313,7 +310,6 @@ function FavoriteTeamCardContent({
             mode === 'tanking' ? (teamOdds?.playoffOdds ?? null) : null
           }
           oddsSettled={playoffSpotSettled}
-          gamesPlayed={gamesPlayed}
         />
       )}
       {mode === 'tanking' && (

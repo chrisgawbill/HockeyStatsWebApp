@@ -46,6 +46,12 @@ fallback when too pale); team color only on the stripe, badge and small
 accents, the rest the existing dark gray; light mode keeps the normal card
 surface with team color on the same set.
 
+**Decision (Product Owner, 2026-12-14, in TEAMCARD-07):** the odds carry
+no "Projections" or "Estimates" label in either mode; the tanking caption
+reads "12% playoff odds" and playoff mode's odds row is dated "Updated
+<night>". This replaces the label rule in the decisions above and scope
+item 6 (`getOddsLabel` removed).
+
 **Scope:**
 
 1. **Placement and visibility:** new component files in

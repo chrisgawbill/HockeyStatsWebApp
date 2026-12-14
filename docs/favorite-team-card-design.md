@@ -35,7 +35,7 @@ the team's colors without being loud.
   Up next rows).
 - **Mode:** by the team's simulated playoff odds: **over 25% → playoff
   mode**, 25% or less → tanking mode (a pure, unit-tested rule). From
-  opening night the card uses that night's odds, labeled as projections.
+  opening night the card uses that night's odds, with no label (2026-12-14).
   With no odds at all it shows a **neutral card**: header and next game, no
   mode body.
 
@@ -62,7 +62,8 @@ the team's colors without being loud.
   with a win plus a STL loss", or "Clinched" / "Eliminated" / no strip when
   nothing can change tonight. The strip also shows playoff odds.
 - Playoff odds, projected seed and the likely first-round opponent.
-- Simulated Stanley Cup odds. All odds are labeled as estimates.
+- Simulated Stanley Cup odds, dated "Updated <night>" (no estimates
+  label, 2026-12-14).
 
 ### Playoff series
 
@@ -160,7 +161,8 @@ session). Tickets carry these forward; do not reopen them.
    night; the card is hidden.
 4. **Odds:** simulated on the API once a night after the last game, cached,
    and the same odds served to everyone. No simulation in the browser.
-   Labeled as estimates.
+   Labeled as estimates (superseded 2026-12-14: no label; dated "Updated
+   <night>", TEAMCARD-07).
 5. **Colors:** `@material/material-color-utilities`. The app's stored team
    primary color is the seed; the secondary color is a custom accent, used
    on chips and progress bars, falling back to a tonal shade when its
@@ -183,7 +185,8 @@ session). Tickets carry these forward; do not reopen them.
 11. **First release** includes the second card and the team-page "who's
     back" tracker.
 12. **Early season:** use the odds from opening night (no neutral card),
-    clearly labeled as projections.
+    clearly labeled as projections (superseded 2026-12-14: no label,
+    TEAMCARD-07).
 13. **Playoffs:** a series card with opponent, series score and next game.
 14. **No odds available:** show a neutral card.
 15. **Second card:** a slim strip with logo, record, mode tag (for example
@@ -196,7 +199,8 @@ session). Tickets carry these forward; do not reopen them.
     until opening night. Playoff teams are unchanged: hidden from their
     playoff elimination or Cup win.
 18. **Projections label:** "Projections" switches to "Estimates" after the
-    team's 10th game.
+    team's 10th game. Superseded 2026-12-14 (TEAMCARD-07): neither label;
+    the odds row is dated "Updated <night>".
 19. **First-year prospects:** scored mostly by draft position, with stats
     phased in.
 20. **Goalie prospects:** scored by save percentage, with a minimum of games
