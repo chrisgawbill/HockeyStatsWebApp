@@ -1,4 +1,8 @@
 import { getOddsLabel, type TeamCardMode } from '@/lib/teamCardMode';
+import {
+  formatOddsPercent,
+  type SettledOutcome,
+} from '@/features/my-hockey/utils/playoffOutlook';
 import styles from '@/features/my-hockey/components/FavoriteTeamCard.module.css';
 
 /** The mode chip's words, shared with the second team's strip. */
@@ -11,6 +15,8 @@ export interface FavoriteTeamModeTagProps {
   mode: Exclude<TeamCardMode, null>;
   /** Simulated playoff odds, 0-100; null leaves out the caption. */
   playoffOdds: number | null;
+  /** Set when the standings have decided the team's playoff spot. */
+  oddsSettled: SettledOutcome | null;
   /** Games the team has played this season. */
   gamesPlayed: number;
 }
@@ -22,6 +28,7 @@ export interface FavoriteTeamModeTagProps {
 export default function FavoriteTeamModeTag({
   mode,
   playoffOdds,
+  oddsSettled,
   gamesPlayed,
 }: FavoriteTeamModeTagProps) {
   return (
@@ -31,7 +38,8 @@ export default function FavoriteTeamModeTag({
       </span>
       {playoffOdds !== null && (
         <span className={styles.oddsCaption}>
-          {Math.round(playoffOdds)}% playoff odds · {getOddsLabel(gamesPlayed)}
+          {formatOddsPercent(playoffOdds, oddsSettled)} playoff odds ·{' '}
+          {getOddsLabel(gamesPlayed)}
         </span>
       )}
     </div>

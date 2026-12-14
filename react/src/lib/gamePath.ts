@@ -33,18 +33,18 @@ export function isPreviewGame(
   return Number.isNaN(startMs) || startMs > now.getTime();
 }
 
+/** The head-to-head page for two teams, with no game picked. */
+export function getMatchupPath(teamA: string, teamB: string): string {
+  return `/matchup?${new URLSearchParams({ teamA, teamB }).toString()}`;
+}
+
 /** The head-to-head page previewing one game, away team first. */
 export function getMatchupPreviewPath({
   gameId,
   awayTeam,
   homeTeam,
 }: Pick<GameLinkFacts, 'gameId' | 'awayTeam' | 'homeTeam'>): string {
-  const params = new URLSearchParams({
-    teamA: awayTeam,
-    teamB: homeTeam,
-    game: String(gameId),
-  });
-  return `/matchup?${params.toString()}`;
+  return `${getMatchupPath(awayTeam, homeTeam)}&game=${gameId}`;
 }
 
 /**

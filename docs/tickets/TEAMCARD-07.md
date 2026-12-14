@@ -2,7 +2,8 @@
 
 Delivery rules: [development workflow](../agent-development.md).
 
-**Status:** IDEA
+**Status:** ACTIVE (started by the Product Owner 2026-12-14: "Start
+TEAMCARD-07, then TEAMCARD-12")
 
 **Goal:** In playoff mode the card shows playoff odds (also in the strip),
 the projected seed, the likely first-round opponent and simulated Cup odds.
@@ -39,6 +40,62 @@ link opens the matchup page.
 **Verify:** unit tests for formatting and opponent pick; Playwright with
 mocked odds, including fetch failure.
 
-**Evidence:** none yet.
+**Dependency check (2026-12-14):** API-TEAMCARD-04 is live: the API runs
+main 697c69a (Jenkins #33, migrations 020-022 applied);
+`GET /standings/playoff-odds` returns 200 with all 32 teams; the notifier
+runs the nightly schedule; latest run `simulatedAt`
+2026-12-13T06:00:00.042Z, `basedOnGamesThrough` 2026-12-12, 10000 runs
+(checked on the API host and reported by the Product Owner).
+TEAMCARD-06's playoff body is merged; no open pull request edits it.
 
-**Release follow-ups:** none.
+**Implementation choices (PM, for the Product Owner's layout review):**
+
+- One row under the clinch strip or the Clinched look: "Playoff odds",
+  "Projected seed", "Cup odds"; then "Likely first round" with the
+  opponent's logo, name and share of runs, linking to
+  `/matchup?teamA=<team>&teamB=<opponent>` (the existing page, no game
+  picked; `lib/gamePath.ts` `getMatchupPath`); then the label line
+  "Estimates · updated Sat, Dec 12" (the night the run counts through,
+  `basedOnGamesThrough`; "Projections" through the 10th game).
+- In playoff mode the mode tag drops its "NN% playoff odds · Estimates"
+  caption, since the row and its label line now say it; tanking mode keeps
+  the caption. The three TEAMCARD-01 browser checks of that caption now
+  read the row.
+- Projected seed in NHL terms: the API's conference seeds 1-2 read
+  "Div. 1st", 3-4 "Div. 2nd", 5-6 "Div. 3rd", 7 "WC1", 8 "WC2"; no seed
+  tile when the runs give none.
+- Likely opponent: the highest share of runs (the API's order breaks a
+  tie), shown as the share of all runs, as the API gives it (so the
+  opponents add up to the playoff odds).
+- Rounding (`utils/playoffOutlook.ts` `formatOddsPercent`) for every odds
+  figure on the card and the second team's strip: whole percent; under 1
+  (zero included) "<1%"; over 99 (100 included) ">99%"; "100%" only once
+  the NHL marks a clinch and "0%" once it marks the team eliminated (Cup
+  odds too). A simulated 0 or 100 alone is not proof.
+- "Also in the strip": the second team's strip keeps its playoff odds stat,
+  now with the same rounding; on an odds failure the card is neutral (no
+  odds row) and the strip still shows.
+- Team color (`--team-accent`) on the numbers only; labels, opponent name
+  and the label line use the card's text colors.
+
+**Evidence:**
+
+- Repo checks (`react/`), branch `feature/team-card-playoff-odds`:
+  `pnpm tsc` PASS; `pnpm test` PASS (91 files, 544 tests; new
+  `utils/playoffOutlook.test.ts` for rounding, opponent pick, seed and
+  label, plus strip rounding, settled spot, odds entry and
+  `getMatchupPath`); `pnpm format:check` PASS; `pnpm build` PASS.
+- `qa/favorite-team-card.spec.mjs`, local Playwright 1.63 run against a
+  production build with a minimal stand-in for Spotter's test module (not a
+  Spotter run): 76 of 77 PASS, including every TEAMCARD-07 test (API
+  numbers, opponent link to the matchup page, rounding and the clinch,
+  fetch failure with the strip still showing, 375/1280 light/dark
+  screenshots with no horizontal scroll) and the updated TEAMCARD-01
+  checks. The one failure, TEAMCARD-10's Game 1 countdown request check,
+  fails the same way on main d153ed5 in this stand-in: home sections with
+  no recorded fixtures retry in the background.
+- Spotter run: NOT RUN (Product Owner's call to skip Spotter on this
+  ticket).
+
+**Release follow-ups:** Spotter run on the pushed branch (skipped at the
+Product Owner's call, 2026-12-14).

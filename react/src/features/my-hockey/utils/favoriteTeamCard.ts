@@ -1,11 +1,19 @@
 import type { FavoriteTeam } from '@/features/after-action-reports/types/afterActionReport';
-import type { PlayoffOdds } from '@/features/my-hockey/api/playoffOddsApi';
+import type {
+  PlayoffOdds,
+  TeamPlayoffOdds,
+} from '@/features/my-hockey/api/playoffOddsApi';
 import { sortByFanTier } from '@/lib/favoriteCategory';
 import {
   describeSeriesScore,
   type PlayoffSeriesScore,
 } from '@/lib/playoffSeries';
 import type { TeamCardMode } from '@/lib/teamCardMode';
+import { getClinchStatus } from '@/features/standings/utils/clinchStatus';
+import {
+  formatOddsPercent,
+  type SettledOutcome,
+} from '@/features/my-hockey/utils/playoffOutlook';
 import {
   buildClinchScenario,
   type ClinchRaceTeam,
@@ -54,16 +62,39 @@ export function selectSecondTeam(
   return sortByFanTier([...otherTeams].sort(compareSince))[0] ?? null;
 }
 
+/** The indicator the NHL standings give a team eliminated from the playoffs. */
+export const ELIMINATED_INDICATOR = 'e';
+
+/**
+ * Whether the standings have decided the team's playoff spot: clinched (any
+ * NHL clinch mark) or eliminated; null while it is still open or unknown.
+ */
+export function findSettledPlayoffSpot(
+  standingsRow: { clinchingIndicator: string; wildCardRank: number } | null,
+): SettledOutcome | null {
+  if (!standingsRow) return null;
+  if (getClinchStatus(standingsRow)) return 'certain';
+  if (standingsRow.clinchingIndicator === ELIMINATED_INDICATOR) {
+    return 'impossible';
+  }
+  return null;
+}
+
+/** The team's entry in the latest run; null before the first run or when missing. */
+export function findTeamOddsEntry(
+  playoffOdds: PlayoffOdds | null,
+  triCode: string,
+): TeamPlayoffOdds | null {
+  if (!playoffOdds?.simulatedAt) return null;
+  return playoffOdds.teams.find((team) => team.triCode === triCode) ?? null;
+}
+
 /** A team's simulated playoff odds; null before the first run or when the team is missing. */
 export function findTeamPlayoffOdds(
   playoffOdds: PlayoffOdds | null,
   triCode: string,
 ): number | null {
-  if (!playoffOdds?.simulatedAt) return null;
-  return (
-    playoffOdds.teams.find((team) => team.triCode === triCode)?.playoffOdds ??
-    null
-  );
+  return findTeamOddsEntry(playoffOdds, triCode)?.playoffOdds ?? null;
 }
 
 /**
@@ -163,6 +194,8 @@ export interface StripStatFacts {
   mode: TeamCardMode;
   /** Simulated playoff odds, 0-100; null when there are none. */
   playoffOdds: number | null;
+  /** Set when the standings have decided the team's playoff spot. */
+  oddsSettled: SettledOutcome | null;
   lotterySpot: LotterySpot | null;
   /** The team's latest playoff series; null before the playoffs. */
   series: PlayoffSeriesScore | null;
@@ -176,12 +209,13 @@ export interface StripStatFacts {
 export function describeStripStat({
   mode,
   playoffOdds,
+  oddsSettled,
   lotterySpot,
   series,
 }: StripStatFacts): string | null {
   if (series) return describeSeriesScore(series);
   if (mode === 'playoff' && playoffOdds !== null) {
-    return `${Math.round(playoffOdds)}% playoff odds`;
+    return `${formatOddsPercent(playoffOdds, oddsSettled)} playoff odds`;
   }
   if (mode === 'tanking' && lotterySpot) {
     return `Lottery spot No. ${lotterySpot.spot}`;
