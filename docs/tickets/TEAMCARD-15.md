@@ -14,9 +14,9 @@ strip with an animation.
 `CardCollapse.tsx`, `CollapsedTeamCard.tsx`, `FavoriteTeamCard.module.css`;
 architecture, "my-hockey" `FavoriteTeamCard`.
 
-**Product Owner checkpoint:** Layout and motion review on the PR, plus:
-whether the chosen team should persist after a reload (recommended: no,
-every visit starts on the primary; built that way).
+**Product Owner checkpoint:** none open. Chris asked (2026-12-15, relayed
+with his Allow) for the recommendations to be built and merged without
+waiting; the choices below are recorded for his later review.
 
 **Decisions:**
 
@@ -29,6 +29,13 @@ every visit starts on the primary; built that way).
   is over; that strip expands in place too.
 - The collapsed strip is a button with `aria-expanded="false"`; it no longer
   links to the team page (the expanded card's links remain).
+
+**Choices for Product Owner review (built as recommended, 2026-12-15):**
+
+- The open team resets to the primary on every visit (not kept after a
+  reload).
+- Tapping the strip expands its card; the team page is reached from the
+  expanded card's header link.
 
 **Scope:**
 
