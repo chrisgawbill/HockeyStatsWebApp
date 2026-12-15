@@ -24,6 +24,11 @@ export function getPlayoffRound(gameId: number): number {
   return Number(String(gameId).charAt(7));
 }
 
+/** A playoff game's number in its series, 1 to 7. */
+export function getPlayoffGameNumber(gameId: number): number {
+  return Number(String(gameId).charAt(9));
+}
+
 /** The season a game belongs to, e.g. "20252026" for 2025020001. */
 export function getSeasonIdOfGame(gameId: number): string {
   const startYear = Number(String(gameId).slice(0, 4));

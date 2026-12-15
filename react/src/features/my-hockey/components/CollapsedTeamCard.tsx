@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import TeamLogo from '@/components/TeamLogo';
-import { findLatestSeries } from '@/lib/playoffSeries';
+import { findLatestSeries, hasStartedPlayoffs } from '@/lib/playoffSeries';
 import { getTeamCardMode } from '@/lib/teamCardMode';
 import { localTeamList } from '@/lib/teamListData';
 import { hasPlayoffGames, isTeamInOffSeason } from '@/lib/teamOffSeason';
@@ -90,6 +90,7 @@ export default function CollapsedTeamCard({
     playoffOdds: teamPlayoffOdds,
     isEliminated,
     hasPlayoffGames: hasPlayoffGames(load.games),
+    hasStartedPlayoffs: hasStartedPlayoffs(load.games),
   });
   const stat = describeStripStat({
     mode,

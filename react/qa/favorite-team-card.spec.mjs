@@ -1805,7 +1805,7 @@ test.describe('clinched look', () => {
   );
 
   signedInTest(
-    'TEAMCARD-10 Verify: the countdown goes once Game 1 is final and the badge names the clinch',
+    'TEAMCARD-10 Verify: once Game 1 is final the series card takes over from the badge and countdown',
     async ({ page, context }) => {
       await routeClinchedToronto(
         page,
@@ -1824,8 +1824,11 @@ test.describe('clinched look', () => {
         'x',
       );
       await openHome(page, '2026-04-20T16:00:00Z');
-      await expect(glass(page)).toHaveCount(1);
-      await expect(glass(page)).toHaveText('ClinchedPlayoff spot');
+      // TEAMCARD-13: the card hands over to the series at Game 1.
+      await expect(
+        teamCard(page).getByRole('region', { name: 'Playoff series' }),
+      ).toBeVisible();
+      await expect(glass(page)).toHaveCount(0);
     },
   );
 
@@ -2874,6 +2877,174 @@ test.describe('second team strip', () => {
             const cardBox = await teamCard(page).boundingBox();
             expect(stripBox.x).toBeCloseTo(cardBox.x, 0);
             expect(stripBox.x + stripBox.width).toBeLessThanOrEqual(width);
+          },
+        );
+      });
+    }
+  }
+});
+
+// TEAMCARD-13: once the team's first playoff game starts, the card is a
+// series card: round and game, both teams with series wins around the score
+// (linking to the matchup page), a seven-game bar and the next game.
+test.describe('playoff series', () => {
+  test.use({ viewport: { width: 1280, height: 900 } });
+  const series = (page) =>
+    teamCard(page).getByRole('region', { name: 'Playoff series' });
+  const regularSeasonFinal = scheduleGame(
+    2025021300,
+    '2026-04-16T23:00:00Z',
+    'TOR',
+    'MTL',
+    [3, 1],
+  );
+  // Toronto leads Ottawa 2-1; Game 4 is at Ottawa on Apr 25.
+  const LEADS_TWO_ONE = [
+    regularSeasonFinal,
+    scheduleGame(2025030111, '2026-04-19T23:00:00Z', 'TOR', 'OTT', [4, 2]),
+    scheduleGame(2025030112, '2026-04-21T23:00:00Z', 'TOR', 'OTT', [1, 3]),
+    scheduleGame(2025030113, '2026-04-23T23:00:00Z', 'OTT', 'TOR', [2, 5]),
+    scheduleGame(2025030114, '2026-04-25T23:00:00Z', 'OTT', 'TOR'),
+  ];
+  const sweep = [1, 2, 3, 4].map((game) =>
+    scheduleGame(
+      Number(`202503011${game}`),
+      `2026-04-${18 + game * 2}T23:00:00Z`,
+      'TOR',
+      'OTT',
+      [4, 1],
+    ),
+  );
+
+  async function routeTorontoPlayoffs(page, context, games) {
+    await routeAccountApi(context, [favoriteTeam('TOR')]);
+    return routeHockeyApi(page, {
+      standingsBody: standings({
+        record: [50, 22, 10],
+        clinchingIndicator: 'x',
+      }),
+      schedules: { TOR: games },
+      odds: playoffOdds({ TOR: 100 }),
+    });
+  }
+
+  signedInTest(
+    'TEAMCARD-13 Verify: mid-series the card shows the round, the score linking to the matchup, each game by its winner and the next game',
+    async ({ page, context }) => {
+      await routeTorontoPlayoffs(page, context, LEADS_TWO_ONE);
+      await openHome(page, '2026-04-24T16:00:00Z');
+
+      await expect(modeChip(page)).toHaveText('Playoffs');
+      await expect(series(page)).toContainText('Round 1 · Game 4');
+      const status = series(page).getByRole('link', { name: 'TOR leads 2-1' });
+      await expect(status).toHaveAttribute(
+        'href',
+        /#\/matchup\?teamA=TOR&teamB=OTT$/,
+      );
+      const games = series(page).getByRole('list', {
+        name: 'Games in the series',
+      });
+      await expect(games.getByRole('listitem')).toHaveCount(7);
+      await expect(
+        games.getByRole('listitem', { name: 'Game 2: OTT won' }),
+      ).toHaveCount(1);
+      await expect(
+        games.getByRole('listitem', { name: 'Game 4: not played' }),
+      ).toHaveCount(1);
+      const next = series(page).getByRole('link', { name: /^Next: Game 4/ });
+      await expect(next).toContainText('at OTT');
+      await expect(next).toContainText('Tomorrow');
+      // The series replaces the odds row, the badge and the Next game list.
+      await expect(
+        teamCard(page).getByRole('region', { name: 'Playoff odds' }),
+      ).toHaveCount(0);
+      await expect(teamCard(page).locator('.ds-aero-glass')).toHaveCount(0);
+      await expect(
+        teamCard(page).getByRole('heading', { name: 'Next game' }),
+      ).toHaveCount(0);
+      expect(await findTeamColorLeaks(page)).toEqual([]);
+    },
+  );
+
+  signedInTest(
+    'TEAMCARD-13 Verify: a won series waits for the next round, then shows it',
+    async ({ page, context }) => {
+      await routeTorontoPlayoffs(page, context, [regularSeasonFinal, ...sweep]);
+      await openHome(page, '2026-04-27T16:00:00Z');
+      await expect(series(page)).toContainText('Round 1');
+      await expect(
+        series(page).getByRole('link', { name: 'TOR wins 4-0' }),
+      ).toBeVisible();
+      await expect(series(page)).toContainText('Next round to be set');
+    },
+  );
+
+  signedInTest(
+    'TEAMCARD-13 Verify: the next round shows its opponent at 0-0 once scheduled',
+    async ({ page, context }) => {
+      await routeTorontoPlayoffs(page, context, [
+        regularSeasonFinal,
+        ...sweep,
+        scheduleGame(2025030211, '2026-05-02T23:00:00Z', 'FLA', 'TOR'),
+      ]);
+      await openHome(page, '2026-04-30T16:00:00Z');
+      await expect(series(page)).toContainText('Round 2 · Game 1');
+      await expect(
+        series(page).getByRole('link', { name: 'Series tied 0-0' }),
+      ).toHaveAttribute('href', /teamA=TOR&teamB=FLA$/);
+      await expect(
+        series(page).getByRole('link', { name: /^Next: Game 1/ }),
+      ).toContainText('at FLA');
+    },
+  );
+
+  signedInTest(
+    'TEAMCARD-13 Verify: a Game 7 loss hides the card',
+    async ({ page, context }) => {
+      const results = [
+        [4, 2],
+        [4, 2],
+        [2, 4],
+        [2, 4],
+        [4, 2],
+        [2, 4],
+        [2, 3],
+      ];
+      const api = await routeTorontoPlayoffs(page, context, [
+        regularSeasonFinal,
+        ...results.map((score, index) =>
+          scheduleGame(
+            Number(`202503011${index + 1}`),
+            `2026-04-${19 + index * 2}T23:00:00Z`,
+            'TOR',
+            'OTT',
+            score,
+          ),
+        ),
+      ]);
+      await openHome(page, '2026-05-03T16:00:00Z');
+      await waitForCardRequests(api, 'TOR');
+      await expect(teamCard(page)).toHaveCount(0);
+    },
+  );
+
+  for (const width of [375, 1280]) {
+    for (const colorScheme of ['light', 'dark']) {
+      test.describe(`${width} ${colorScheme}`, () => {
+        test.use({ viewport: { width, height: 900 }, colorScheme });
+
+        signedInTest(
+          'TEAMCARD-13 Verify: series card screenshot with no horizontal scroll',
+          async ({ page, context }, testInfo) => {
+            await routeTorontoPlayoffs(page, context, LEADS_TWO_ONE);
+            await openHome(page, '2026-04-24T16:00:00Z');
+            await expect(series(page)).toContainText('TOR leads 2-1');
+            await expectNoHorizontalScroll(page);
+            expect(await findTeamColorLeaks(page)).toEqual([]);
+            await testInfo.attach(`series-${width}-${colorScheme}`, {
+              body: await teamCard(page).screenshot(),
+              contentType: 'image/png',
+            });
           },
         );
       });
