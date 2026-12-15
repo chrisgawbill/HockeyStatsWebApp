@@ -1,5 +1,4 @@
 import { useMemo } from 'react';
-import { Link } from 'react-router-dom';
 import TeamLogo from '@/components/TeamLogo';
 import { findLatestSeries } from '@/lib/playoffSeries';
 import { getTeamCardMode } from '@/lib/teamCardMode';
@@ -33,7 +32,7 @@ interface StripStandingsRow {
   wildCardRank: number;
 }
 
-export interface SecondTeamStripProps {
+export interface CollapsedTeamCardProps {
   team: FavoriteTeam;
   /** Every team's standings row, both conferences. */
   standingsRows: StripStandingsRow[];
@@ -41,22 +40,25 @@ export interface SecondTeamStripProps {
   playoffOdds: PlayoffOdds | null;
   /** The draft lottery list, worst team first. */
   lotteryTeams: { id: string; draftLotteryOdds: number }[];
+  /** Expands this team's full card (and collapses the other). */
+  onExpand: () => void;
 }
 
 /**
- * A slim strip under the main card for the user's second NHL favorite, in
- * that team's colors: its logo, record, mode chip and one stat, the whole
- * strip one link to the team page. Mounted once the main card has loaded,
- * and on its own in the primary team's off-season; hidden while its
- * schedule loads, when it fails and in its own team's off-season, so it
- * never shows an error of its own.
+ * A favorite team's card while collapsed: a slim strip in that team's
+ * colors with its logo, record, mode chip and one stat, the whole strip one
+ * button that expands the team's full card (the home cards are an
+ * accordion, one expanded at a time). Hidden while its schedule loads, when
+ * it fails and in its own team's off-season, so it never shows an error of
+ * its own.
  */
-export default function SecondTeamStrip({
+export default function CollapsedTeamCard({
   team,
   standingsRows,
   playoffOdds,
   lotteryTeams,
-}: SecondTeamStripProps) {
+  onExpand,
+}: CollapsedTeamCardProps) {
   const listedTeam = localTeamList.find(
     (listed) => listed.triCode === team.triCode,
   );
@@ -98,40 +100,40 @@ export default function SecondTeamStrip({
   });
 
   return (
-    <section className={styles.stripSlot} aria-label="Your second team">
-      <Link
-        to={`/team/${triCode}`}
-        className={`ds-enter ${shared.surface} ${styles.strip}`}
-        style={toTeamColorProperties(scheme)}
-      >
-        <span
-          className={styles.stripAccent}
-          data-testid="strip-color-accent"
-          aria-hidden="true"
-        />
-        <span className={styles.stripBadge}>
-          <TeamLogo triCode={triCode} className={styles.stripLogo} />
-        </span>
-        <span className={styles.stripIdentity}>
-          <span className={styles.stripName}>{listedTeam.fullName}</span>
-          {standingsRow && (
-            <span className={styles.stripRecord}>
-              {standingsRow.wins}-{standingsRow.losses}-{standingsRow.otLosses}{' '}
-              · {standingsRow.points} pts
-            </span>
-          )}
-        </span>
-        {(mode || stat) && (
-          <span className={styles.stripFacts}>
-            {mode && (
-              <span className={styles.modeChip} data-testid="strip-color-chip">
-                {MODE_NAMES[mode]}
-              </span>
-            )}
-            {stat && <span className={styles.stripStat}>{stat}</span>}
+    <button
+      type="button"
+      aria-expanded={false}
+      onClick={onExpand}
+      className={`ds-enter ${shared.surface} ${styles.strip}`}
+      style={toTeamColorProperties(scheme)}
+    >
+      <span
+        className={styles.stripAccent}
+        data-testid="strip-color-accent"
+        aria-hidden="true"
+      />
+      <span className={styles.stripBadge}>
+        <TeamLogo triCode={triCode} className={styles.stripLogo} />
+      </span>
+      <span className={styles.stripIdentity}>
+        <span className={styles.stripName}>{listedTeam.fullName}</span>
+        {standingsRow && (
+          <span className={styles.stripRecord}>
+            {standingsRow.wins}-{standingsRow.losses}-{standingsRow.otLosses} ·{' '}
+            {standingsRow.points} pts
           </span>
         )}
-      </Link>
-    </section>
+      </span>
+      {(mode || stat) && (
+        <span className={styles.stripFacts}>
+          {mode && (
+            <span className={styles.modeChip} data-testid="strip-color-chip">
+              {MODE_NAMES[mode]}
+            </span>
+          )}
+          {stat && <span className={styles.stripStat}>{stat}</span>}
+        </span>
+      )}
+    </button>
   );
 }
