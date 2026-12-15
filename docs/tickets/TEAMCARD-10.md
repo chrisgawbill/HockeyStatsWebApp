@@ -32,6 +32,10 @@ card surface, stripe and other sections unchanged; reduced motion respected.
 **Exclusions:** glass on anything else; series tracker; behavior after Game 1
 starts.
 
+**Handed over (TEAMCARD-13, 2026-12-15):** once Game 1 is live or final the
+card is in series mode and the badge and countdown give way to the series
+card; the spec test for a final Game 1 now checks that hand-over.
+
 **Acceptance:** only clinched teams get the badge and countdown; glass only on
 those two; the countdown makes no network requests; AA text contrast on the
 glass in both themes.

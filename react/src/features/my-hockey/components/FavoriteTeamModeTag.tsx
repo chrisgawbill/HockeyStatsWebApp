@@ -7,6 +7,7 @@ import styles from '@/features/my-hockey/components/FavoriteTeamCard.module.css'
 
 /** The mode chip's words, shared with the second team's strip. */
 export const MODE_NAMES: Record<Exclude<TeamCardMode, null>, string> = {
+  series: 'Playoffs',
   playoff: 'Playoff race',
   tanking: 'Lottery',
 };
@@ -20,7 +21,7 @@ export interface FavoriteTeamModeTagProps {
 }
 
 /**
- * The card's mode chip ("Playoff race" or "Lottery") in the team's secondary
+ * The card's mode chip ("Playoffs", "Playoff race" or "Lottery") in the team's secondary
  * color, and the odds it follows, e.g. "12% playoff odds" (no Projections or
  * Estimates label: Product Owner, 2026-12-14).
  */

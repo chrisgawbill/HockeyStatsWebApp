@@ -1,4 +1,4 @@
-import { isCompletedGameState } from '@/lib/gameStatus';
+import { isCompletedGameState, isInProgressGameState } from '@/lib/gameStatus';
 import { getPlayoffRound, isPlayoffGameId } from '@/lib/nhlGameId';
 
 /** Wins that decide a playoff series. */
@@ -42,6 +42,18 @@ export function countSeriesWins(
     if (winner) winsByTeam.set(winner, (winsByTeam.get(winner) ?? 0) + 1);
   }
   return winsByTeam;
+}
+
+/** True once any of the team's playoff games is live or final. */
+export function hasStartedPlayoffs(
+  games: Pick<SeriesGame, 'gameId' | 'gameState'>[],
+): boolean {
+  return games.some(
+    (game) =>
+      isPlayoffGameId(game.gameId) &&
+      (isCompletedGameState(game.gameState) ||
+        isInProgressGameState(game.gameState)),
+  );
 }
 
 /** The team's games in its latest playoff round; empty without playoff games. */

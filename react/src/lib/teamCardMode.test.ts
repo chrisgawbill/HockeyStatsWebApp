@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { getTeamCardMode } from '@/lib/teamCardMode';
 
-const inRace = { isEliminated: false, hasPlayoffGames: false };
+const inRace = {
+  isEliminated: false,
+  hasPlayoffGames: false,
+  hasStartedPlayoffs: false,
+};
 
 describe('getTeamCardMode', () => {
   it('is tanking at exactly 25% and playoff just above', () => {
@@ -16,7 +20,7 @@ describe('getTeamCardMode', () => {
   });
 
   it('keeps an eliminated team without playoff games tanking whatever its odds', () => {
-    const eliminated = { isEliminated: true, hasPlayoffGames: false };
+    const eliminated = { ...inRace, isEliminated: true };
     expect(getTeamCardMode({ ...eliminated, playoffOdds: 80 })).toBe('tanking');
     expect(getTeamCardMode({ ...eliminated, playoffOdds: null })).toBe(
       'tanking',
@@ -28,8 +32,22 @@ describe('getTeamCardMode', () => {
       getTeamCardMode({
         isEliminated: true,
         hasPlayoffGames: true,
+        hasStartedPlayoffs: false,
         playoffOdds: 100,
       }),
     ).toBe('playoff');
+  });
+
+  it('is series mode once a playoff game has started, whatever the odds', () => {
+    for (const playoffOdds of [null, 0, 100]) {
+      expect(
+        getTeamCardMode({
+          isEliminated: false,
+          hasPlayoffGames: true,
+          hasStartedPlayoffs: true,
+          playoffOdds,
+        }),
+      ).toBe('series');
+    }
   });
 });

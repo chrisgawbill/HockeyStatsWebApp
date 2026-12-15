@@ -6,6 +6,7 @@ import { buildTeamScheme, toTeamColorProperties } from '@/lib/teamScheme';
 import { getTeamCardMode } from '@/lib/teamCardMode';
 import { findGameOne } from '@/lib/gameOneCountdown';
 import { isRegularSeasonGameId } from '@/lib/nhlGameId';
+import { hasStartedPlayoffs } from '@/lib/playoffSeries';
 import { hasPlayoffGames, isTeamInOffSeason } from '@/lib/teamOffSeason';
 import { useTheme } from '@/lib/ThemeContext';
 import { useAfterActionReports } from '@/features/after-action-reports/hooks/AfterActionReportsContext';
@@ -32,6 +33,7 @@ import {
   type LotterySpot,
 } from '@/features/my-hockey/utils/favoriteTeamCard';
 import { selectNextGame } from '@/features/my-hockey/utils/feedSelection';
+import { buildPlayoffSeriesCard } from '@/features/my-hockey/utils/playoffSeriesCard';
 import { getSeasonAgeDate } from '@/features/my-hockey/utils/youngCore';
 import type { FeedGame } from '@/features/my-hockey/types/myHockey';
 import FavoriteTeamCardHeader from '@/features/my-hockey/components/FavoriteTeamCardHeader';
@@ -40,6 +42,7 @@ import FavoriteTeamNextGame from '@/features/my-hockey/components/FavoriteTeamNe
 import CardCollapse from '@/features/my-hockey/components/CardCollapse';
 import CollapsedTeamCard from '@/features/my-hockey/components/CollapsedTeamCard';
 import PlayoffModeBody from '@/features/my-hockey/components/PlayoffModeBody';
+import PlayoffSeriesBody from '@/features/my-hockey/components/PlayoffSeriesBody';
 import TankingModeBody from '@/features/my-hockey/components/TankingModeBody';
 import TeamInjuries from '@/features/my-hockey/components/TeamInjuries';
 import shared from '@/styles/shared.module.css';
@@ -367,7 +370,10 @@ function FavoriteTeamCardContent({
     playoffOdds: teamOdds?.playoffOdds ?? null,
     isEliminated,
     hasPlayoffGames: hasPlayoffGames(games),
+    hasStartedPlayoffs: hasStartedPlayoffs(games),
   });
+  const series =
+    mode === 'series' ? buildPlayoffSeriesCard(team.triCode, games) : null;
   const clinchScenario =
     mode === 'playoff' && leagueGames
       ? findClinchScenario({
@@ -418,12 +424,22 @@ function FavoriteTeamCardContent({
           }
         />
       )}
+      {series && (
+        <PlayoffSeriesBody
+          triCode={team.triCode}
+          series={series}
+          now={new Date(loadedAt)}
+        />
+      )}
       <TeamInjuries triCode={team.triCode} />
-      <FavoriteTeamNextGame
-        team={{ triCode: team.triCode, tier: team.tier, label: team.label }}
-        game={selectNextGame(games, loadedAt)}
-        now={new Date(loadedAt)}
-      />
+      {/* In series mode the series shows its own next game. */}
+      {!series && (
+        <FavoriteTeamNextGame
+          team={{ triCode: team.triCode, tier: team.tier, label: team.label }}
+          game={selectNextGame(games, loadedAt)}
+          now={new Date(loadedAt)}
+        />
+      )}
     </>
   );
 }
