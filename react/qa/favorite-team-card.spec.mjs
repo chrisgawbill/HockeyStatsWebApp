@@ -1963,7 +1963,7 @@ test.describe('playoff odds', () => {
       await expect(
         page
           .getByRole('region', { name: 'Your second team' })
-          .getByRole('link', { name: /Montréal Canadiens/ }),
+          .getByRole('button', { name: /Montréal Canadiens/ }),
       ).toBeVisible(ERROR_TIMEOUT);
       await expect(
         teamCard(page).getByRole('link', { name: /TOR vs BOS/ }),
@@ -2353,8 +2353,8 @@ test.describe('young core', () => {
 });
 
 // TEAMCARD-11: a slim strip under the card for the second NHL favorite, in
-// its own colors, with its record, mode chip and one stat; the whole strip
-// links to its team page.
+// its own colors, with its record, mode chip and one stat. Since TEAMCARD-15
+// the whole strip is a button that expands that team's card (an accordion).
 test.describe('second team strip', () => {
   const secondStrip = (page) =>
     page.getByRole('region', { name: 'Your second team' });
@@ -2389,15 +2389,15 @@ test.describe('second team strip', () => {
   }
 
   signedInTest(
-    'TEAMCARD-11 Verify: the second favorite shows under the card with its record, Playoff race tag and playoff odds, linking to its team page',
+    'TEAMCARD-11 Verify: the second favorite shows under the card with its record, Playoff race tag and playoff odds',
     async ({ page, context }) => {
       await page.setViewportSize({ width: 1280, height: 900 });
       await routeTwoFavorites(page, context);
       await openHome(page);
 
       const strip = secondStrip(page);
-      const link = strip.getByRole('link', { name: /Montréal Canadiens/ });
-      await expect(link).toHaveAttribute('href', /#\/team\/MTL$/);
+      const link = strip.getByRole('button', { name: /Montréal Canadiens/ });
+      await expect(link).toHaveAttribute('aria-expanded', 'false');
       await expect(link).toContainText('10-10-3 · 23 pts');
       await expect(strip.getByTestId('strip-color-chip')).toHaveText(
         'Playoff race',
@@ -2421,11 +2421,212 @@ test.describe('second team strip', () => {
         .getByTestId('strip-color-accent')
         .evaluate((bar) => getComputedStyle(bar).backgroundColor);
       expect(accent).not.toBe('rgba(0, 0, 0, 0)');
-
-      await link.click();
-      await expect(page).toHaveURL(/#\/team\/MTL$/);
     },
   );
+
+  const expandButton = (page, region, name) =>
+    page
+      .getByRole('region', { name: region })
+      .getByRole('button', { name: new RegExp(name) });
+  // Both favorite regions together, clipped from a full-page capture so the
+  // sticky header and bottom navigation stay out of the picture.
+  const screenshotFavorites = async (page) => {
+    const first = await teamCard(page).boundingBox();
+    const second = await page
+      .getByRole('region', { name: 'Your second team' })
+      .boundingBox();
+    const scroll = await page.evaluate(() => window.scrollY);
+    const top = first.y + scroll - 8;
+    const bottom = second.y + scroll + second.height + 8;
+    return page.screenshot({
+      fullPage: true,
+      clip: {
+        x: 0,
+        y: top,
+        width: page.viewportSize().width,
+        height: bottom - top,
+      },
+    });
+  };
+  const cardHeading = (page, region, name) =>
+    page.getByRole('region', { name: region }).getByRole('heading', { name });
+
+  signedInTest(
+    'TEAMCARD-15 Verify: tapping the second team expands its card and collapses the primary, and tapping the primary does the reverse, without leaving home',
+    async ({ page, context }) => {
+      await page.setViewportSize({ width: 1280, height: 900 });
+      await routeTwoFavorites(page, context);
+      await openHome(page);
+
+      // The primary starts expanded, with no way to collapse it.
+      await expect(
+        cardHeading(page, 'Your team', 'Toronto Maple Leafs'),
+      ).toBeVisible();
+      await expect(
+        page.getByRole('region', { name: 'Your team' }).getByRole('button', {
+          name: /Toronto Maple Leafs/,
+        }),
+      ).toHaveCount(0);
+      await page.evaluate(() => {
+        window.notReloaded = true;
+      });
+
+      await expandButton(
+        page,
+        'Your second team',
+        'Montréal Canadiens',
+      ).click();
+      await expect(
+        cardHeading(page, 'Your second team', 'Montréal Canadiens'),
+      ).toBeVisible();
+      await expect(
+        cardHeading(page, 'Your team', 'Toronto Maple Leafs'),
+      ).toHaveCount(0);
+      const torontoButton = expandButton(
+        page,
+        'Your team',
+        'Toronto Maple Leafs',
+      );
+      await expect(torontoButton).toHaveAttribute('aria-expanded', 'false');
+      await expect(torontoButton).toContainText('12-8-3 · 27 pts');
+      // Order stays: Toronto above Montréal.
+      const torontoBox = await teamCard(page).boundingBox();
+      const montrealBox = await page
+        .getByRole('region', { name: 'Your second team' })
+        .boundingBox();
+      expect(torontoBox.y).toBeLessThan(montrealBox.y);
+      // Exactly one card expanded.
+      await expect(
+        page
+          .getByRole('heading', { level: 2 })
+          .filter({ hasText: /Toronto Maple Leafs|Montréal Canadiens/ }),
+      ).toHaveCount(1);
+
+      await torontoButton.click();
+      await expect(
+        cardHeading(page, 'Your team', 'Toronto Maple Leafs'),
+      ).toBeVisible();
+      await expect(
+        cardHeading(page, 'Your second team', 'Montréal Canadiens'),
+      ).toHaveCount(0);
+      await expect(
+        expandButton(page, 'Your second team', 'Montréal Canadiens'),
+      ).toBeVisible();
+      await expect(page).toHaveURL(/#\/(\?[^/]*)?$/);
+      expect(await page.evaluate(() => window.notReloaded)).toBe(true);
+    },
+  );
+
+  signedInTest(
+    'TEAMCARD-15 Verify: the keyboard expands a collapsed card and lands on it, and each visit starts on the primary',
+    async ({ page, context }) => {
+      await page.setViewportSize({ width: 1280, height: 900 });
+      await routeTwoFavorites(page, context);
+      await openHome(page);
+
+      const montreal = expandButton(
+        page,
+        'Your second team',
+        'Montréal Canadiens',
+      );
+      await montreal.focus();
+      await page.keyboard.press('Enter');
+      await expect(
+        cardHeading(page, 'Your second team', 'Montréal Canadiens'),
+      ).toBeVisible();
+      // Focus moves into the expanded card, not lost to the page.
+      await expect
+        .poll(() =>
+          page.evaluate(() =>
+            Boolean(
+              document.activeElement?.closest(
+                '[aria-label="Your second team"]',
+              ),
+            ),
+          ),
+        )
+        .toBe(true);
+      // The collapsed card is the only control left to switch back.
+      const toronto = expandButton(page, 'Your team', 'Toronto Maple Leafs');
+      await toronto.focus();
+      await page.keyboard.press('Space');
+      await expect(
+        cardHeading(page, 'Your team', 'Toronto Maple Leafs'),
+      ).toBeVisible();
+
+      await montreal.click();
+      await page.reload();
+      await expect(
+        cardHeading(page, 'Your team', 'Toronto Maple Leafs'),
+      ).toBeVisible();
+      await expect(
+        expandButton(page, 'Your second team', 'Montréal Canadiens'),
+      ).toBeVisible();
+    },
+  );
+
+  signedInTest(
+    'TEAMCARD-15 Verify: with reduced motion the cards switch without a height animation',
+    async ({ page, context }) => {
+      await page.setViewportSize({ width: 1280, height: 900 });
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await routeTwoFavorites(page, context);
+      await openHome(page);
+
+      await expandButton(
+        page,
+        'Your second team',
+        'Montréal Canadiens',
+      ).click();
+      await expect(
+        cardHeading(page, 'Your second team', 'Montréal Canadiens'),
+      ).toBeVisible();
+      const durations = await page
+        .locator('[data-open]')
+        .evaluateAll((nodes) =>
+          nodes.map((node) => getComputedStyle(node).transitionDuration),
+        );
+      expect(durations.length).toBeGreaterThan(0);
+      for (const duration of durations) expect(duration).toBe('0s');
+    },
+  );
+
+  for (const width of [375, 1280]) {
+    for (const colorScheme of ['light', 'dark']) {
+      test.describe(`${width} ${colorScheme}`, () => {
+        test.use({ viewport: { width, height: 900 }, colorScheme });
+
+        signedInTest(
+          'TEAMCARD-15 Verify: second team expanded screenshot with no horizontal scroll',
+          async ({ page, context }, testInfo) => {
+            await routeTwoFavorites(page, context);
+            await openHome(page);
+            await testInfo.attach(`accordion-primary-${width}-${colorScheme}`, {
+              body: await screenshotFavorites(page),
+              contentType: 'image/png',
+            });
+            await expandButton(
+              page,
+              'Your second team',
+              'Montréal Canadiens',
+            ).click();
+            await expect(
+              cardHeading(page, 'Your second team', 'Montréal Canadiens'),
+            ).toBeVisible();
+            await expect(
+              expandButton(page, 'Your team', 'Toronto Maple Leafs'),
+            ).toBeVisible();
+            await page.waitForTimeout(600);
+            await expectNoHorizontalScroll(page);
+            await testInfo.attach(`accordion-second-${width}-${colorScheme}`, {
+              body: await screenshotFavorites(page),
+              contentType: 'image/png',
+            });
+          },
+        );
+      });
+    }
+  }
 
   signedInTest(
     'TEAMCARD-11 Verify: one NHL favorite shows no strip',
@@ -2619,6 +2820,13 @@ test.describe('second team strip', () => {
       const strip = secondStrip(page);
       await expect(strip).toContainText('Boston Bruins');
       await expect(strip).toContainText('Up 2-1 vs FLA');
+      await expect(teamCard(page)).toHaveCount(0);
+
+      // TEAMCARD-15: tapping the lone strip opens Boston's card in place.
+      await strip.getByRole('button', { name: /Boston Bruins/ }).click();
+      await expect(
+        strip.getByRole('heading', { name: 'Boston Bruins' }),
+      ).toBeVisible();
       await expect(teamCard(page)).toHaveCount(0);
     },
   );

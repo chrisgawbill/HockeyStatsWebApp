@@ -65,6 +65,9 @@ alone, then merge":
   left and a 36px badge ring in the team's colors, its name and "W-L-OTL ·
   N pts", then the mode chip in the team's secondary role over the stat in
   its accent. Its own landmark, "Your second team", outside the card's.
+- **Superseded by TEAMCARD-15 (2026-12-15):** the strip is now the collapsed
+  state of an accordion (`components/CollapsedTeamCard.tsx`): a button that
+  expands that team's card in place, no longer a link to its team page.
 
 **Evidence:**
 

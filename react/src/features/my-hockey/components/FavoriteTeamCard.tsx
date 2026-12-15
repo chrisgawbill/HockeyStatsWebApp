@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import SectionLoadState from '@/components/SectionLoadState';
 import { useAuth } from '@/lib/auth/AuthContext';
 import { localTeamList } from '@/lib/teamListData';
@@ -37,7 +37,8 @@ import type { FeedGame } from '@/features/my-hockey/types/myHockey';
 import FavoriteTeamCardHeader from '@/features/my-hockey/components/FavoriteTeamCardHeader';
 import FavoriteTeamModeTag from '@/features/my-hockey/components/FavoriteTeamModeTag';
 import FavoriteTeamNextGame from '@/features/my-hockey/components/FavoriteTeamNextGame';
-import SecondTeamStrip from '@/features/my-hockey/components/SecondTeamStrip';
+import CardCollapse from '@/features/my-hockey/components/CardCollapse';
+import CollapsedTeamCard from '@/features/my-hockey/components/CollapsedTeamCard';
 import PlayoffModeBody from '@/features/my-hockey/components/PlayoffModeBody';
 import TankingModeBody from '@/features/my-hockey/components/TankingModeBody';
 import TeamInjuries from '@/features/my-hockey/components/TeamInjuries';
@@ -93,25 +94,26 @@ function findConferenceRows<Row extends { id: string }>(
     : westernRows;
 }
 
+interface TeamCardPanelProps {
+  team: FavoriteTeam;
+  /** The league's simulated playoff odds, shared by both cards. */
+  playoffOdds: PlayoffOdds | null;
+}
+
 /**
- * Home-page card for the user's primary NHL team, above Up next: its badge,
- * name, record and league rank, the mode tag from the simulated playoff
- * odds (none on the neutral card, without odds), "who's back" from injury
- * in every mode, and its next game. Hidden
- * signed out, without an NHL favorite, for a past season and in the team's
- * off-season. Its standings or schedule failing shows the card's own error,
- * whose Try again re-runs only the failed fetch. Once it has loaded, the
- * second NHL favorite's strip follows under it, and stays on its own in the
- * primary team's off-season.
+ * A favorite team's full card: its badge, name, record and league rank, the
+ * mode tag from the simulated playoff odds (none on the neutral card,
+ * without odds), the mode body, "who's back" from injury in every mode, and
+ * its next game. Hidden in the team's off-season. Its standings or schedule
+ * failing shows the card's own error, whose Try again re-runs only the
+ * failed fetch.
  */
-export default function FavoriteTeamCard() {
-  const { primaryTeam: cardTeam, secondTeam } = useCardTeams();
-  const listedTeam = cardTeam
-    ? localTeamList.find((team) => team.triCode === cardTeam.triCode)
-    : undefined;
+function TeamCardPanel({ team, playoffOdds }: TeamCardPanelProps) {
+  const listedTeam = localTeamList.find(
+    (listed) => listed.triCode === team.triCode,
+  );
   const triCode = listedTeam?.triCode ?? null;
   const { load: scheduleLoad, retry: retrySchedule } = useTeamSchedule(triCode);
-  const playoffOdds = usePlayoffOdds(triCode !== null);
   const {
     easternStandingsData,
     westernStandingsData,
@@ -127,10 +129,12 @@ export default function FavoriteTeamCard() {
     () => (listedTeam ? buildTeamScheme(listedTeam, theme) : null),
     [listedTeam, theme],
   );
-  if (!cardTeam || !listedTeam || !scheme) return null;
+  if (!listedTeam || !scheme) return null;
 
-  const allStandingsRows = [...easternStandingsData, ...westernStandingsData];
-  const standingsRow = findStandingsRow(allStandingsRows, listedTeam.triCode);
+  const standingsRow = findStandingsRow(
+    [...easternStandingsData, ...westernStandingsData],
+    listedTeam.triCode,
+  );
   const isEliminated =
     standingsRow?.clinchingIndicator === ELIMINATED_INDICATOR;
   const isLoading =
@@ -140,17 +144,6 @@ export default function FavoriteTeamCard() {
   const error =
     errorStandingsData ??
     (scheduleLoad.status === 'error' ? SCHEDULE_ERROR : null);
-  const secondTeamStrip =
-    secondTeam && !isLoading && !error ? (
-      <SecondTeamStrip
-        team={secondTeam}
-        standingsRows={allStandingsRows}
-        playoffOdds={playoffOdds}
-        lotteryTeams={draftLotteryOdds}
-      />
-    ) : null;
-  // In the primary team's off-season the card hides, but the second team's
-  // strip stays on its own while that team has a season to show.
   if (
     !loadingStandingsData &&
     !errorStandingsData &&
@@ -162,7 +155,7 @@ export default function FavoriteTeamCard() {
       now: new Date(scheduleLoad.loadedAt),
     })
   ) {
-    return secondTeamStrip;
+    return null;
   }
 
   const retryFailedFetches = () => {
@@ -171,54 +164,144 @@ export default function FavoriteTeamCard() {
   };
 
   return (
-    <>
-      <section className={styles.slot} aria-label="Your team">
-        <div
-          className={`ds-enter ${shared.surface} ${styles.card}`}
-          style={toTeamColorProperties(scheme)}
-        >
-          <span
-            className={styles.stripe}
-            data-testid="team-color-stripe"
-            aria-hidden="true"
-          />
-          <SectionLoadState
-            loading={isLoading}
-            error={error}
-            loadingLabel="Loading your team"
-            onRetry={retryFailedFetches}
-            className={styles.placeholder}
-          >
-            {scheduleLoad.status === 'ready' && (
-              <FavoriteTeamCardContent
-                team={cardTeam}
-                teamId={listedTeam.id}
-                teamName={listedTeam.fullName}
-                standingsRow={standingsRow}
-                isEliminated={isEliminated}
-                games={scheduleLoad.games}
-                loadedAt={scheduleLoad.loadedAt}
-                conferenceRows={findConferenceRows(
-                  easternStandingsData,
-                  westernStandingsData,
-                  listedTeam.triCode,
-                )}
-                leagueGames={
-                  loadingListOfGamesData || errorListOfGamesData
-                    ? null
-                    : listOfGamesData
-                }
-                playoffOdds={playoffOdds}
-                lotterySpot={findLotterySpot(
-                  draftLotteryOdds,
-                  listedTeam.triCode,
-                )}
-              />
+    <div
+      className={`ds-enter ${shared.surface} ${styles.card}`}
+      style={toTeamColorProperties(scheme)}
+    >
+      <span
+        className={styles.stripe}
+        data-testid="team-color-stripe"
+        aria-hidden="true"
+      />
+      <SectionLoadState
+        loading={isLoading}
+        error={error}
+        loadingLabel="Loading your team"
+        onRetry={retryFailedFetches}
+        className={styles.placeholder}
+      >
+        {scheduleLoad.status === 'ready' && (
+          <FavoriteTeamCardContent
+            team={team}
+            teamId={listedTeam.id}
+            teamName={listedTeam.fullName}
+            standingsRow={standingsRow}
+            isEliminated={isEliminated}
+            games={scheduleLoad.games}
+            loadedAt={scheduleLoad.loadedAt}
+            conferenceRows={findConferenceRows(
+              easternStandingsData,
+              westernStandingsData,
+              listedTeam.triCode,
             )}
-          </SectionLoadState>
-        </div>
-      </section>
-      {secondTeamStrip}
+            leagueGames={
+              loadingListOfGamesData || errorListOfGamesData
+                ? null
+                : listOfGamesData
+            }
+            playoffOdds={playoffOdds}
+            lotterySpot={findLotterySpot(draftLotteryOdds, listedTeam.triCode)}
+          />
+        )}
+      </SectionLoadState>
+    </div>
+  );
+}
+
+interface FavoriteTeamSlotProps {
+  team: FavoriteTeam;
+  /** The region's name: "Your team" or "Your second team". */
+  label: string;
+  isExpanded: boolean;
+  /** The team expanded when the page opened (its card shows without animating). */
+  startsExpanded: boolean;
+  playoffOdds: PlayoffOdds | null;
+  onExpand: () => void;
+}
+
+/**
+ * One favorite team's place on home: its collapsed card or, once tapped,
+ * its full card, animating between the two (the full card comes first in
+ * the page, so the team's colored card root is found first). The full card mounts on first
+ * expanding and then stays mounted, so collapsing animates too; there is no
+ * way to collapse the expanded card except expanding the other.
+ */
+function FavoriteTeamSlot({
+  team,
+  label,
+  isExpanded,
+  startsExpanded,
+  playoffOdds,
+  onExpand,
+}: FavoriteTeamSlotProps) {
+  const [hasExpanded, setHasExpanded] = useState(startsExpanded);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const { easternStandingsData, westernStandingsData, draftLotteryOdds } =
+    useStandingsData();
+  if (isExpanded && !hasExpanded) setHasExpanded(true);
+
+  // Keyboard and screen-reader users land on the card they just expanded.
+  const focusPanel = () => panelRef.current?.focus({ preventScroll: true });
+
+  return (
+    <section className={styles.slot} aria-label={label}>
+      {hasExpanded && (
+        <CardCollapse
+          open={isExpanded}
+          startsOpen={startsExpanded}
+          onOpened={focusPanel}
+        >
+          <div ref={panelRef} tabIndex={-1} className={styles.panelFocus}>
+            <TeamCardPanel team={team} playoffOdds={playoffOdds} />
+          </div>
+        </CardCollapse>
+      )}
+      <CardCollapse open={!isExpanded} startsOpen={!startsExpanded}>
+        <CollapsedTeamCard
+          team={team}
+          standingsRows={[...easternStandingsData, ...westernStandingsData]}
+          playoffOdds={playoffOdds}
+          lotteryTeams={draftLotteryOdds}
+          onExpand={onExpand}
+        />
+      </CardCollapse>
+    </section>
+  );
+}
+
+/**
+ * The home page's favorite team cards, above Up next: the primary NHL
+ * favorite, then the second, as an accordion. The primary starts expanded
+ * on every visit; tapping the other team's collapsed card expands it and
+ * collapses the first, with an animation. Exactly one is expanded; the
+ * expanded card cannot be collapsed by itself. Hidden signed out, without
+ * an NHL favorite and for a past season; a team in its off-season shows
+ * nothing, so in the primary's off-season the second team's collapsed card
+ * stands on its own.
+ */
+export default function FavoriteTeamCard() {
+  const { primaryTeam, secondTeam } = useCardTeams();
+  const playoffOdds = usePlayoffOdds(primaryTeam !== null);
+  const [chosenTriCode, setChosenTriCode] = useState<string | null>(null);
+  if (!primaryTeam) return null;
+
+  const teams = secondTeam ? [primaryTeam, secondTeam] : [primaryTeam];
+  const expandedTriCode = teams.some((team) => team.triCode === chosenTriCode)
+    ? chosenTriCode
+    : primaryTeam.triCode;
+  return (
+    <>
+      {teams.map((team, index) => (
+        <FavoriteTeamSlot
+          key={team.triCode}
+          team={team}
+          label={index === 0 ? 'Your team' : 'Your second team'}
+          isExpanded={team.triCode === expandedTriCode}
+          startsExpanded={index === 0}
+          playoffOdds={playoffOdds}
+          onExpand={() => setChosenTriCode(team.triCode)}
+        />
+      ))}
     </>
   );
 }
