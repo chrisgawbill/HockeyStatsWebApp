@@ -1,9 +1,7 @@
 import { useId } from 'react';
 import SectionLoadState from '@/components/SectionLoadState';
 import { WhosBackList } from '@/components/WhosBack';
-import { formatUpdatedLabel } from '@/lib/dateFormat';
-import { useTeamInjuries } from '@/features/my-hockey/hooks/useTeamInjuries';
-import { buildWhosBackRows } from '@/features/my-hockey/utils/injuryRows';
+import { useInjuryRows } from '@/features/my-hockey/hooks/useInjuryRows';
 import shared from '@/styles/shared.module.css';
 import styles from '@/features/teams/components/TeamInjuriesSection.module.css';
 
@@ -16,12 +14,7 @@ const INJURIES_ERROR = "Couldn't load injuries.";
  */
 export default function TeamInjuriesSection({ triCode }: { triCode: string }) {
   const titleId = useId();
-  const { load, retry } = useTeamInjuries(triCode);
-  const updatedLabel =
-    load.status === 'ready'
-      ? formatUpdatedLabel(load.injuries.updatedAt)
-      : null;
-
+  const { load, rows, updatedLabel, retry } = useInjuryRows(triCode);
   return (
     <section className="ds-section" aria-labelledby={titleId}>
       <div className={styles.heading}>
@@ -38,9 +31,7 @@ export default function TeamInjuriesSection({ triCode }: { triCode: string }) {
       >
         {load.status === 'ready' && (
           <div className={`${shared.surface} ${styles.panel}`}>
-            <WhosBackList
-              rows={buildWhosBackRows(load.injuries.players, new Date())}
-            />
+            <WhosBackList rows={rows} />
           </div>
         )}
       </SectionLoadState>

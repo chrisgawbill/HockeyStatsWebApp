@@ -281,6 +281,22 @@ async function routeHockeyApi(
 }
 
 const teamCard = (page) => page.getByRole('region', { name: 'Your team' });
+
+/** The viewport y of the sticky app bar's bottom edge. */
+const readAppBarBottom = (page) =>
+  page.evaluate(
+    () => document.querySelector('.ds-app-bar').getBoundingClientRect().bottom,
+  );
+
+/** Scrolls the page so the element's top sits `top` px from the viewport top. */
+async function scrollElementTo(locator, top) {
+  await locator.evaluate((element, wantedTop) => {
+    window.scrollBy({
+      top: element.getBoundingClientRect().top - wantedTop,
+      behavior: 'instant',
+    });
+  }, top);
+}
 const upNextHeading = (page) =>
   page.getByRole('heading', { name: 'Up next', exact: true });
 const modeChip = (page) => teamCard(page).getByTestId('team-color-chip');
@@ -964,6 +980,48 @@ test.describe('favorite team card', () => {
         .getByRole('button', { name: 'Lottery board ↓' })
         .click();
       await expect(page.locator('#draft-lottery')).toBeInViewport();
+    },
+  );
+
+  signedInTest(
+    'TEAMCARD-16 Verify: Lottery board lands the board below the app bar and moves focus to it',
+    async ({ page, context }, testInfo) => {
+      await page.setViewportSize({ width: 390, height: 600 });
+      await routeTankingTeam(page, context);
+      await openHome(page);
+      await expect(page.locator('#draft-lottery')).toContainText(
+        'Tampa Bay Lightning',
+      );
+      await teamCard(page)
+        .getByRole('button', { name: 'Lottery board ↓' })
+        .click();
+      const readBoardTop = () =>
+        page
+          .locator('#draft-lottery')
+          .evaluate((board) => board.getBoundingClientRect().top);
+      // Waits for the smooth scroll to settle.
+      let lastTop = Number.NaN;
+      await expect
+        .poll(async () => {
+          const top = await readBoardTop();
+          const isSettled = Math.abs(top - lastTop) < 1;
+          lastTop = top;
+          return isSettled;
+        })
+        .toBe(true);
+
+      const appBarBottom = await readAppBarBottom(page);
+      expect(lastTop).toBeGreaterThanOrEqual(appBarBottom);
+      expect(lastTop).toBeLessThan(appBarBottom + 40);
+      expect(
+        await page.evaluate(() =>
+          Boolean(document.activeElement?.closest('#draft-lottery')),
+        ),
+      ).toBe(true);
+      await testInfo.attach('lottery-board-below-app-bar', {
+        body: await page.screenshot(),
+        contentType: 'image/png',
+      });
     },
   );
 
@@ -1657,9 +1715,42 @@ test.describe('injuries', () => {
       expect(await statusColor(rows.nth(0), 'Day-to-day')).toBe(
         await themeColor('--ds-color-warning'),
       );
-      await expect(whosBack(page)).toContainText('+1 more injured');
+      await expect(
+        whosBack(page).getByRole('button', { name: '+1 more injured' }),
+      ).toBeVisible();
       await expect(whosBack(page)).toContainText('Updated Dec 12');
       expect(await findTeamColorLeaks(page)).toEqual([]);
+    },
+  );
+
+  signedInTest(
+    "TEAMCARD-16 Verify: the card's injuries open the rest in place and Show fewer closes them",
+    async ({ page, context }) => {
+      await routePlayoffTeam(page, context, {
+        ...TORONTO_INJURIES,
+        players: [
+          ...TORONTO_INJURIES.players,
+          injury('Fifth Player', { position: 'D', detail: 'Knee' }),
+        ],
+      });
+      await openHome(page);
+
+      const rows = whosBack(page).getByRole('listitem');
+      await expect(rows).toHaveCount(3);
+      const more = whosBack(page).getByRole('button', {
+        name: '+2 more injured',
+      });
+      await expect(more).toHaveAttribute('aria-expanded', 'false');
+      await more.click();
+      await expect(rows).toHaveCount(5);
+      await expect(rows.nth(4)).toContainText(/Max Out|Fifth Player/);
+      const fewer = whosBack(page).getByRole('button', { name: 'Show fewer' });
+      await expect(fewer).toHaveAttribute('aria-expanded', 'true');
+      await fewer.click();
+      await expect(rows).toHaveCount(3);
+      await expect(
+        whosBack(page).getByRole('button', { name: '+2 more injured' }),
+      ).toBeVisible();
     },
   );
 
@@ -2155,6 +2246,33 @@ test.describe('young core', () => {
   );
 
   signedInTest(
+    'TEAMCARD-16 Verify: Show fewer keeps its button where it was on screen',
+    async ({ page, context }) => {
+      await page.setViewportSize({ width: 390, height: 600 });
+      await routeTankingTeam(page, context);
+      await routeYoungCore(page);
+      await openHome(page);
+
+      await youngCore(page)
+        .getByRole('button', { name: '+2 more on the roster' })
+        .click();
+      const fewer = youngCore(page).getByRole('button', { name: 'Show fewer' });
+      await expect(youngCore(page).getByRole('listitem')).toHaveCount(6);
+      await scrollElementTo(fewer, 400);
+      const topBefore = (await fewer.boundingBox()).y;
+      await fewer.click();
+      await expect(youngCore(page).getByRole('listitem')).toHaveCount(4);
+      await page.waitForTimeout(300);
+      const toggle = youngCore(page).getByRole('button', {
+        name: '+2 more on the roster',
+      });
+      expect(
+        Math.abs((await toggle.boundingBox()).y - topBefore),
+      ).toBeLessThanOrEqual(3);
+    },
+  );
+
+  signedInTest(
     'TEAMCARD-05 Verify: a roster without birth dates hides the section and asks for no season lines',
     async ({ page, context }) => {
       await routeTankingTeam(page, context);
@@ -2591,6 +2709,83 @@ test.describe('second team strip', () => {
         );
       expect(durations.length).toBeGreaterThan(0);
       for (const duration of durations) expect(duration).toBe('0s');
+    },
+  );
+
+  // TEAMCARD-16: the card above the tapped strip shrinks while it opens;
+  // the tapped team stays where it was on screen, below the app bar.
+  for (const reducedMotion of ['no-preference', 'reduce']) {
+    signedInTest(
+      `TEAMCARD-16 Verify: on a phone, tapping a team keeps its card in view and the draft lottery out of view (reduced motion: ${reducedMotion})`,
+      async ({ page, context }, testInfo) => {
+        await page.setViewportSize({ width: 390, height: 600 });
+        await page.emulateMedia({ reducedMotion });
+        await routeTwoFavorites(page, context);
+        await openHome(page);
+
+        const montrealRegion = page.getByRole('region', {
+          name: 'Your second team',
+        });
+        const montreal = expandButton(
+          page,
+          'Your second team',
+          'Montréal Canadiens',
+        );
+        await expect(montreal).toBeVisible();
+        await scrollElementTo(montrealRegion, 120);
+        const topBefore = (await montrealRegion.boundingBox()).y;
+        await montreal.click();
+        await expect(
+          cardHeading(page, 'Your second team', 'Montréal Canadiens'),
+        ).toBeVisible();
+        await page.waitForTimeout(600);
+
+        const appBarBottom = await readAppBarBottom(page);
+        const montrealTop = (await montrealRegion.boundingBox()).y;
+        expect(montrealTop).toBeGreaterThanOrEqual(appBarBottom);
+        expect(montrealTop).toBeLessThan(600);
+        expect(Math.abs(montrealTop - topBefore)).toBeLessThanOrEqual(40);
+        const lotteryTop = await page
+          .locator('#draft-lottery')
+          .evaluate((board) => board.getBoundingClientRect().top);
+        expect(lotteryTop).toBeGreaterThanOrEqual(600);
+        await testInfo.attach(`second-team-opened-in-place-${reducedMotion}`, {
+          body: await page.screenshot(),
+          contentType: 'image/png',
+        });
+
+        // Tapping the primary back keeps it in place the same way.
+        const torontoRegion = page.getByRole('region', { name: 'Your team' });
+        await scrollElementTo(torontoRegion, 120);
+        const torontoBefore = (await torontoRegion.boundingBox()).y;
+        await expandButton(page, 'Your team', 'Toronto Maple Leafs').click();
+        await expect(
+          cardHeading(page, 'Your team', 'Toronto Maple Leafs'),
+        ).toBeVisible();
+        await page.waitForTimeout(600);
+        const torontoTop = (await torontoRegion.boundingBox()).y;
+        expect(torontoTop).toBeGreaterThanOrEqual(appBarBottom);
+        expect(Math.abs(torontoTop - torontoBefore)).toBeLessThanOrEqual(40);
+      },
+    );
+  }
+
+  signedInTest(
+    'TEAMCARD-16 Verify: the accordion animates on the 250ms medium motion',
+    async ({ page, context }) => {
+      await page.setViewportSize({ width: 1280, height: 900 });
+      await routeTwoFavorites(page, context);
+      await openHome(page);
+      await expect(
+        expandButton(page, 'Your second team', 'Montréal Canadiens'),
+      ).toBeVisible();
+      const durations = await page
+        .locator('[data-open]')
+        .evaluateAll((nodes) =>
+          nodes.map((node) => getComputedStyle(node).transitionDuration),
+        );
+      expect(durations.length).toBeGreaterThan(0);
+      for (const duration of durations) expect(duration).toBe('0.25s');
     },
   );
 

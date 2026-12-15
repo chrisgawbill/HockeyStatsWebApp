@@ -11,7 +11,8 @@ import {
   type LikelyOpponent,
   type SettledOutcome,
 } from '@/features/my-hockey/utils/playoffOutlook';
-import styles from '@/features/my-hockey/components/FavoriteTeamCard.module.css';
+import cardStyles from '@/features/my-hockey/components/FavoriteTeamCard.module.css';
+import styles from '@/features/my-hockey/components/PlayoffOutlook.module.css';
 
 export interface PlayoffOutlookProps {
   teamOdds: TeamPlayoffOdds;
@@ -69,7 +70,7 @@ function LikelyOpponentLink({ triCode, opponent }: LikelyOpponentLinkProps) {
         />
         <span className={styles.outlookOpponentName}>{opponentName}</span>
         <span
-          className={styles.accentNumber}
+          className={cardStyles.accentNumber}
           data-testid="team-color-opponent-odds"
         >
           {formatOddsPercent(opponent.pct)}

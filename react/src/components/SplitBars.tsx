@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { TeamSplit } from '@/lib/teamForm';
 import styles from '@/components/TeamFormPanel.module.css';
 
@@ -38,7 +39,11 @@ export default function SplitBars({ home, road }: SplitBarsProps) {
               <span className={styles['split-bars__track']}>
                 <span
                   className={styles['split-bars__fill--for']}
-                  style={{ width: barWidth(typedSplit.gf, maxGoals) }}
+                  style={
+                    {
+                      '--bar-width': barWidth(typedSplit.gf, maxGoals),
+                    } as CSSProperties
+                  }
                 />
               </span>
               <strong>{typedSplit.gf}</strong>
@@ -48,7 +53,11 @@ export default function SplitBars({ home, road }: SplitBarsProps) {
               <span className={styles['split-bars__track']}>
                 <span
                   className={styles['split-bars__fill--against']}
-                  style={{ width: barWidth(typedSplit.ga, maxGoals) }}
+                  style={
+                    {
+                      '--bar-width': barWidth(typedSplit.ga, maxGoals),
+                    } as CSSProperties
+                  }
                 />
               </span>
               <strong>{typedSplit.ga}</strong>

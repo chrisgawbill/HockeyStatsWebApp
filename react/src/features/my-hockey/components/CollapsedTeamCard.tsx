@@ -19,7 +19,8 @@ import {
   findTeamPlayoffOdds,
 } from '@/features/my-hockey/utils/favoriteTeamCard';
 import shared from '@/styles/shared.module.css';
-import styles from '@/features/my-hockey/components/FavoriteTeamCard.module.css';
+import cardStyles from '@/features/my-hockey/components/FavoriteTeamCard.module.css';
+import styles from '@/features/my-hockey/components/CollapsedTeamCard.module.css';
 
 /** A standings row as the strip reads it; `id` is the team's tri-code. */
 interface StripStandingsRow {
@@ -107,6 +108,7 @@ export default function CollapsedTeamCard({
       onClick={onExpand}
       className={`ds-enter ${shared.surface} ${styles.strip}`}
       style={toTeamColorProperties(scheme)}
+      data-team-root
     >
       <span
         className={styles.stripAccent}
@@ -128,7 +130,10 @@ export default function CollapsedTeamCard({
       {(mode || stat) && (
         <span className={styles.stripFacts}>
           {mode && (
-            <span className={styles.modeChip} data-testid="strip-color-chip">
+            <span
+              className={cardStyles.modeChip}
+              data-testid="strip-color-chip"
+            >
               {MODE_NAMES[mode]}
             </span>
           )}

@@ -1,0 +1,25 @@
+/* A card section under a divider: an overline title with an optional
+   "Updated …" label or action beside it, then its content. */
+.section {
+  margin-top: var(--ds-space-3);
+  border-top: 1px solid var(--color-divider);
+  padding-top: var(--ds-space-2);
+}
+
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--ds-space-2);
+}
+
+.title {
+  composes: ds-overline from global;
+  margin: 0;
+}
+
+.updated {
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs);
+}

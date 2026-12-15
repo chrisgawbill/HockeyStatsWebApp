@@ -1,8 +1,11 @@
 import { DRAFT_LOTTERY_SECTION_ID } from '@/lib/homeSections';
+import { focusInPlace } from '@/lib/focusInPlace';
+import { APP_BAR_GAP_PX, findStickyAppBarBottom } from '@/lib/holdInView';
 import type { LotterySpot } from '@/features/my-hockey/utils/favoriteTeamCard';
 import TopProspects from '@/features/my-hockey/components/TopProspects';
 import YoungCore from '@/features/my-hockey/components/YoungCore';
-import styles from '@/features/my-hockey/components/FavoriteTeamCard.module.css';
+import cardStyles from '@/features/my-hockey/components/FavoriteTeamCard.module.css';
+import styles from '@/features/my-hockey/components/TankingModeBody.module.css';
 
 export interface TankingModeBodyProps {
   triCode: string;
@@ -14,15 +17,27 @@ export interface TankingModeBodyProps {
   lotterySpot: LotterySpot | null;
 }
 
-/** Scrolls the home page to its draft lottery board. */
+/**
+ * Scrolls the home page so its draft lottery board starts just below the
+ * sticky app bar (smoothly, unless the fan prefers reduced motion), then
+ * moves focus to the board.
+ */
 function scrollToDraftLottery() {
+  const board = document.getElementById(DRAFT_LOTTERY_SECTION_ID);
+  if (!board) return;
   const prefersReducedMotion = window.matchMedia(
     '(prefers-reduced-motion: reduce)',
   ).matches;
-  document.getElementById(DRAFT_LOTTERY_SECTION_ID)?.scrollIntoView({
-    behavior: prefersReducedMotion ? 'auto' : 'smooth',
-    block: 'start',
+  const boardTop =
+    board.getBoundingClientRect().top +
+    window.scrollY -
+    findStickyAppBarBottom() -
+    APP_BAR_GAP_PX;
+  window.scrollTo({
+    top: boardTop,
+    behavior: prefersReducedMotion ? 'instant' : 'smooth',
   });
+  focusInPlace(board);
 }
 
 /**
@@ -37,20 +52,20 @@ export default function TankingModeBody({
   lotterySpot,
 }: TankingModeBodyProps) {
   return (
-    <div className={styles.modeBody}>
+    <div className={cardStyles.modeBody}>
       <div className={styles.lotterySpot}>
         {lotterySpot ? (
           <p className={styles.lotteryText}>
             Lottery spot{' '}
             <span
-              className={styles.accentNumber}
+              className={cardStyles.accentNumber}
               data-testid="team-color-lottery-spot"
             >
               No. {lotterySpot.spot}
             </span>{' '}
             ·{' '}
             <span
-              className={styles.accentNumber}
+              className={cardStyles.accentNumber}
               data-testid="team-color-lottery-odds"
             >
               {lotterySpot.firstPickOdds.toFixed(1)}%

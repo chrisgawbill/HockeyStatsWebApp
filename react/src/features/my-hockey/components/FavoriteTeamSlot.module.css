@@ -1,0 +1,18 @@
+/* One favorite team's region on home: its full card and collapsed strip. */
+.slot {
+  width: min(100% - (2 * var(--page-gutter)), var(--page-content-width));
+  margin: 0 auto;
+  min-width: 0;
+}
+
+/* A team showing neither its card nor its collapsed strip (its off-season,
+   or a failed strip) leaves no empty region behind; both carry
+   `data-team-root`. */
+.slot:not(:has([data-team-root])) {
+  display: none;
+}
+
+/* Takes focus after expanding, so keyboard users land on the card. */
+.panelFocus:focus {
+  outline: none;
+}

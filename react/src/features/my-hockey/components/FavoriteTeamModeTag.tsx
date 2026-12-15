@@ -3,7 +3,8 @@ import {
   formatOddsPercent,
   type SettledOutcome,
 } from '@/features/my-hockey/utils/playoffOutlook';
-import styles from '@/features/my-hockey/components/FavoriteTeamCard.module.css';
+import cardStyles from '@/features/my-hockey/components/FavoriteTeamCard.module.css';
+import styles from '@/features/my-hockey/components/FavoriteTeamModeTag.module.css';
 
 /** The mode chip's words, shared with the second team's strip. */
 export const MODE_NAMES: Record<Exclude<TeamCardMode, null>, string> = {
@@ -32,7 +33,7 @@ export default function FavoriteTeamModeTag({
 }: FavoriteTeamModeTagProps) {
   return (
     <div className={styles.modeTag}>
-      <span className={styles.modeChip} data-testid="team-color-chip">
+      <span className={cardStyles.modeChip} data-testid="team-color-chip">
         {MODE_NAMES[mode]}
       </span>
       {playoffOdds !== null && (

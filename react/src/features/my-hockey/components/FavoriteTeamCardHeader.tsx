@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import TeamLogo from '@/components/TeamLogo';
 import { ordinal } from '@/lib/teamDna';
-import styles from '@/features/my-hockey/components/FavoriteTeamCard.module.css';
+import styles from '@/features/my-hockey/components/FavoriteTeamCardHeader.module.css';
 
 /** The record facts the header shows, from the team's standings row. */
 export interface TeamRecord {

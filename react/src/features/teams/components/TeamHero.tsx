@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { TeamOverview } from '@/features/teams/types/teamPageTypes';
 import { getTeamList } from '@/lib/teamListData';
@@ -41,9 +42,7 @@ export default function TeamHero({ team }: TeamHeroProps) {
   return (
     <div
       className={styles['team-hero']}
-      style={{
-        background: `linear-gradient(to bottom right, ${primaryColor} 20%, color-mix(in srgb, ${primaryColor} 30%, #000) 100%)`,
-      }}
+      style={{ '--team-primary': primaryColor } as CSSProperties}
     >
       <div className={styles['team-hero__top-row']}>
         <nav className={styles['team-hero__breadcrumb']}>

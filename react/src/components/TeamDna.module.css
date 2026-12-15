@@ -141,6 +141,7 @@
 
 .dna-metric__fill {
   display: block;
+  width: var(--dna-fill);
   height: 100%;
   border-radius: var(--ds-radius-full);
   background: var(--dna-tier-color);
@@ -149,6 +150,7 @@
 
 .dna-metric__avg {
   position: absolute;
+  left: var(--dna-average);
   top: -0.2rem;
   bottom: -0.2rem;
   width: 2px;

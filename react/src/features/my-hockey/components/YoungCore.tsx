@@ -1,4 +1,3 @@
-import { useId } from 'react';
 import SlidingToggle from '@/components/SlidingToggle';
 import FavoritePlayerStar from '@/features/favorite-players/components/FavoritePlayerStar';
 import type { YoungCoreRecentLine } from '@/features/my-hockey/api/youngCoreRecentApi';
@@ -20,8 +19,10 @@ import {
   type YoungCoreTrend,
 } from '@/features/my-hockey/utils/youngCore';
 import CardMoreRows from '@/features/my-hockey/components/CardMoreRows';
+import CardSection from '@/features/my-hockey/components/CardSection';
 import PlayerPhoto from '@/features/my-hockey/components/PlayerPhoto';
-import styles from '@/features/my-hockey/components/FavoriteTeamCard.module.css';
+import rowStyles from '@/features/my-hockey/components/CardPlayerRows.module.css';
+import styles from '@/features/my-hockey/components/YoungCore.module.css';
 
 const TREND_ARROW: Record<YoungCoreTrend | LastTenTrend, string> = {
   up: '▲',
@@ -82,11 +83,11 @@ function toLastTenRowViews(
 /** One young player: photo, name, the view's number and its trend. */
 function YoungCoreRowItem({ row }: { row: YoungCoreRowView }) {
   return (
-    <li className={styles.prospectRow}>
+    <li className={rowStyles.prospectRow}>
       <PlayerPhoto headshot={row.headshot} />
-      <span className={styles.prospectText}>
-        <span className={styles.prospectName}>{row.name}</span>
-        <span className={styles.prospectStats}>{row.valueText}</span>
+      <span className={rowStyles.prospectText}>
+        <span className={rowStyles.prospectName}>{row.name}</span>
+        <span className={rowStyles.prospectStats}>{row.valueText}</span>
         {row.trendText && (
           <span className={styles.youngCoreTrend} data-trend={row.trend}>
             <span aria-hidden="true">{TREND_ARROW[row.trend]}</span>{' '}
@@ -125,7 +126,6 @@ export default function YoungCore({
   /** The regular season's first day; null hides the section. */
   ageDate: string | null;
 }) {
-  const titleId = useId();
   const loaded = useYoungCore(triCode, teamId);
   const youngCore =
     loaded && ageDate ? buildYoungCore({ ...loaded, ageDate }) : null;
@@ -143,12 +143,10 @@ export default function YoungCore({
   const moreRows = toRowViews(youngCore.moreRows);
 
   return (
-    <section className={styles.prospects} aria-labelledby={titleId}>
-      <div className={styles.prospectsHeading}>
-        <h3 id={titleId} className={styles.prospectsTitle}>
-          Young core
-        </h3>
-        {recent && (
+    <CardSection
+      title="Young core"
+      action={
+        recent && (
           <div className={styles.youngCoreToggle}>
             <SlidingToggle
               options={VIEW_OPTIONS}
@@ -157,10 +155,11 @@ export default function YoungCore({
               label="Young core comparison"
             />
           </div>
-        )}
-      </div>
+        )
+      }
+    >
       <p className={styles.youngCoreCaption}>{VIEW_CAPTIONS[view]}</p>
-      <ol className={styles.prospectList}>
+      <ol className={rowStyles.prospectList}>
         {rows.map((row) => (
           <YoungCoreRowItem key={row.playerId} row={row} />
         ))}
@@ -172,6 +171,6 @@ export default function YoungCore({
         getKey={(row) => row.playerId}
         renderItem={(row) => <YoungCoreRowItem row={row} />}
       />
-    </section>
+    </CardSection>
   );
 }

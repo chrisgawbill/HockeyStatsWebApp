@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { DEFAULT_HEADSHOT_URL } from '@/lib/playerHeadshot';
-import styles from '@/features/my-hockey/components/FavoriteTeamCard.module.css';
+import styles from '@/features/my-hockey/components/PlayerPhoto.module.css';
 
 /** A card row's player photo, or the NHL's default mug when it is missing or fails. */
 export default function PlayerPhoto({ headshot }: { headshot: string | null }) {

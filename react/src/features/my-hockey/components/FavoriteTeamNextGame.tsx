@@ -1,7 +1,8 @@
+import CardSection from '@/features/my-hockey/components/CardSection';
 import UpNextRow from '@/features/my-hockey/components/UpNextRow';
 import type { FeedGame, FeedTeam } from '@/features/my-hockey/types/myHockey';
 import feedStyles from '@/features/my-hockey/components/MyHockey.module.css';
-import styles from '@/features/my-hockey/components/FavoriteTeamCard.module.css';
+import styles from '@/features/my-hockey/components/FavoriteTeamNextGame.module.css';
 
 export interface FavoriteTeamNextGameProps {
   team: FeedTeam;
@@ -17,8 +18,7 @@ export default function FavoriteTeamNextGame({
   now,
 }: FavoriteTeamNextGameProps) {
   return (
-    <div className={styles.nextGame}>
-      <h3 className={styles.nextGameTitle}>Next game</h3>
+    <CardSection title="Next game">
       {game ? (
         <ul className={`${feedStyles.list} ${styles.nextGameList}`}>
           <UpNextRow item={{ game, team }} now={now} showCategory={false} />
@@ -26,6 +26,6 @@ export default function FavoriteTeamNextGame({
       ) : (
         <p className={styles.noGames}>No games scheduled</p>
       )}
-    </div>
+    </CardSection>
   );
 }

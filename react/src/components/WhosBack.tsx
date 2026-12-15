@@ -1,4 +1,3 @@
-import { useId } from 'react';
 import InjuryIcon from '@/components/InjuryIcon';
 import type { InjuryIconKind } from '@/lib/injuryIcon';
 import styles from '@/components/WhosBack.module.css';
@@ -41,78 +40,34 @@ function StatusLine({ row }: { row: WhosBackRow }) {
   );
 }
 
-export interface WhosBackListProps {
-  /** Rows in the order to show, soonest back first. */
-  rows: WhosBackRow[];
-  /** How many rows to list before "+N more"; all of them when left out. */
-  maxRows?: number;
-}
-
-/**
- * The injured players with their status and expected return, the first
- * `maxRows` shown and the rest counted; "No injuries" when the list is
- * empty. Under the card's "Injuries" heading and the team page's.
- */
-export function WhosBackList({
-  rows,
-  maxRows = rows.length,
-}: WhosBackListProps) {
-  const shownRows = rows.slice(0, maxRows);
-  const hiddenCount = rows.length - shownRows.length;
-  if (rows.length === 0) return <p className={styles.empty}>No injuries</p>;
+/** One injured player's row: name, detail with its icon, and status. */
+export function WhosBackRowItem({ row }: { row: WhosBackRow }) {
   return (
-    <>
-      <ul className={styles.list}>
-        {shownRows.map((row) => (
-          <li key={row.key} className={styles.row}>
-            <span className={styles.name}>{row.name}</span>
-            {row.detail && (
-              <span className={styles.detail}>
-                {row.icon && (
-                  <InjuryIcon kind={row.icon} className={styles.icon} />
-                )}
-                {row.detail}
-              </span>
-            )}
-            <StatusLine row={row} />
-          </li>
-        ))}
-      </ul>
-      {hiddenCount > 0 && (
-        <p className={styles.more}>+{hiddenCount} more injured</p>
+    <li className={styles.row}>
+      <span className={styles.name}>{row.name}</span>
+      {row.detail && (
+        <span className={styles.detail}>
+          {row.icon && <InjuryIcon kind={row.icon} className={styles.icon} />}
+          {row.detail}
+        </span>
       )}
-    </>
+      <StatusLine row={row} />
+    </li>
   );
 }
 
-export interface WhosBackProps {
-  /** Rows in the order to show, soonest back first. */
-  rows: WhosBackRow[];
-  /** How many rows to list before "+N more". */
-  maxRows?: number;
-  /** "Updated Dec 12"; left out when unknown. */
-  updatedLabel?: string | null;
-}
-
 /**
- * The favorite team card's "Injuries" (formerly "Who's back") section: its
- * heading and updated date over the shared list, three rows by default.
+ * The injured players with their status and expected return, soonest back
+ * first; "No injuries" when the list is empty. Under the favorite team
+ * card's "Injuries" heading (its first rows) and the team page's.
  */
-export default function WhosBack({
-  rows,
-  maxRows = 3,
-  updatedLabel = null,
-}: WhosBackProps) {
-  const titleId = useId();
+export function WhosBackList({ rows }: { rows: WhosBackRow[] }) {
+  if (rows.length === 0) return <p className={styles.empty}>No injuries</p>;
   return (
-    <section className={styles.whosBack} aria-labelledby={titleId}>
-      <div className={styles.heading}>
-        <h3 id={titleId} className={styles.title}>
-          Injuries
-        </h3>
-        {updatedLabel && <span className={styles.updated}>{updatedLabel}</span>}
-      </div>
-      <WhosBackList rows={rows} maxRows={maxRows} />
-    </section>
+    <ul className={styles.list}>
+      {rows.map((row) => (
+        <WhosBackRowItem key={row.key} row={row} />
+      ))}
+    </ul>
   );
 }

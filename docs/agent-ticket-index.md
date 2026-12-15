@@ -106,6 +106,7 @@ are historical notes, not a second status field.
 | [TEAMCARD-12](tickets/TEAMCARD-12.md) | Young core: last-10-games toggle |
 | [TEAMCARD-13](tickets/TEAMCARD-13.md) | Playoff series card |
 | [TEAMCARD-15](tickets/TEAMCARD-15.md) | Favorite cards as an accordion |
+| [TEAMCARD-16](tickets/TEAMCARD-16.md) | Expanding keeps the view on what was tapped |
 
 ## Dependency outline
 
@@ -151,7 +152,7 @@ API-TEAMCARD-04 + TEAMCARD-06 -> TEAMCARD-07
 API-TEAMCARD-05 + TEAMCARD-07 -> TEAMCARD-08 -> TEAMCARD-09
 TEAMCARD-06 -> TEAMCARD-10 -> TEAMCARD-13
 TEAMCARD-01 + mode tickets -> TEAMCARD-11
-TEAMCARD-11 -> TEAMCARD-15
+TEAMCARD-11 -> TEAMCARD-15 -> TEAMCARD-16
 API-TEAMCARD-06: source options only, no consumer yet
 ```
 

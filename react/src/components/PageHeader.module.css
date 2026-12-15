@@ -723,3 +723,8 @@
   color: var(--color-text-secondary);
   font-size: 0.9rem;
 }
+
+/* Sub pages (a team, a game) put their own hero right under the bar. */
+.nav-bar.nav-bar--sub {
+  margin-bottom: 0;
+}
