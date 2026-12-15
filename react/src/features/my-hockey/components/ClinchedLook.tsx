@@ -12,7 +12,7 @@ import {
   getVenueWord,
 } from '@/features/my-hockey/utils/feedFormat';
 import type { FeedGame } from '@/features/my-hockey/types/myHockey';
-import styles from '@/features/my-hockey/components/FavoriteTeamCard.module.css';
+import styles from '@/features/my-hockey/components/ClinchedLook.module.css';
 
 /** What the team has clinched, after the word "Clinched". */
 const CLINCHED_LEVEL: Record<ClinchStatus, string> = {

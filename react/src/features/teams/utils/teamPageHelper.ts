@@ -282,6 +282,48 @@ export function isTeamSection(value: string): value is TeamSection {
   return VALID_TEAM_SECTIONS.has(value);
 }
 
+/** Scroll left above the page's end that still counts as its bottom. */
+const PAGE_BOTTOM_TOLERANCE_PX = 2;
+
+/**
+ * True when a page taller than the viewport is scrolled to its end, where a
+ * short last section can never reach the scroll-spy band.
+ */
+export function isScrolledToPageBottom({
+  scrollY,
+  viewportHeight,
+  pageHeight,
+}: {
+  scrollY: number;
+  viewportHeight: number;
+  pageHeight: number;
+}): boolean {
+  return (
+    pageHeight > viewportHeight &&
+    scrollY + viewportHeight >= pageHeight - PAGE_BOTTOM_TOLERANCE_PX
+  );
+}
+
+/**
+ * The section the team page's nav highlights: the one the fan jumped to
+ * while it is held in place, else the last section at the page's bottom,
+ * else the one the scroll-spy found.
+ */
+export function pickHighlightedSection({
+  heldSection,
+  isAtPageBottom,
+  spiedSection,
+}: {
+  heldSection: TeamSection | null;
+  isAtPageBottom: boolean;
+  spiedSection: TeamSection;
+}): TeamSection {
+  if (heldSection) return heldSection;
+  return isAtPageBottom
+    ? TEAM_SECTIONS[TEAM_SECTIONS.length - 1].key
+    : spiedSection;
+}
+
 /**
  * Maps a legacy `?tab=` value (from previously shared links) onto the
  * matching anchor section, for backward compatibility. `overview` — the old

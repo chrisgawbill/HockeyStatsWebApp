@@ -1,4 +1,3 @@
-import { useId } from 'react';
 import { formatUpdatedLabel } from '@/lib/dateFormat';
 import type { TeamProspect } from '@/features/my-hockey/api/prospectsApi';
 import { useTeamProspects } from '@/features/my-hockey/hooks/useTeamProspects';
@@ -9,22 +8,25 @@ import {
   selectMoreProspects,
 } from '@/features/my-hockey/utils/prospects';
 import CardMoreRows from '@/features/my-hockey/components/CardMoreRows';
+import CardSection from '@/features/my-hockey/components/CardSection';
 import PlayerPhoto from '@/features/my-hockey/components/PlayerPhoto';
-import styles from '@/features/my-hockey/components/FavoriteTeamCard.module.css';
+import rowStyles from '@/features/my-hockey/components/CardPlayerRows.module.css';
 
 /** One prospect: photo, name, position · club · league, and the stat line. */
 function ProspectRow({ prospect }: { prospect: TeamProspect }) {
   const detail = formatProspectDetail(prospect);
   const statLine = formatProspectStatLine(prospect);
   return (
-    <li className={styles.prospectRow}>
+    <li className={rowStyles.prospectRow}>
       <PlayerPhoto headshot={prospect.headshot} />
-      <span className={styles.prospectText}>
+      <span className={rowStyles.prospectText}>
         {prospect.name && (
-          <span className={styles.prospectName}>{prospect.name}</span>
+          <span className={rowStyles.prospectName}>{prospect.name}</span>
         )}
-        {detail && <span className={styles.prospectDetail}>{detail}</span>}
-        {statLine && <span className={styles.prospectStats}>{statLine}</span>}
+        {detail && <span className={rowStyles.prospectDetail}>{detail}</span>}
+        {statLine && (
+          <span className={rowStyles.prospectStats}>{statLine}</span>
+        )}
       </span>
     </li>
   );
@@ -37,7 +39,6 @@ function ProspectRow({ prospect }: { prospect: TeamProspect }) {
  * while loading, when the list is empty or unranked, or when the fetch fails.
  */
 export default function TopProspects({ triCode }: { triCode: string }) {
-  const titleId = useId();
   const teamProspects = useTeamProspects(triCode);
   const allProspects = teamProspects?.prospects ?? [];
   const cardProspects = selectCardProspects(allProspects);
@@ -46,14 +47,8 @@ export default function TopProspects({ triCode }: { triCode: string }) {
   const updated = formatUpdatedLabel(teamProspects?.updatedAt ?? null);
 
   return (
-    <section className={styles.prospects} aria-labelledby={titleId}>
-      <div className={styles.prospectsHeading}>
-        <h3 id={titleId} className={styles.prospectsTitle}>
-          Top prospects
-        </h3>
-        {updated && <span className={styles.prospectsUpdated}>{updated}</span>}
-      </div>
-      <ol className={styles.prospectList}>
+    <CardSection title="Top prospects" updatedLabel={updated}>
+      <ol className={rowStyles.prospectList}>
         {cardProspects.map((prospect) => (
           <ProspectRow key={prospect.playerId} prospect={prospect} />
         ))}
@@ -65,6 +60,6 @@ export default function TopProspects({ triCode }: { triCode: string }) {
         getKey={(prospect) => prospect.playerId}
         renderItem={(prospect) => <ProspectRow prospect={prospect} />}
       />
-    </section>
+    </CardSection>
   );
 }

@@ -14,7 +14,7 @@ import {
   describeSeriesStatus,
   type PlayoffSeriesCard,
 } from '@/features/my-hockey/utils/playoffSeriesCard';
-import styles from '@/features/my-hockey/components/FavoriteTeamCard.module.css';
+import styles from '@/features/my-hockey/components/PlayoffSeriesBody.module.css';
 
 export interface PlayoffSeriesBodyProps {
   triCode: string;

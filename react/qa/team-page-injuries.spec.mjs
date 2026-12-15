@@ -157,7 +157,10 @@ test.describe('team page injuries', () => {
     const navLink = page
       .getByRole('navigation', { name: 'Team sections' })
       .getByRole('link', { name: 'Injuries' });
-    await expect(navLink).toHaveAttribute('href', '#injuries');
+    await expect(navLink).toHaveAttribute(
+      'href',
+      /#\/team\/TOR\?.*#injuries$/,
+    );
     await navLink.click();
     await expect(navLink).toHaveAttribute('aria-current', 'true');
   });

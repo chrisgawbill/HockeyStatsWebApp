@@ -1,0 +1,41 @@
+.moreRowsToggle {
+  display: inline-block;
+  margin-top: var(--ds-space-2);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-primary);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.moreRowsToggle:focus-visible {
+  outline: var(--ds-focus-outline-width) solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* A section's "+N more" rows drop open in place (young core, prospects). */
+.moreRowsList {
+  margin-top: var(--ds-space-2);
+  animation: card-rows-drop-down var(--ds-motion-duration-medium)
+    var(--ds-motion-easing-standard);
+}
+
+@keyframes card-rows-drop-down {
+  from {
+    opacity: 0;
+    transform: translateY(-0.5rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moreRowsList {
+    animation: none;
+  }
+}
+
+.moreRowsToggle:hover {
+  text-decoration: underline;
+}

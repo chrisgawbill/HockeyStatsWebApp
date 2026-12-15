@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  addSeasonToPath,
   formatSeasonLabel,
   getCurrentSeasonId,
   getSeasonDateRange,
@@ -41,5 +42,28 @@ describe('seasonHelper', () => {
     expect(formatSeasonLabel('20252026')).toBe('2025–26');
     // A malformed id passes through unchanged.
     expect(formatSeasonLabel('bad-season')).toBe('bad-season');
+  });
+
+  it('addSeasonToPath sets the season and keeps other params and the #section', () => {
+    expect(
+      addSeasonToPath(
+        { pathname: '/team/TOR', search: '', hash: '#schedule' },
+        '20262027',
+      ),
+    ).toEqual({
+      pathname: '/team/TOR',
+      search: '?season=20262027',
+      hash: '#schedule',
+    });
+    expect(
+      addSeasonToPath(
+        { pathname: '/schedule', search: '?view=week&season=bad', hash: '' },
+        '20252026',
+      ),
+    ).toEqual({
+      pathname: '/schedule',
+      search: '?view=week&season=20252026',
+      hash: '',
+    });
   });
 });

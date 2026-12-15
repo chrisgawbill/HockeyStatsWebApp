@@ -1,0 +1,9 @@
+.nextGameList {
+  padding: 0;
+}
+
+.noGames {
+  margin: var(--ds-space-2) 0;
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+}

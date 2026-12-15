@@ -1,5 +1,3 @@
-import React from 'react';
-
 import JerseyToken from '@/features/teams/components/JerseyToken';
 import { DisplayLine } from '@/features/teams/utils/teamLinesHelper';
 import styles from '@/features/teams/components/RosterLines.module.css';
@@ -35,11 +33,10 @@ export default function RinkStrip({ line, caption, live }: RinkStripProps) {
           className={`${styles.strip__dot} ${styles['strip__dot--r']}`}
           aria-hidden="true"
         />
-        {line.tokens.map((token, i) => (
+        {line.tokens.map((token) => (
           <div
             key={token.player.id}
             className={`${styles.spot} ${styles[`spot--${token.slot}`]}`}
-            style={{ '--i': i } as React.CSSProperties}
           >
             <JerseyToken player={token.player} slot={token.slot} />
           </div>

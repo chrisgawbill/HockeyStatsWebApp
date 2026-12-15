@@ -65,11 +65,11 @@ function DnaRow({ row, index }: { row: TeamDnaRow; index: number }) {
         >
           <span
             className={styles['dna-metric__fill']}
-            style={{ width: `${row.fill}%` }}
+            style={{ '--dna-fill': `${row.fill}%` } as CSSProperties}
           />
           <i
             className={styles['dna-metric__avg']}
-            style={{ left: `${row.average}%` }}
+            style={{ '--dna-average': `${row.average}%` } as CSSProperties}
           />
         </div>
       )}

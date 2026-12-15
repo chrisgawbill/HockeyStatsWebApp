@@ -1,5 +1,5 @@
 import React, { useMemo, useRef } from 'react';
-import { useLocation, useParams } from 'react-router-dom';
+import { useHref, useLocation, useParams } from 'react-router-dom';
 
 import PageHeader from '@/components/PageHeader';
 import shared from '@/styles/shared.module.css';
@@ -61,8 +61,7 @@ function TeamPageStatus({ children }: { children: React.ReactNode }) {
     <main>
       <h1 className="ds-visually-hidden">Team</h1>
       <div
-        className={`${styles['team-page__content']} ${shared.pageContent}`}
-        style={{ paddingTop: 'var(--ds-page-block-start)' }}
+        className={`${styles['team-page__content']} ${styles['team-page__status']} ${shared.pageContent}`}
       >
         {children}
       </div>
@@ -146,6 +145,12 @@ export default function TeamPage() {
   const contentReady = !loading && !error && team != null;
 
   const stickyOffsets = useStickyOffsets(pageRef, navRef, contentReady);
+  // Each section link is this page's own address plus its #section, so it
+  // can be copied or opened in a new tab.
+  const pageHref = useHref({
+    pathname: location.pathname,
+    search: location.search,
+  });
   const { activeSection, handleNavClick } = useTeamSectionNav(
     contentReady,
     stickyOffsets,
@@ -216,7 +221,7 @@ export default function TeamPage() {
             {sections.map((section) => (
               <a
                 key={section.key}
-                href={`#${section.key}`}
+                href={`${pageHref}#${section.key}`}
                 className={joinClassNames(
                   styles['team-tab'],
                   activeSection === section.key && styles.active,

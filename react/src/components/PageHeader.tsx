@@ -114,9 +114,9 @@ export default function PageHeader({
         className={joinClassNames(
           'ds-app-bar ds-aero-glass',
           styles['nav-bar'],
+          isSubPage && styles['nav-bar--sub'],
         )}
         ref={navRef}
-        style={isSubPage ? { marginBottom: 0 } : undefined}
       >
         <div className={joinClassNames('ds-container', styles['nav-inner'])}>
           <div className={styles['nav-left']}>

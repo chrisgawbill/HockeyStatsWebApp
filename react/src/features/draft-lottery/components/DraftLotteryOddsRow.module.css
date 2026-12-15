@@ -82,6 +82,11 @@
   text-align: center;
 }
 
+/* Takes focus when another part of the page scrolls to the board. */
+.board:focus {
+  outline: none;
+}
+
 /* Heading row: same title style as the other landing sections. */
 .header {
   display: flex;

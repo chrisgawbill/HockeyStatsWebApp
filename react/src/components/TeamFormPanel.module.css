@@ -120,6 +120,11 @@
   border-radius: inherit;
 }
 
+.split-bars__fill--for,
+.split-bars__fill--against {
+  width: var(--bar-width);
+}
+
 .split-bars__fill--for {
   background: var(--color-success);
 }

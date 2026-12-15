@@ -6,8 +6,9 @@ import {
   useState,
   useEffect,
 } from 'react';
-import { useSearchParams, useLocation } from 'react-router-dom';
+import { useSearchParams, useLocation, useNavigate } from 'react-router-dom';
 import {
+  addSeasonToPath,
   getCurrentSeasonId,
   isValidSeasonId,
 } from '@/features/season/utils/seasonHelper';
@@ -35,25 +36,22 @@ function useSyncRememberedSeasonWithUrl(
 
 /**
  * Bare navigations drop the `?season=` param; rewrites the URL to carry the
- * remembered season without adding a history entry or dropping router state.
+ * remembered season without adding a history entry or dropping router state
+ * or the route's own `#section`.
  */
 function useCarrySeasonInUrl(
   validParam: string | null,
   rememberedSeason: string,
 ) {
-  const [, setSearchParams] = useSearchParams();
+  const navigate = useNavigate();
   const location = useLocation();
 
   useEffect(() => {
     if (!validParam) {
-      setSearchParams(
-        (currentParams) => {
-          const nextParams = new URLSearchParams(currentParams);
-          nextParams.set('season', rememberedSeason);
-          return nextParams;
-        },
-        { replace: true, state: location.state },
-      );
+      navigate(addSeasonToPath(location, rememberedSeason), {
+        replace: true,
+        state: location.state,
+      });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [validParam, rememberedSeason, location.key]);

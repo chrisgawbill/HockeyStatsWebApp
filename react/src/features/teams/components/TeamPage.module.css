@@ -16,6 +16,11 @@
   padding: 0;
 }
 
+/* The loading and error states sit below the header like a page's content. */
+.team-page__status {
+  padding-top: var(--ds-page-block-start);
+}
+
 /* ── Anchor nav (sticky, scroll-spied) ────────────────────────────────────
  * `top` sits right below PageHeader (measured at runtime into
  * --sticky-header-h) rather than 0, so it never fights PageHeader's own
@@ -89,6 +94,11 @@
   scroll-margin-top: calc(
     var(--sticky-header-h, 0px) + var(--sticky-nav-h, 0px) + var(--ds-space-4)
   );
+}
+
+/* A section takes focus when the section nav jumps to it. */
+.team-section:focus {
+  outline: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -177,8 +187,14 @@
 
 /* ── Hero ──────────────────────────────────────────────────────────────── */
 
+/* --team-primary is the team's color, set on the hero from the team list. */
 .team-hero {
   background-color: #1b4f8a;
+  background: linear-gradient(
+    to bottom right,
+    var(--team-primary) 20%,
+    color-mix(in srgb, var(--team-primary) 30%, #000) 100%
+  );
   padding: var(--ds-space-4) var(--ds-space-5) var(--ds-space-5);
   display: flex;
   flex-direction: column;
