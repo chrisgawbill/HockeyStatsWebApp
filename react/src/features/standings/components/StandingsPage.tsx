@@ -20,6 +20,7 @@ import { useLeague } from '@/lib/LeagueContext';
 import { formatSeasonLabel } from '@/features/season/utils/seasonHelper';
 import { useListOfGames } from '@/features/schedule/hooks/ScheduleContext';
 import PlayoffRacePanel from '@/features/standings/components/PlayoffRacePanel';
+import LeaguePagesNav from '@/components/LeaguePagesNav';
 
 /**
  * Standings route. Pulls the pre-split conference/division arrays from
@@ -68,6 +69,7 @@ export default function StandingsPage() {
       <PageHeader />
       <main className={`${styles['standings-page']} ds-container`}>
         <h1 className="ds-visually-hidden">Standings</h1>
+        <LeaguePagesNav className={styles['standings-page-pills']} />
         {loadingStandingsData ? (
           <LoadingState label="Loading standings" fullPage />
         ) : errorStandingsData ? (

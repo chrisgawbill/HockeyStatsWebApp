@@ -55,7 +55,7 @@ Each favorite team and player carries a display-only `tier` (`diehard` | `fan` |
 
 ### Home sections load on their own (HOME-LOAD-01)
 
-`LandingPage` renders the intro and Up next strip at once; skater leaders, goalie leaders, the draft lottery and standings each show their own state through `components/SectionLoadState` (the shared `LoadingState` spinner, or `ErrorState` with Try again re-running only that fetch, in space held at about the loaded height; the section heading stays outside it). Leader groups load and fail separately; the lottery and standings share the one standings fetch, so they error and recover together.
+`LandingPage` renders the intro and Up next strip at once; skater leaders, goalie leaders, the draft lottery and standings each show their own state through `components/SectionLoadState` (the shared `LoadingState` spinner, or `ErrorState` with Try again re-running only that fetch, in space held at about the loaded height; the section heading stays outside it). Leader groups load and fail separately; the lottery and standings share the one standings fetch, so they error and recover together. Since HOME-HUB-02 the stat leaders and the lottery board are shared components (`stat-leaders/components/LeagueStatLeaders`, `app/DraftLotteryBoard`) rendered by both home and the Leagues page.
 
 ### Board game exception
 
@@ -76,6 +76,10 @@ Sign-in is optional and shared by every page. `lib/auth/AuthContext.tsx` (`AuthP
 ### Install banner (Product Owner approved)
 
 `features/install-prompt` shows a mobile-only (≤576px) floating card above the bottom nav: "Install Hockey Stats · Get final-score alerts". Chromium gets **Install** (the `beforeinstallprompt` event captured early by `lib/installPrompt.ts`, imported from `app/index.tsx`); iOS gets **How?** → Share → Add to Home Screen steps. Never on the first visit: eligible from the second browser session or after opening a `/team/:id` or `/game/:id` page. ✕ / dismissed native prompt / "Got it" snooze 30 days; never shown when standalone or after `appinstalled`. State lives in `localStorage` `installPrompt.*` keys; while visible it sets `body[data-install-banner]` so `PageHeader.module.css` lifts (or, for the iOS steps card, hides) the search FAB. iOS/standalone detection is shared in `lib/displayMode.ts`.
+
+### Leagues page and app routes (HOME-HUB-02)
+
+`lib/appRoutes.ts` holds the app's page paths (`APP_PATHS`): `/leagues`, and Schedule, Standings and Team list at `/leagues/schedule`, `/leagues/standings` and `/leagues/teams`. Links, nav items, back-button fallbacks and source-page labels use it instead of path strings; API paths are not in it. `app/LeaguesPage` (`/leagues`) shows the league toggle and season picker (the same app-wide league and season as the header), the pill row, then stat leaders and, in the NHL view, the draft lottery board. The pill row is `components/PillNav` (a list of `{ label, path }` links on the design system's `.ds-nav-link`, the current page marked `aria-current="page"`), given `LEAGUE_PAGE_LINKS` by `components/LeaguePagesNav`, which the three sub-pages also render. `app/RedirectGate`, above `LeagueProvider` in `App`, sends the old `/schedule`, `/standings` and `/teamList` (and unknown `/leagues/…` pages, to `/leagues`) to their new paths with the query and hash kept and the history entry replaced (`getRedirectPath`, `buildRedirectTarget`); it sits above the providers so their `?league=`/`?season=` upkeep never runs on the old address.
 
 ### League toggle (AHL-01)
 

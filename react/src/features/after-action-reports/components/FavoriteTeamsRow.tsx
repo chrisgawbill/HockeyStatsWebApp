@@ -8,6 +8,7 @@ import { getTeamList } from '@/lib/teamListData';
 import { sortByFanTier } from '@/lib/favoriteCategory';
 import type { FavoriteTeam } from '@/features/after-action-reports/types/afterActionReport';
 import styles from '@/features/after-action-reports/components/FavoriteTeamsRow.module.css';
+import { APP_PATHS } from '@/lib/appRoutes';
 
 /** Returns the team's full name from its league's team list, or its tri-code. */
 function getTeamDisplayName({ triCode, league }: FavoriteTeam): string {
@@ -68,7 +69,7 @@ export default function FavoriteTeamsRow() {
       emptyHint={
         <>
           Favorite a team from its page to pin it here.{' '}
-          <Link to="/teamList">Browse teams</Link>
+          <Link to={APP_PATHS.teamList}>Browse teams</Link>
         </>
       }
       hasFavorites={favorites.length > 0}

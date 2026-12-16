@@ -11,6 +11,8 @@ import InstallBanner from '@/features/install-prompt/components/InstallBanner';
 import LoadingState from '@/components/LoadingState';
 import ErrorState from '@/components/ErrorState';
 import GamePreviewRedirect from '@/app/GamePreviewRedirect';
+import RedirectGate from '@/app/RedirectGate';
+import { APP_PATHS } from '@/lib/appRoutes';
 
 /** Placeholder shown while a lazily loaded route downloads. */
 function RouteLoadingFallback() {
@@ -22,6 +24,7 @@ function RouteLoadingFallback() {
 }
 
 const LandingPage = lazy(() => import('@/app/LandingPage'));
+const LeaguesPage = lazy(() => import('@/app/LeaguesPage'));
 const StandingsPage = lazy(
   () => import('@/features/standings/components/StandingsPage'),
 );
@@ -57,70 +60,92 @@ const BoardGamePage = lazy(
  * and season. The nesting is deliberate: LeagueProvider and SeasonProvider read
  * `?league=` and `?season=` so they must sit inside HashRouter, and the
  * data providers (standings, schedule, skater/goalie leaders, team list) nest
- * inside them so they re-fetch when the league or season changes. Routing-agnostic providers live higher up in index.tsx.
+ * inside them so they re-fetch when the league or season changes. RedirectGate
+ * sends old addresses on before any of them mounts. Routing-agnostic providers live higher up in index.tsx.
  */
 export default function App() {
   return (
     <HashRouter>
       <InstallBanner />
-      <LeagueProvider>
-        <SeasonProvider>
-          <StandingsDataProvider>
-            <ListOfGamesProvider>
-              <StatLeadersProvider>
-                <ListOfTeamsDataProvider>
-                  <Suspense fallback={<RouteLoadingFallback />}>
-                    <ErrorBoundary
-                      fallbackRender={({ error, resetErrorBoundary }) => (
-                        <div className="ds-page-shell">
-                          <ErrorState
-                            fullPage
-                            title="Something went wrong"
-                            message={getErrorMessage(error)}
-                            onRetry={resetErrorBoundary}
+      <RedirectGate>
+        <LeagueProvider>
+          <SeasonProvider>
+            <StandingsDataProvider>
+              <ListOfGamesProvider>
+                <StatLeadersProvider>
+                  <ListOfTeamsDataProvider>
+                    <Suspense fallback={<RouteLoadingFallback />}>
+                      <ErrorBoundary
+                        fallbackRender={({ error, resetErrorBoundary }) => (
+                          <div className="ds-page-shell">
+                            <ErrorState
+                              fullPage
+                              title="Something went wrong"
+                              message={getErrorMessage(error)}
+                              onRetry={resetErrorBoundary}
+                            />
+                          </div>
+                        )}
+                      >
+                        <Routes>
+                          <Route path="/" element={<LandingPage />} />
+                          <Route
+                            path={APP_PATHS.leagues}
+                            element={<LeaguesPage />}
                           />
-                        </div>
-                      )}
-                    >
-                      <Routes>
-                        <Route path="/" element={<LandingPage />} />
-                        <Route path="standings" element={<StandingsPage />} />
-                        <Route path="schedule" element={<SchedulePage />} />
-                        <Route path="teamList" element={<TeamList />} />
-                        <Route path="team/:teamId" element={<TeamPage />} />
-                        <Route
-                          path="game/:gameId"
-                          element={
-                            <GamePreviewRedirect>
-                              <GameDetailPage />
-                            </GamePreviewRedirect>
-                          }
-                        />
-                        <Route path="matchup" element={<MatchupPage />} />
-                        <Route path="compare" element={<PlayerComparePage />} />
-                        <Route
-                          path="diagnostics"
-                          element={<DiagnosticsPage />}
-                        />
-                        <Route path="board-game" element={<BoardGamePage />} />
-                        <Route path="my-hockey" element={<MyHockeyPage />} />
-                        <Route
-                          path="weekly-report"
-                          element={<WeeklyReportPage />}
-                        />
-                        <Route
-                          path="weekly-report/:weekStart"
-                          element={<WeeklyReportPage />}
-                        />
-                      </Routes>
-                    </ErrorBoundary>
-                  </Suspense>
-                </ListOfTeamsDataProvider>
-              </StatLeadersProvider>
-            </ListOfGamesProvider>
-          </StandingsDataProvider>
-        </SeasonProvider>
-      </LeagueProvider>
+                          <Route
+                            path={APP_PATHS.schedule}
+                            element={<SchedulePage />}
+                          />
+                          <Route
+                            path={APP_PATHS.standings}
+                            element={<StandingsPage />}
+                          />
+                          <Route
+                            path={APP_PATHS.teamList}
+                            element={<TeamList />}
+                          />
+                          <Route path="team/:teamId" element={<TeamPage />} />
+                          <Route
+                            path="game/:gameId"
+                            element={
+                              <GamePreviewRedirect>
+                                <GameDetailPage />
+                              </GamePreviewRedirect>
+                            }
+                          />
+                          <Route path="matchup" element={<MatchupPage />} />
+                          <Route
+                            path="compare"
+                            element={<PlayerComparePage />}
+                          />
+                          <Route
+                            path="diagnostics"
+                            element={<DiagnosticsPage />}
+                          />
+                          <Route
+                            path="board-game"
+                            element={<BoardGamePage />}
+                          />
+                          <Route path="my-hockey" element={<MyHockeyPage />} />
+                          <Route
+                            path="weekly-report"
+                            element={<WeeklyReportPage />}
+                          />
+                          <Route
+                            path="weekly-report/:weekStart"
+                            element={<WeeklyReportPage />}
+                          />
+                        </Routes>
+                      </ErrorBoundary>
+                    </Suspense>
+                  </ListOfTeamsDataProvider>
+                </StatLeadersProvider>
+              </ListOfGamesProvider>
+            </StandingsDataProvider>
+          </SeasonProvider>
+        </LeagueProvider>
+      </RedirectGate>
     </HashRouter>
   );
 }

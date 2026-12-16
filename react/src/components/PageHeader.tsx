@@ -26,12 +26,13 @@ import { useMobileSearchOverlay } from '@/components/useMobileSearchOverlay';
 import { useNavSystemBarColor } from '@/components/useNavSystemBarColor';
 import styles from '@/components/PageHeader.module.css';
 import { joinClassNames } from '@/lib/joinClassNames';
+import { APP_PATHS } from '@/lib/appRoutes';
 
 const NAV_ITEMS = [
   { label: 'Home', path: '/', icon: <HomeIcon /> },
-  { label: 'Schedule', path: '/schedule', icon: <CalendarIcon /> },
-  { label: 'Standings', path: '/standings', icon: <BarChartIcon /> },
-  { label: 'Team List', path: '/teamList', icon: <UsersIcon /> },
+  { label: 'Schedule', path: APP_PATHS.schedule, icon: <CalendarIcon /> },
+  { label: 'Standings', path: APP_PATHS.standings, icon: <BarChartIcon /> },
+  { label: 'Team List', path: APP_PATHS.teamList, icon: <UsersIcon /> },
   { label: 'Rink Quest', path: '/board-game', icon: <StickPuckIcon /> },
 ];
 /** Rink Quest plays with NHL teams, so every other league's view leaves it out. */
@@ -93,7 +94,8 @@ export default function PageHeader({
     activeNavPath?: string;
   } | null;
   const sourcePath =
-    routeState?.sourcePath ?? (isGameSubPage ? '/schedule' : '/teamList');
+    routeState?.sourcePath ??
+    (isGameSubPage ? APP_PATHS.schedule : APP_PATHS.teamList);
   const activePath = normalizeNavPath(
     isSubPage ? (routeState?.activeNavPath ?? sourcePath) : pathname,
   );

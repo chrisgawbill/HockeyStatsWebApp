@@ -59,3 +59,7 @@
     grid-template-columns: 1fr;
   }
 }
+
+.standings-page-pills {
+  margin-block: var(--ds-space-3);
+}

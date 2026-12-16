@@ -17,6 +17,7 @@ import { getTeamPrimaryColor } from '@/lib/teamColor';
 import { useLeague } from '@/lib/LeagueContext';
 import styles from '@/features/game-detail/components/GameDetailPage.module.css';
 import { joinClassNames } from '@/lib/joinClassNames';
+import { APP_PATHS } from '@/lib/appRoutes';
 
 interface Props {
   boxscore: GameDetailBoxscore;
@@ -77,13 +78,13 @@ export default function HeroScoreboard({ boxscore, status }: Props) {
     sourceLabel?: string;
     fallbackPath?: string;
   } | null;
-  const sourcePath = routeState?.sourcePath ?? '/schedule';
+  const sourcePath = routeState?.sourcePath ?? APP_PATHS.schedule;
   const sourceLabel =
     (routeState?.sourceLabel ?? sourcePath === '/')
       ? 'Home'
-      : sourcePath.startsWith('/standings')
+      : sourcePath.startsWith(APP_PATHS.standings)
         ? 'Standings'
-        : sourcePath.startsWith('/teamList')
+        : sourcePath.startsWith(APP_PATHS.teamList)
           ? 'Team List'
           : sourcePath.startsWith('/team/')
             ? 'Team'

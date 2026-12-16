@@ -1,4 +1,5 @@
 import { getTeamList } from '@/lib/teamListData';
+import { APP_PATHS } from '@/lib/appRoutes';
 
 /** The leagues the site can show. NHL is the default everywhere. */
 export type League = 'nhl' | 'ahl' | 'pwhl';
@@ -64,13 +65,13 @@ export function getLeagueSwitchPath(
   pathname: string,
   nextLeague: League,
 ): string | null {
-  if (pathname.startsWith('/game/')) return '/schedule';
+  if (pathname.startsWith('/game/')) return APP_PATHS.schedule;
   if (pathname.startsWith('/team/')) {
     const triCode = pathname.slice('/team/'.length).toUpperCase();
     const hasTeam = getTeamList(nextLeague).some(
       (team) => team.triCode === triCode,
     );
-    return hasTeam ? null : '/teamList';
+    return hasTeam ? null : APP_PATHS.teamList;
   }
   if (
     nextLeague !== 'nhl' &&

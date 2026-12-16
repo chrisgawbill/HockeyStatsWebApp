@@ -7,6 +7,7 @@ import { useLeague } from '@/lib/LeagueContext';
 import FavoriteTeamButton from '@/features/after-action-reports/components/FavoriteTeamButton';
 import styles from '@/features/teams/components/TeamPage.module.css';
 import { joinClassNames } from '@/lib/joinClassNames';
+import { APP_PATHS } from '@/lib/appRoutes';
 
 interface TeamHeroProps {
   team: TeamOverview;
@@ -24,13 +25,13 @@ export default function TeamHero({ team }: TeamHeroProps) {
     sourcePath?: string;
     fallbackPath?: string;
   } | null;
-  const sourcePath = teamRouteState?.sourcePath ?? '/teamList';
+  const sourcePath = teamRouteState?.sourcePath ?? APP_PATHS.teamList;
   const sourceLabel =
     sourcePath === '/'
       ? 'Home'
-      : sourcePath === '/schedule'
+      : sourcePath === APP_PATHS.schedule
         ? 'Schedule'
-        : sourcePath === '/standings'
+        : sourcePath === APP_PATHS.standings
           ? 'Standings'
           : 'Team List';
   const { league } = useLeague();

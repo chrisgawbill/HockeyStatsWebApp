@@ -13,9 +13,10 @@ import {
 import LoadingState from '@/components/LoadingState';
 import ErrorState from '@/components/ErrorState';
 import { useLeague } from '@/lib/LeagueContext';
+import LeaguePagesNav from '@/components/LeaguePagesNav';
 
 /**
- * Team list route (`/teamList`): every club as a card with its record and key
+ * Team list route (`/leagues/teams`): every club as a card with its record and key
  * stats, searchable and filterable by conference, division, and playoff or
  * lottery position, with sorting. Waits for both the team list and standings.
  */
@@ -119,6 +120,7 @@ export default function TeamList() {
     <div className="ds-page-shell">
       <PageHeader />
       <main className={`${styles['team-list-page']} ds-container`}>
+        <LeaguePagesNav className={styles['team-list-page-pills']} />
         <section className={styles['team-list-toolbar']}>
           <div className={styles['team-list-toolbar__header']}>
             <h1>Team List</h1>

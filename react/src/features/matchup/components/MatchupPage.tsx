@@ -15,6 +15,7 @@ import MeetingCard from '@/features/matchup/components/MeetingCard';
 import TeamSelect from '@/features/matchup/components/TeamSelect';
 import shared from '@/styles/shared.module.css';
 import styles from './MatchupPage.module.css';
+import { APP_PATHS } from '@/lib/appRoutes';
 
 const teams = localTeamList;
 
@@ -26,7 +27,7 @@ const getTeamName = (triCode: string) =>
 function getSourceLabel(sourcePath: string): string {
   if (sourcePath.startsWith('/game/')) return 'Game';
   if (sourcePath.startsWith('/team/')) return 'Team';
-  if (sourcePath.startsWith('/standings')) return 'Standings';
+  if (sourcePath.startsWith(APP_PATHS.standings)) return 'Standings';
   if (sourcePath === '/') return 'Home';
   return 'Schedule';
 }
@@ -46,7 +47,7 @@ export default function MatchupPage() {
   const teamB = params.get('teamB')?.toUpperCase() || teams[1].triCode;
   const gameIdParam = params.get('game');
   const routeState = location.state as { sourcePath?: string } | null;
-  const sourcePath = routeState?.sourcePath ?? '/schedule';
+  const sourcePath = routeState?.sourcePath ?? APP_PATHS.schedule;
   const sourceLabel = getSourceLabel(sourcePath);
   const series = useMemo(
     () => getSeasonSeries(listOfGamesData, teamA, teamB),
