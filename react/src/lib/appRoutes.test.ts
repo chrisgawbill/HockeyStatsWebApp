@@ -17,14 +17,16 @@ describe('appRoutes', () => {
     });
   });
 
-  it('HOME-HUB-02: lists the Leagues pills in order, each under /leagues', () => {
+  it('HOME-HUB-06: lists Overview, then the Leagues pills, each in the Leagues section', () => {
     expect(LEAGUE_PAGE_LINKS.map(({ label }) => label)).toEqual([
+      'Overview',
       'Schedule',
       'Standings',
       'Team list',
     ]);
+    expect(LEAGUE_PAGE_LINKS[0].path).toBe(APP_PATHS.leagues);
     for (const { path } of LEAGUE_PAGE_LINKS) {
-      expect(path.startsWith(`${APP_PATHS.leagues}/`)).toBe(true);
+      expect(isPathInSection(path, APP_PATHS.leagues)).toBe(true);
     }
   });
 

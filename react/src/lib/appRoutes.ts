@@ -26,8 +26,13 @@ export interface PageLink {
   path: string;
 }
 
-/** The pills at the top of the Leagues page and its sub-pages, in order. */
+/**
+ * The pills at the top of the Leagues page and its sub-pages, in order:
+ * Overview (the Leagues page itself, the way back from a sub-page), then
+ * the sub-pages.
+ */
 export const LEAGUE_PAGE_LINKS: readonly PageLink[] = [
+  { label: 'Overview', path: APP_PATHS.leagues },
   { label: 'Schedule', path: APP_PATHS.schedule },
   { label: 'Standings', path: APP_PATHS.standings },
   { label: 'Team list', path: APP_PATHS.teamList },

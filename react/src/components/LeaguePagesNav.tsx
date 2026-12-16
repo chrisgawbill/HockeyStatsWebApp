@@ -1,17 +1,18 @@
 import PillNav from '@/components/PillNav';
 import { LEAGUE_PAGE_LINKS } from '@/lib/appRoutes';
+import styles from '@/components/LeaguePagesNav.module.css';
 
-export interface LeaguePagesNavProps {
-  className?: string;
-}
-
-/** The Schedule, Standings and Team list pills shown on the Leagues page and its sub-pages. */
-export default function LeaguePagesNav({ className }: LeaguePagesNavProps) {
+/**
+ * The Leagues section's pill row, first in the page on the Leagues page and
+ * each sub-page: Overview (back to the Leagues page), Schedule, Standings
+ * and Team list, the current page marked.
+ */
+export default function LeaguePagesNav() {
   return (
     <PillNav
       label="League pages"
       links={LEAGUE_PAGE_LINKS}
-      className={className}
+      className={styles.nav}
     />
   );
 }

@@ -21,15 +21,16 @@ test('HOME-HUB-02 Verify: the Leagues page shows its controls, pills and league-
 }) => {
   await page.goto('./#/leagues');
   await expect(
-    page.getByRole('heading', { level: 1, name: /around the league/ }),
-  ).toBeVisible();
+    page.getByRole('heading', { level: 1, name: 'Leagues' }),
+  ).toBeAttached();
   const pills = leaguePills(page);
   await expect(pills.getByRole('link')).toHaveText([
+    'Overview',
     'Schedule',
     'Standings',
     'Team list',
   ]);
-  await expect(pills.locator('[aria-current="page"]')).toHaveCount(0);
+  await expect(pills.locator('[aria-current="page"]')).toHaveText('Overview');
   await expect(
     page.getByRole('heading', { name: /Stat leaders|Skater leaders/ }).first(),
   ).toBeVisible();
@@ -131,3 +132,50 @@ test('HOME-HUB-03 Verify: the Leagues tab is current on the Leagues page and its
     ).not.toHaveAttribute('aria-current', 'page');
   }
 });
+
+// HOME-HUB-06: the pickers stand in for the Leagues title, and every
+// sub-page leads back to the Leagues page from the same pill row.
+test('HOME-HUB-06 Verify: the Leagues page has no visible title text, only the league and season pickers above its sections', async ({
+  page,
+}) => {
+  await page.goto('./#/leagues');
+  await expect(page.getByText(/around the league/)).toHaveCount(0);
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Leagues' }),
+  ).toBeHidden();
+  await expect(
+    page.getByRole('button', { name: /^\d{4}–\d{2}$/ }),
+  ).toBeVisible();
+});
+
+test('HOME-HUB-06 Verify: Overview leads back to the Leagues page from each sub-page, without the nav tab', async ({
+  page,
+}) => {
+  for (const route of ['schedule', 'standings', 'teams']) {
+    await page.goto(`./#/leagues/${route}`);
+    await leaguePills(page).getByRole('link', { name: 'Overview' }).click();
+    await expect.poll(() => currentRoute(page)).toBe('#/leagues');
+    await expect(
+      leaguePills(page).getByRole('link', { name: 'Overview' }),
+    ).toHaveAttribute('aria-current', 'page');
+  }
+});
+
+for (const width of [375, 1280]) {
+  test(`HOME-HUB-06 Verify: the pill row sits in the same place on every Leagues page and fits at ${width} without scrolling`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    const tops = [];
+    for (const route of ['', '/schedule', '/standings', '/teams']) {
+      await page.goto(`./#/leagues${route}`);
+      const list = leaguePills(page).locator('ul');
+      await expect(list).toBeVisible();
+      tops.push(Math.round((await list.boundingBox()).y));
+      expect(
+        await list.evaluate((row) => row.scrollWidth <= row.clientWidth),
+      ).toBe(true);
+    }
+    expect(new Set(tops).size).toBe(1);
+  });
+}

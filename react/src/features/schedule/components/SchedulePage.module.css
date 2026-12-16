@@ -1,6 +1,6 @@
 /* Schedule page layout */
 .schedule-page {
-  padding: var(--ds-page-block-start) 0 var(--ds-page-block-end);
+  padding: 0 0 var(--ds-page-block-end);
 }
 
 .schedule-filter-field {
@@ -345,12 +345,6 @@
 
 /* Mobile: stack details vertically */
 @media (max-width: 575.98px) {
-  .schedule-page {
-    padding-top: calc(
-      var(--ds-page-block-start) + env(safe-area-inset-top, 0px)
-    );
-  }
-
   .schedule-filter-bar {
     align-items: stretch;
     flex-direction: column;
@@ -459,8 +453,4 @@
   .schedule-nav-btn {
     transition: none;
   }
-}
-
-.schedule-page-pills {
-  margin-block: var(--ds-space-3);
 }

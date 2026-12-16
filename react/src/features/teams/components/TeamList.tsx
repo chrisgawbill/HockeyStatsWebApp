@@ -120,7 +120,7 @@ export default function TeamList() {
     <div className="ds-page-shell">
       <PageHeader />
       <main className={`${styles['team-list-page']} ds-container`}>
-        <LeaguePagesNav className={styles['team-list-page-pills']} />
+        <LeaguePagesNav />
         <section className={styles['team-list-toolbar']}>
           <div className={styles['team-list-toolbar__header']}>
             <h1>Team List</h1>

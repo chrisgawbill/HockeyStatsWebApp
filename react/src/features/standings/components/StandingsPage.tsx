@@ -69,7 +69,7 @@ export default function StandingsPage() {
       <PageHeader />
       <main className={`${styles['standings-page']} ds-container`}>
         <h1 className="ds-visually-hidden">Standings</h1>
-        <LeaguePagesNav className={styles['standings-page-pills']} />
+        <LeaguePagesNav />
         {loadingStandingsData ? (
           <LoadingState label="Loading standings" fullPage />
         ) : errorStandingsData ? (

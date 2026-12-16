@@ -16,3 +16,14 @@
   white-space: nowrap;
   background: var(--ds-color-surface-container);
 }
+
+/* Phones: tighter pills so a four-pill row fits without scrolling. */
+@media (max-width: 575.98px) {
+  .list {
+    gap: var(--ds-space-1);
+  }
+
+  .pill {
+    padding-inline: var(--ds-space-2);
+  }
+}
