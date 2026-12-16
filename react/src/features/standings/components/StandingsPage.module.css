@@ -1,5 +1,5 @@
 .standings-page {
-  padding: var(--ds-page-block-start) 0 var(--ds-page-block-end);
+  padding: 0 0 var(--ds-page-block-end);
 }
 
 .standings-page-table-container {
@@ -44,12 +44,6 @@
 }
 
 @media (max-width: 767px) {
-  .standings-page {
-    padding-top: calc(
-      var(--ds-page-block-start) + env(safe-area-inset-top, 0px)
-    );
-  }
-
   .standings-page-toggle-row {
     padding-left: var(--ds-space-3);
     padding-right: var(--ds-space-3);
@@ -58,8 +52,4 @@
   .playoff-race-grid {
     grid-template-columns: 1fr;
   }
-}
-
-.standings-page-pills {
-  margin-block: var(--ds-space-3);
 }

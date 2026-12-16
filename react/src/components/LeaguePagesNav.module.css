@@ -1,0 +1,4 @@
+/* The same place on the Leagues page and every sub-page, so switching pages never moves the row. */
+.nav {
+  margin-block: var(--ds-space-3);
+}

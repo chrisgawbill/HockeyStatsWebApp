@@ -176,7 +176,7 @@ function SchedulePage() {
       <PageHeader />
       <main className={`${styles['schedule-page']} ds-container`}>
         <h1 className="ds-visually-hidden">Schedule</h1>
-        <LeaguePagesNav className={styles['schedule-page-pills']} />
+        <LeaguePagesNav />
         {loadingListOfGamesData ? (
           <LoadingState label="Loading schedule" fullPage />
         ) : errorListOfGamesData ? (

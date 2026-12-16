@@ -1,11 +1,5 @@
 .page {
-  margin-block: calc(var(--ds-page-block-start) * 0.75) var(--ds-page-block-end);
-}
-
-.top {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ds-space-2);
+  margin-block-end: var(--ds-page-block-end);
 }
 
 .controls {
