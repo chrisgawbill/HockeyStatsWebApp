@@ -4,8 +4,8 @@ Delivery rules: [development workflow](../agent-development.md).
 
 **Status:** IDEA. The Product Owner raised it on 2026-12-12 and decided the
 layout that day. He answered the checkpoint questions and the follow-ups on
-2026-12-16 (see Decisions). Waiting on the questions under "Still open" and
-his approval of the split. Nothing is started.
+2026-12-16 (see Decisions). Waiting on his approval of the split below.
+Nothing is started.
 
 **How the work is built (Product Owner, 2026-12-16; applies to this ticket
 and every child ticket, and goes at the top of each):**
@@ -130,9 +130,19 @@ routes, `components/PageHeader.tsx`, `components/LeagueToggle.tsx`,
     cluttered"); the frontend reads the number as config so it can change.
 15. **Hard limit now** (2026-12-16): the limit applies to every account at
     release, including accounts already over it; extras are not kept ("just
-    do hard limit now"). How extras are chosen is under "Still open".
+    do hard limit now"). Which favorites are kept: decision 17.
 16. **One shared season:** home's title dropdown and the Leagues page's
     picker set the same season ("they share the same season").
+17. **Trimming over-limit accounts** (approved 2026-12-16, "Yes, trim that
+    way"): at release, the backend ticket's migration keeps, per league, the
+    primary team, then by fan tier (Diehard, Fan, Curious), then the
+    earliest added, up to 3, and removes the rest. Removed teams stop their
+    After Action Reports and pushes. The fan sees a one-time note on My
+    Hockey ("You can follow 3 teams per league; we kept <teams>") and can
+    swap teams from the star menu. Before it runs, count the affected
+    production accounts and report the count to the Product Owner. This
+    approves the plan; running the trim in production is a separate go from
+    him.
 12. **One accordion per league:** each league's primary card is open, the
     league's other favorites are slim strips.
 13. **Home content (PM recommendation, accepted):** team cards by league,
@@ -144,20 +154,12 @@ routes, `components/PageHeader.tsx`, `components/LeagueToggle.tsx`,
     dropdown, flush with the title, that opens on click and does not read
     as a noticeable control.
 
-**Still open (Product Owner):**
+**Left for a child ticket (Product Owner):**
 
-1. **Which favorites an over-limit account keeps** (decision 15). PM
-   recommendation, in the backend ticket's migration: per league, keep the
-   primary team, then by fan tier (Diehard, Fan, Curious), then the earliest
-   added, up to 3; remove the rest. Removed teams stop their After Action
-   Reports and pushes. The fan is told once on My Hockey ("You can follow 3
-   teams per league; we kept <teams>"), and can swap teams from the star
-   menu. This deletes user data, so it needs his OK, and a count of affected
-   accounts from production before it runs.
-2. **Look of the title dropdown:** approve from a mockup or screenshots
+1. **Look of the title dropdown:** approve from a mockup or screenshots
    (phone and desktop, light and dark) in the ticket that builds it.
 
-**Rough ticket split (once "Still open" is answered):**
+**Rough ticket split (for Product Owner approval):**
 
 1. **HOME-HUB-02 — Leagues page.** `/leagues` with reusable pills (Schedule,
    Standings, Team list), the league toggle and season
@@ -186,7 +188,7 @@ routes, `components/PageHeader.tsx`, `components/LeagueToggle.tsx`,
    leave home.
 5. **API ticket — favorites per league:** one primary per league and a hard
    limit of 3 teams per league (decisions 11 and 15; 409 past it), the
-   migration that trims over-limit accounts (Still open 1), with route and
+   migration that trims over-limit accounts (decision 17), with route and
    migration tests. The 10-player limit is unchanged.
 6. **AHL on home** (after 3–5): turn AHL on through the card's league
    config, a second accordion under the NHL one; the AHL star offers "Make
@@ -224,8 +226,8 @@ ticket starts):**
 **Exclusions:** No code in this ticket; no change to TEAMCARD scope; no PWHL
 favorites until API-PWHL-02.
 
-**Acceptance:** The Product Owner answers "Still open" and approves (or
-changes) the split before any child ticket is written or started.
+**Acceptance:** The Product Owner approves (or changes) the split before
+any child ticket is written or started.
 
 **Verify:** documentation only: links resolve, the index lists the ticket.
 
