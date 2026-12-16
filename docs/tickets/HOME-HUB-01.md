@@ -128,6 +128,11 @@ routes, `components/PageHeader.tsx`, `components/LeagueToggle.tsx`,
     not only a display cap. This needs a backend ticket. **3 teams per
     league** for now ("let's do three teams for now and see if it gets too
     cluttered"); the frontend reads the number as config so it can change.
+15. **Hard limit now** (2026-12-16): the limit applies to every account at
+    release, including accounts already over it; extras are not kept ("just
+    do hard limit now"). How extras are chosen is under "Still open".
+16. **One shared season:** home's title dropdown and the Leagues page's
+    picker set the same season ("they share the same season").
 12. **One accordion per league:** each league's primary card is open, the
     league's other favorites are slim strips.
 13. **Home content (PM recommendation, accepted):** team cards by league,
@@ -141,15 +146,15 @@ routes, `components/PageHeader.tsx`, `components/LeagueToggle.tsx`,
 
 **Still open (Product Owner):**
 
-1. **Accounts over the new limit:** do they keep their favorites (as with
-   API-AHL-03), only unable to add more in that league? PM recommendation:
-   yes.
-2. **Home season vs Leagues season.** Home and the Leagues page each have a
-   season picker. Do they share one season (picking on either changes
-   both), or does each page keep its own? PM recommendation: one shared
-   season, as today's single picker works, so Schedule and Standings match
-   what the fan last picked anywhere.
-3. **Look of the title dropdown:** approve from a mockup or screenshots
+1. **Which favorites an over-limit account keeps** (decision 15). PM
+   recommendation, in the backend ticket's migration: per league, keep the
+   primary team, then by fan tier (Diehard, Fan, Curious), then the earliest
+   added, up to 3; remove the rest. Removed teams stop their After Action
+   Reports and pushes. The fan is told once on My Hockey ("You can follow 3
+   teams per league; we kept <teams>"), and can swap teams from the star
+   menu. This deletes user data, so it needs his OK, and a count of affected
+   accounts from production before it runs.
+2. **Look of the title dropdown:** approve from a mockup or screenshots
    (phone and desktop, light and dark) in the ticket that builds it.
 
 **Rough ticket split (once "Still open" is answered):**
@@ -179,8 +184,10 @@ routes, `components/PageHeader.tsx`, `components/LeagueToggle.tsx`,
    the signed-out and no-favorites message with "Go to Leagues".
    `/my-hockey` redirects to `/`. Stat leaders, the lottery and standings
    leave home.
-5. **API ticket — favorites per league:** one primary per league and a
-   limit of 3 teams per league (decision 11), with route tests.
+5. **API ticket — favorites per league:** one primary per league and a hard
+   limit of 3 teams per league (decisions 11 and 15; 409 past it), the
+   migration that trims over-limit accounts (Still open 1), with route and
+   migration tests. The 10-player limit is unchanged.
 6. **AHL on home** (after 3–5): turn AHL on through the card's league
    config, a second accordion under the NHL one; the AHL star offers "Make
    primary"; the per-league limit message on the star.
