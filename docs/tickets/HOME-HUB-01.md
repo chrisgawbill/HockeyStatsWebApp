@@ -161,7 +161,7 @@ routes, `components/PageHeader.tsx`, `components/LeagueToggle.tsx`,
 
 **Ticket split (approved by the Product Owner 2026-12-16):**
 
-1. **HOME-HUB-02 — Leagues page.** `/leagues` with reusable pills (Schedule,
+1. **[HOME-HUB-02](HOME-HUB-02.md) — Leagues page.** `/leagues` with reusable pills (Schedule,
    Standings, Team list), the league toggle and season
    picker, then stat leaders and the NHL draft lottery from home as they are
    (each still loading on its own). Schedule, Standings and Team list render at
@@ -186,7 +186,7 @@ routes, `components/PageHeader.tsx`, `components/LeagueToggle.tsx`,
    the signed-out and no-favorites message with "Go to Leagues".
    `/my-hockey` redirects to `/`. Stat leaders, the lottery and standings
    leave home.
-5. **API ticket — favorites per league:** one primary per league and a hard
+5. **[API-HUB-01](API-HUB-01.md) — favorites per league:** one primary per league and a hard
    limit of 3 teams per league (decisions 11 and 15; 409 past it), the
    migration that trims over-limit accounts (decision 17), with route and
    migration tests. The 10-player limit is unchanged.
