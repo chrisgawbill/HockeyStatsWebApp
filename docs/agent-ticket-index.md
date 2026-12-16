@@ -110,6 +110,10 @@ are historical notes, not a second status field.
 | [HOME-HUB-01](tickets/HOME-HUB-01.md) | Home becomes your teams across leagues; a Leagues page |
 | [HOME-HUB-02](tickets/HOME-HUB-02.md) | Leagues page with Schedule, Standings and Team list under it |
 | [API-HUB-01](tickets/API-HUB-01.md) | Favorites per league: 3 teams and one primary in each (backend) |
+| [HOME-HUB-03](tickets/HOME-HUB-03.md) | Nav becomes Home, Leagues, Rink Quest; slimmer top bar |
+| [TEAMCARD-17](tickets/TEAMCARD-17.md) | One favorite team card for every league, configured by league |
+| [HOME-HUB-04](tickets/HOME-HUB-04.md) | My Hockey becomes home |
+| [HOME-HUB-05](tickets/HOME-HUB-05.md) | Per-league favorites limit message and trim notice |
 
 ## Dependency outline
 
@@ -158,7 +162,9 @@ TEAMCARD-01 + mode tickets -> TEAMCARD-11
 TEAMCARD-11 -> TEAMCARD-15 -> TEAMCARD-16
 API-TEAMCARD-06: source options only, no consumer yet
 HOME-HUB-01 -> HOME-HUB-02..04, TEAMCARD-1x (league-configured card), API primary per league, API-PWHL-02
-HOME-HUB-02 -> HOME-HUB-03 -> HOME-HUB-04
+HOME-HUB-02 -> HOME-HUB-03 -> HOME-HUB-04 -> HOME-HUB-05
+TEAMCARD-15/16 -> TEAMCARD-17 -> HOME-HUB-04
+API-HUB-01 -> HOME-HUB-05
 API-AHL-03 + API-TEAMCARD-01 -> API-HUB-01 -> AHL on home (HOME-HUB-01 split item 6)
 ```
 
