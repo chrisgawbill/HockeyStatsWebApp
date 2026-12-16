@@ -1,13 +1,12 @@
-import { useMemo } from 'react';
 import SectionLoadState from '@/components/SectionLoadState';
-import { localTeamList } from '@/lib/teamListData';
-import { buildTeamScheme, toTeamColorProperties } from '@/lib/teamScheme';
+import { toTeamColorProperties } from '@/lib/teamScheme';
 import { isTeamInOffSeason } from '@/lib/teamOffSeason';
-import { useTheme } from '@/lib/ThemeContext';
 import type { FavoriteTeam } from '@/features/after-action-reports/types/afterActionReport';
 import { useStandingsData } from '@/features/standings/hooks/StandingsContext';
 import { useListOfGames } from '@/features/schedule/hooks/ScheduleContext';
 import type { PlayoffOdds } from '@/features/my-hockey/api/playoffOddsApi';
+import type { LeagueCardConfig } from '@/features/my-hockey/config/leagueCardConfig';
+import { useCardTeamColors } from '@/features/my-hockey/hooks/useCardTeamColors';
 import { useTeamSchedule } from '@/features/my-hockey/hooks/useTeamSchedule';
 import {
   ELIMINATED_INDICATOR,
@@ -33,7 +32,8 @@ function findConferenceRows<Row extends { id: string }>(
 
 export interface TeamCardPanelProps {
   team: FavoriteTeam;
-  /** The league's simulated playoff odds, shared by both cards. */
+  config: LeagueCardConfig;
+  /** The league's simulated playoff odds, shared by every card. */
   playoffOdds: PlayoffOdds | null;
 }
 
@@ -47,13 +47,13 @@ export interface TeamCardPanelProps {
  */
 export default function TeamCardPanel({
   team,
+  config,
   playoffOdds,
 }: TeamCardPanelProps) {
-  const listedTeam = localTeamList.find(
-    (listed) => listed.triCode === team.triCode,
+  const cardTeam = useCardTeamColors(config.league, team.triCode);
+  const { load: scheduleLoad, retry: retrySchedule } = useTeamSchedule(
+    cardTeam?.listedTeam.triCode ?? null,
   );
-  const triCode = listedTeam?.triCode ?? null;
-  const { load: scheduleLoad, retry: retrySchedule } = useTeamSchedule(triCode);
   const {
     easternStandingsData,
     westernStandingsData,
@@ -64,13 +64,9 @@ export default function TeamCardPanel({
   } = useStandingsData();
   const { listOfGamesData, loadingListOfGamesData, errorListOfGamesData } =
     useListOfGames();
-  const { theme } = useTheme();
-  const scheme = useMemo(
-    () => (listedTeam ? buildTeamScheme(listedTeam, theme) : null),
-    [listedTeam, theme],
-  );
-  if (!listedTeam || !scheme) return null;
+  if (!cardTeam) return null;
 
+  const { listedTeam, scheme } = cardTeam;
   const standingsRow = findStandingsRow(
     [...easternStandingsData, ...westernStandingsData],
     listedTeam.triCode,
@@ -124,6 +120,7 @@ export default function TeamCardPanel({
         {scheduleLoad.status === 'ready' && (
           <FavoriteTeamCardContent
             team={team}
+            config={config}
             teamId={listedTeam.id}
             teamName={listedTeam.fullName}
             standingsRow={standingsRow}
@@ -141,7 +138,11 @@ export default function TeamCardPanel({
                 : listOfGamesData
             }
             playoffOdds={playoffOdds}
-            lotterySpot={findLotterySpot(draftLotteryOdds, listedTeam.triCode)}
+            lotterySpot={
+              config.sections.draftLottery
+                ? findLotterySpot(draftLotteryOdds, listedTeam.triCode)
+                : null
+            }
           />
         )}
       </SectionLoadState>

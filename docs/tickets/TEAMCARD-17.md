@@ -2,7 +2,8 @@
 
 Delivery rules: [development workflow](../agent-development.md).
 
-**Status:** IDEA (split approved in [HOME-HUB-01](HOME-HUB-01.md), item 3).
+**Status:** ACTIVE (started by the Product Owner 2026-12-16, after
+HOME-HUB-03 #172; split approved in [HOME-HUB-01](HOME-HUB-01.md), item 3).
 
 **How the work is built (Product Owner, 2026-12-16):**
 
@@ -77,6 +78,44 @@ screenshots confirm it.
 third team; before/after screenshots (375 and 1280, light and dark) with no
 pixel difference for two teams.
 
-**Evidence:** none yet.
+**Implementation notes:**
+
+- The config lives in `features/my-hockey/config/leagueCardConfig.ts`
+  rather than `lib/`, next to the card it configures. It holds, per league,
+  whether the card is switched on, the team limit (3), whether it has a
+  primary, its modes (`findLeagueCardMode` turns a mode the league lacks
+  into the neutral card) and its sections (playoff odds, draft lottery,
+  prospects, young core, clinch scenario). Only the NHL is switched on; AHL
+  and PWHL have every NHL-only mode and section off.
+- Team lookups and colors go through the league's own team list
+  (`hooks/useCardTeamColors.ts`, shared by the open card and the strip).
+- Standings still come from the shared `standings` context and schedules
+  from `/team/schedule/:triCode`. A per-league source is left for the
+  ticket that switches on the AHL or PWHL card, which also needs the API
+  for those leagues.
+- The API's per-league `trimNotices` (HockeyStatsAPI main 8535d39) is not
+  read here (no API change in scope).
+
+**Evidence:**
+
+- Branch `claude/focused-cannon-bzl1rd` from main 9678fa6 (after
+  HOME-HUB-03, #172).
+- Repo checks (`react/`): `pnpm tsc` PASS; `pnpm test` PASS (97 files, 594
+  tests, including the new config and per-league order tests);
+  `pnpm format:check` PASS; `pnpm build` PASS; `pnpm test:coverage` PASS
+  (statements 90.83%).
+- `favorite-team-card` spec in a local Playwright stand-in for Spotter
+  (mock API, team logos blocked by the network): 110 of 111 PASS, including
+  the new "TEAMCARD-17 Verify:" tests (3 favorites, tapping the third, 375
+  and 1280 light and dark screenshots). The one failure, TEAMCARD-10's Game
+  1 countdown, fails the same way on main in the stand-in.
+- Two favorites: before/after screenshots of the home cards at 375 and
+  1280, light and dark, pixel diff 0 (4 of 4 pairs).
+- Three favorites: screenshots at 375 and 1280, light and dark, with the
+  primary open and with the third team opened, sent to the Product Owner.
+- No league check is left inside the card's components; no inline styles
+  were added.
+- Spotter: NOT RUN (skipped by the Product Owner for this ticket).
+- Product Owner acceptance: pending.
 
 **Release follow-ups:** none yet.

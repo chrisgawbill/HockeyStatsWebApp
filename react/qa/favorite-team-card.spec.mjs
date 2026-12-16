@@ -3070,6 +3070,155 @@ test.describe('second team strip', () => {
       });
     }
   }
+
+  // TEAMCARD-17: the accordion takes up to the league's limit of 3 teams,
+  // the primary open and the others as slim strips in tier order.
+  /** Boston's schedule: a loss, then at Toronto. */
+  const BOSTON_GAMES = [
+    scheduleGame(2026020392, '2026-12-10T00:00:00Z', 'BOS', 'NYR', [1, 4]),
+    scheduleGame(2026020406, '2026-12-14T00:00:00Z', 'TOR', 'BOS'),
+  ];
+
+  /**
+   * Boston (Curious, earliest), Toronto (Diehard, primary) and Montréal
+   * (Fan), plus a fourth NHL favorite past the limit and an AHL one.
+   */
+  async function routeThreeFavorites(page, context) {
+    await routeAccountApi(context, [
+      favoriteTeam('BOS', {
+        tier: 'curious',
+        since: '2026-09-01T00:00:00.000Z',
+      }),
+      favoriteTeam('TOR', { tier: 'diehard', isPrimary: true }),
+      favoriteTeam('MTL'),
+      favoriteTeam('TBL', {
+        tier: 'curious',
+        since: '2026-11-01T00:00:00.000Z',
+      }),
+      favoriteTeam('TOR', { league: 'ahl', tier: 'diehard' }),
+    ]);
+    return routeHockeyApi(page, {
+      schedules: {
+        TOR: MID_SEASON_GAMES,
+        MTL: MONTREAL_GAMES,
+        BOS: BOSTON_GAMES,
+        TBL: BOSTON_GAMES,
+      },
+      odds: playoffOdds({ TOR: 60, MTL: 61.6, BOS: 18.4 }),
+    });
+  }
+
+  /** The favorite regions in page order, by name. */
+  const readRegionOrder = (page) =>
+    page
+      .locator('main section[aria-label^="Your "]')
+      .evaluateAll((regions) =>
+        regions.map((region) => region.getAttribute('aria-label')),
+      );
+
+  signedInTest(
+    'TEAMCARD-17 Verify: with 3 NHL favorites the primary is open and the other two are slim strips in tier order, with no fourth team',
+    async ({ page, context }) => {
+      await page.setViewportSize({ width: 1280, height: 900 });
+      await routeThreeFavorites(page, context);
+      await openHome(page);
+
+      await expect(
+        cardHeading(page, 'Your team', 'Toronto Maple Leafs'),
+      ).toBeVisible();
+      await expect(
+        expandButton(page, 'Your second team', 'Montréal Canadiens'),
+      ).toHaveAttribute('aria-expanded', 'false');
+      await expect(
+        expandButton(page, 'Your third team', 'Boston Bruins'),
+      ).toHaveAttribute('aria-expanded', 'false');
+      expect(await readRegionOrder(page)).toEqual([
+        'Your team',
+        'Your second team',
+        'Your third team',
+      ]);
+      await expect(
+        page
+          .locator('main section[aria-label^="Your "]')
+          .filter({ hasText: 'Tampa Bay Lightning' }),
+      ).toHaveCount(0);
+    },
+  );
+
+  signedInTest(
+    'TEAMCARD-17 Verify: tapping the third strip opens it and collapses the others, and tapping the primary does the reverse',
+    async ({ page, context }) => {
+      await page.setViewportSize({ width: 1280, height: 900 });
+      await routeThreeFavorites(page, context);
+      await openHome(page);
+
+      await expandButton(page, 'Your third team', 'Boston Bruins').click();
+      await expect(
+        cardHeading(page, 'Your third team', 'Boston Bruins'),
+      ).toBeVisible();
+      await expect(
+        expandButton(page, 'Your team', 'Toronto Maple Leafs'),
+      ).toBeVisible();
+      await expect(
+        expandButton(page, 'Your second team', 'Montréal Canadiens'),
+      ).toBeVisible();
+      await expect(
+        page.getByRole('heading', { level: 2 }).filter({
+          hasText: /Toronto Maple Leafs|Montréal Canadiens|Boston Bruins/,
+        }),
+      ).toHaveCount(1);
+      expect(await readRegionOrder(page)).toEqual([
+        'Your team',
+        'Your second team',
+        'Your third team',
+      ]);
+
+      await expandButton(page, 'Your team', 'Toronto Maple Leafs').click();
+      await expect(
+        cardHeading(page, 'Your team', 'Toronto Maple Leafs'),
+      ).toBeVisible();
+      await expect(
+        expandButton(page, 'Your third team', 'Boston Bruins'),
+      ).toBeVisible();
+    },
+  );
+
+  for (const width of [375, 1280]) {
+    for (const colorScheme of ['light', 'dark']) {
+      test.describe(`${width} ${colorScheme}`, () => {
+        test.use({ viewport: { width, height: 900 }, colorScheme });
+
+        signedInTest(
+          'TEAMCARD-17 Verify: three-team accordion screenshot with no horizontal scroll',
+          async ({ page, context }, testInfo) => {
+            await routeThreeFavorites(page, context);
+            await openHome(page);
+            await expect(
+              expandButton(page, 'Your third team', 'Boston Bruins'),
+            ).toBeVisible();
+            await expectNoHorizontalScroll(page);
+            const first = await teamCard(page).boundingBox();
+            const third = await page
+              .getByRole('region', { name: 'Your third team' })
+              .boundingBox();
+            const scroll = await page.evaluate(() => window.scrollY);
+            await testInfo.attach(`accordion-three-${width}-${colorScheme}`, {
+              body: await page.screenshot({
+                fullPage: true,
+                clip: {
+                  x: 0,
+                  y: first.y + scroll - 8,
+                  width,
+                  height: third.y + third.height - first.y + 16,
+                },
+              }),
+              contentType: 'image/png',
+            });
+          },
+        );
+      });
+    }
+  }
 });
 
 // TEAMCARD-13: once the team's first playoff game starts, the card is a

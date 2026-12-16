@@ -1,14 +1,15 @@
-import { useMemo } from 'react';
 import TeamLogo from '@/components/TeamLogo';
 import { findLatestSeries, hasStartedPlayoffs } from '@/lib/playoffSeries';
-import { getTeamCardMode } from '@/lib/teamCardMode';
-import { localTeamList } from '@/lib/teamListData';
 import { hasPlayoffGames, isTeamInOffSeason } from '@/lib/teamOffSeason';
-import { buildTeamScheme, toTeamColorProperties } from '@/lib/teamScheme';
-import { useTheme } from '@/lib/ThemeContext';
+import { toTeamColorProperties } from '@/lib/teamScheme';
 import type { FavoriteTeam } from '@/features/after-action-reports/types/afterActionReport';
 import type { PlayoffOdds } from '@/features/my-hockey/api/playoffOddsApi';
+import {
+  findLeagueCardMode,
+  type LeagueCardConfig,
+} from '@/features/my-hockey/config/leagueCardConfig';
 import { MODE_NAMES } from '@/features/my-hockey/components/FavoriteTeamModeTag';
+import { useCardTeamColors } from '@/features/my-hockey/hooks/useCardTeamColors';
 import { useTeamSchedule } from '@/features/my-hockey/hooks/useTeamSchedule';
 import {
   describeStripStat,
@@ -35,13 +36,14 @@ interface StripStandingsRow {
 
 export interface CollapsedTeamCardProps {
   team: FavoriteTeam;
+  config: LeagueCardConfig;
   /** Every team's standings row, both conferences. */
   standingsRows: StripStandingsRow[];
-  /** The league's simulated playoff odds, shared with the main card. */
+  /** The league's simulated playoff odds, shared with the open card. */
   playoffOdds: PlayoffOdds | null;
   /** The draft lottery list, worst team first. */
   lotteryTeams: { id: string; draftLotteryOdds: number }[];
-  /** Expands this team's full card (and collapses the other). */
+  /** Expands this team's full card (and collapses the open one). */
   onExpand: () => void;
 }
 
@@ -55,22 +57,17 @@ export interface CollapsedTeamCardProps {
  */
 export default function CollapsedTeamCard({
   team,
+  config,
   standingsRows,
   playoffOdds,
   lotteryTeams,
   onExpand,
 }: CollapsedTeamCardProps) {
-  const listedTeam = localTeamList.find(
-    (listed) => listed.triCode === team.triCode,
-  );
-  const { load } = useTeamSchedule(listedTeam?.triCode ?? null);
-  const { theme } = useTheme();
-  const scheme = useMemo(
-    () => (listedTeam ? buildTeamScheme(listedTeam, theme) : null),
-    [listedTeam, theme],
-  );
-  if (!listedTeam || !scheme || load.status !== 'ready') return null;
+  const cardTeam = useCardTeamColors(config.league, team.triCode);
+  const { load } = useTeamSchedule(cardTeam?.listedTeam.triCode ?? null);
+  if (!cardTeam || load.status !== 'ready') return null;
 
+  const { listedTeam, scheme } = cardTeam;
   const { triCode } = listedTeam;
   const standingsRow = findStandingsRow(standingsRows, triCode);
   const isEliminated =
@@ -87,7 +84,7 @@ export default function CollapsedTeamCard({
   }
 
   const teamPlayoffOdds = findTeamPlayoffOdds(playoffOdds, triCode);
-  const mode = getTeamCardMode({
+  const mode = findLeagueCardMode(config, {
     playoffOdds: teamPlayoffOdds,
     isEliminated,
     hasPlayoffGames: hasPlayoffGames(load.games),
@@ -97,7 +94,9 @@ export default function CollapsedTeamCard({
     mode,
     playoffOdds: teamPlayoffOdds,
     oddsSettled: findSettledPlayoffSpot(standingsRow),
-    lotterySpot: findLotterySpot(lotteryTeams, triCode),
+    lotterySpot: config.sections.draftLottery
+      ? findLotterySpot(lotteryTeams, triCode)
+      : null,
     series: findLatestSeries(triCode, load.games),
   });
 

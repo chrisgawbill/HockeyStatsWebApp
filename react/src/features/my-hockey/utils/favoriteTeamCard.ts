@@ -9,6 +9,7 @@ import {
   type PlayoffSeriesScore,
 } from '@/lib/playoffSeries';
 import type { TeamCardMode } from '@/lib/teamCardMode';
+import type { LeagueCardConfig } from '@/features/my-hockey/config/leagueCardConfig';
 import { getClinchStatus } from '@/features/standings/utils/clinchStatus';
 import {
   formatOddsPercent,
@@ -30,36 +31,42 @@ function findEarliestFavorite(favorites: FavoriteTeam[]): FavoriteTeam | null {
 }
 
 /**
- * The NHL favorite the home team card follows: the one marked primary, else
- * the earliest Diehard, else the earliest favorite; null without NHL
- * favorites.
+ * The league's favorite its card opens on every visit: the one marked
+ * primary, else the earliest Diehard, else the earliest favorite; null
+ * without favorites. Takes one league's favorites.
  */
-export function selectPrimaryTeam(
-  favorites: FavoriteTeam[],
+function selectPrimaryTeam(
+  leagueFavorites: FavoriteTeam[],
 ): FavoriteTeam | null {
-  const nhlFavorites = favorites.filter((team) => team.league === 'nhl');
   return (
-    nhlFavorites.find((team) => team.isPrimary) ??
+    leagueFavorites.find((team) => team.isPrimary) ??
     findEarliestFavorite(
-      nhlFavorites.filter((team) => team.tier === 'diehard'),
+      leagueFavorites.filter((team) => team.tier === 'diehard'),
     ) ??
-    findEarliestFavorite(nhlFavorites)
+    findEarliestFavorite(leagueFavorites)
   );
 }
 
 /**
- * The NHL favorite the slim strip under the card follows: the next one after
- * the primary in tier order, the earliest favorite first within a tier; null
- * with fewer than two NHL favorites.
+ * One league's favorites in accordion order: its primary first (when the
+ * league has one), then the rest in tier order, the earliest favorite first
+ * within a tier; at most the league's team limit.
  */
-export function selectSecondTeam(
+export function orderCardTeams(
   favorites: FavoriteTeam[],
-): FavoriteTeam | null {
-  const primaryTeam = selectPrimaryTeam(favorites);
-  const otherTeams = favorites.filter(
-    (team) => team.league === 'nhl' && team !== primaryTeam,
+  config: Pick<LeagueCardConfig, 'league' | 'teamLimit' | 'hasPrimary'>,
+): FavoriteTeam[] {
+  const leagueFavorites = favorites.filter(
+    (team) => team.league === config.league,
   );
-  return sortByFanTier([...otherTeams].sort(compareSince))[0] ?? null;
+  const primaryTeam = config.hasPrimary
+    ? selectPrimaryTeam(leagueFavorites)
+    : null;
+  const otherTeams = sortByFanTier(
+    leagueFavorites.filter((team) => team !== primaryTeam).sort(compareSince),
+  );
+  const orderedTeams = primaryTeam ? [primaryTeam, ...otherTeams] : otherTeams;
+  return orderedTeams.slice(0, config.teamLimit);
 }
 
 /** The indicator the NHL standings give a team eliminated from the playoffs. */
