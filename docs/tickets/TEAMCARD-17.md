@@ -2,7 +2,7 @@
 
 Delivery rules: [development workflow](../agent-development.md).
 
-**Status:** ACTIVE (started by the Product Owner 2026-12-16, after
+**Status:** DONE (started by the Product Owner 2026-12-16, after
 HOME-HUB-03 #172; split approved in [HOME-HUB-01](HOME-HUB-01.md), item 3).
 
 **How the work is built (Product Owner, 2026-12-16):**
@@ -116,6 +116,7 @@ pixel difference for two teams.
 - No league check is left inside the card's components; no inline styles
   were added.
 - Spotter: NOT RUN (skipped by the Product Owner for this ticket).
-- Product Owner acceptance: pending.
+- Product Owner acceptance: accepted 2026-12-16 (screenshots approved,
+  squash merge of #174 approved); merged without a Spotter run.
 
 **Release follow-ups:** none yet.
