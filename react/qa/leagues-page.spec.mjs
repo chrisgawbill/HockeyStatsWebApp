@@ -87,21 +87,47 @@ test('HOME-HUB-02 Verify: old addresses redirect under /leagues, keep the query,
   await expect.poll(() => currentRoute(page)).toBe('#/leagues');
 });
 
-test('HOME-HUB-02 Verify: the header nav items open the pages under /leagues and stay highlighted', async ({
+/** The visible nav destination links (the desktop header or the phone bottom bar). */
+const navLinks = (page) =>
+  page
+    .getByRole('navigation', { name: /^(Site|Primary)$/ })
+    .getByRole('link')
+    .filter({ visible: true });
+
+test('HOME-HUB-03 Verify: the nav is Home, Leagues, Rink Quest and the header has no league or season control', async ({
   page,
 }) => {
   await page.goto('./#/');
-  const nav = page.getByRole('navigation', { name: /Site|Primary/ });
-  await nav
-    .getByRole('link', { name: 'Standings' })
-    .filter({ visible: true })
-    .first()
-    .click();
-  await expect.poll(() => currentRoute(page)).toBe('#/leagues/standings');
-  await expect(
-    nav
-      .getByRole('link', { name: 'Standings' })
-      .filter({ visible: true })
-      .first(),
-  ).toHaveAttribute('aria-current', 'page');
+  await expect(navLinks(page)).toHaveText([/Home/, /Leagues/, /Rink Quest/]);
+  const siteNav = page.getByRole('navigation', { name: 'Site' });
+  await expect(siteNav.getByRole('group', { name: 'League' })).toHaveCount(0);
+  await expect(siteNav.getByText('League', { exact: true })).toHaveCount(0);
+  await expect(siteNav.getByText('Season', { exact: true })).toHaveCount(0);
+  // Desktop keeps search in the header; phones open it from the search button.
+  const viewport = page.viewportSize();
+  if (viewport && viewport.width > 1000) {
+    await expect(
+      page.getByRole('textbox', { name: 'Search teams or games' }),
+    ).toBeVisible();
+  }
+});
+
+test('HOME-HUB-03 Verify: the Leagues tab is current on the Leagues page and its sub-pages', async ({
+  page,
+}) => {
+  await page.goto('./#/');
+  await navLinks(page).filter({ hasText: 'Leagues' }).click();
+  await expect.poll(() => currentRoute(page)).toBe('#/leagues');
+  for (const label of [null, 'Standings', 'Schedule', 'Team list']) {
+    if (label) {
+      await leaguePills(page).getByRole('link', { name: label }).click();
+    }
+    await expect(navLinks(page).filter({ hasText: 'Leagues' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    await expect(
+      navLinks(page).filter({ hasText: 'Home' }),
+    ).not.toHaveAttribute('aria-current', 'page');
+  }
 });

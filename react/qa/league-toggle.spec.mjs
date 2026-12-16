@@ -1,8 +1,12 @@
 const { test, expect } = await import(process.env.SPOTTER_TEST_MODULE);
 import { SEASON, routeAhlApi } from '../src/test/fixtures/ahlLeague.mjs';
-import { chooseLeague, expectLeague } from '../src/test/fixtures/leaguePicker.mjs';
+import {
+  expectLeague,
+  openLeaguesPage,
+  switchLeagueAndReturn,
+} from '../src/test/fixtures/leaguePicker.mjs';
 
-// The NHL/AHL toggle. NHL calls fall through to Spotter's recorded fixtures;
+// The NHL/AHL toggle, on the Leagues page since HOME-HUB-03. NHL calls fall through to Spotter's recorded fixtures;
 // every `league=ahl` call is answered from the synthetic AHL league.
 test.use({ spotterSession: 'anonymous' });
 
@@ -28,7 +32,7 @@ test('AHL-01 Verify: standings switch to the AHL and back without a reload', asy
   await expect(standingsTeamLogo(page, 'Maple Leafs')).toBeVisible();
   await markDocument(page);
 
-  await chooseLeague(page, 'AHL');
+  await switchLeagueAndReturn(page, 'AHL');
   await expect(page).toHaveURL(/league=ahl/);
   await expect(standingsTeamLogo(page, 'Marlies')).toBeVisible();
   await expect(page.getByText('Maple Leafs')).toHaveCount(0);
@@ -38,7 +42,7 @@ test('AHL-01 Verify: standings switch to the AHL and back without a reload', asy
   await page.getByRole('button', { name: 'Division', exact: true }).click();
   await expect(page.getByText('North', { exact: true }).first()).toBeVisible();
 
-  await chooseLeague(page, 'NHL');
+  await switchLeagueAndReturn(page, 'NHL');
   await expect(page).not.toHaveURL(/league=/);
   await expect(standingsTeamLogo(page, 'Maple Leafs')).toBeVisible();
   expect(await page.evaluate(() => window.__ahl01Marker)).toBe(true);
@@ -51,6 +55,7 @@ test('AHL-01 Verify: an AHL link opens the AHL and the device remembers it', asy
   await page.goto(
     `./#/schedule?league=ahl&season=${SEASON}&view=month&date=2026-10-09`,
   );
+  await openLeaguesPage(page);
   await expectLeague(page, 'AHL');
 
   await page.goto('./#/standings');
@@ -89,7 +94,7 @@ test('AHL-01 Verify: NHL-only features are hidden in the AHL view', async ({
   await expect(page.getByText('Draft lottery')).toHaveCount(0);
   await expect(page.getByText('Brisson').first()).toBeVisible();
 
-  await chooseLeague(page, 'NHL');
+  await switchLeagueAndReturn(page, 'NHL');
   await expect(
     page.getByRole('link', { name: 'Rink Quest' }).first(),
   ).toBeAttached();

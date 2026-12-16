@@ -5,6 +5,7 @@ import {
   LEGACY_PATH_REDIRECTS,
   buildRedirectTarget,
   getRedirectPath,
+  isPathInSection,
 } from '@/lib/appRoutes';
 
 describe('appRoutes', () => {
@@ -59,5 +60,14 @@ describe('appRoutes', () => {
     ]) {
       expect(getRedirectPath(path), path).toBeNull();
     }
+  });
+
+  it('HOME-HUB-03: marks the Leagues tab on its pages and Home only on home', () => {
+    expect(isPathInSection('/leagues', '/leagues')).toBe(true);
+    expect(isPathInSection('/leagues/standings', '/leagues')).toBe(true);
+    expect(isPathInSection('/leaguesx', '/leagues')).toBe(false);
+    expect(isPathInSection('/', '/')).toBe(true);
+    expect(isPathInSection('/leagues', '/')).toBe(false);
+    expect(isPathInSection('/board-game', '/board-game')).toBe(true);
   });
 });

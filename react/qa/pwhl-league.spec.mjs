@@ -1,12 +1,14 @@
 const { test, expect } = await import(process.env.SPOTTER_TEST_MODULE);
 import { routeAhlApi } from '../src/test/fixtures/ahlLeague.mjs';
 import {
-  chooseLeague,
   expectLeague,
+  leaguePillTrigger,
   openLeaguePill,
+  openLeaguesPage,
+  switchLeagueAndReturn,
 } from '../src/test/fixtures/leaguePicker.mjs';
 
-// The NHL/AHL/PWHL toggle. The app is served with VITE_PWHL_MOCK=true, so
+// The NHL/AHL/PWHL toggle, on the Leagues page since HOME-HUB-03. The app is served with VITE_PWHL_MOCK=true, so
 // every `league=pwhl` call is answered by src/lib/pwhlMock.ts. NHL calls fall
 // through to Spotter's recorded fixtures; `league=ahl` calls use routeAhlApi.
 test.use({ spotterSession: 'anonymous' });
@@ -26,9 +28,9 @@ async function markDocument(page) {
 
 const hasMarker = (page) => page.evaluate(() => window.__pwhl01Marker);
 
-/** Clicks a league button and waits for the URL to say where it went. */
+/** Picks a league on the Leagues page, comes back, and waits for the URL to say where it went. */
 async function switchLeague(page, label, urlPattern) {
-  await chooseLeague(page, label);
+  await switchLeagueAndReturn(page, label);
   await expect(page).toHaveURL(urlPattern);
 }
 
@@ -132,17 +134,16 @@ test.describe('PWHL league pill, phone layout', () => {
     expect(isCut).toBe(false);
   }
 
-  test('PWHL-01 Verify: the league pill and the season pill fit the phone screen on the team page', async ({
+  test('PWHL-01 Verify: the league pill and the season pill fit the phone screen on the Leagues page', async ({
     page,
   }) => {
-    await page.goto('./#/team/TOR?league=pwhl');
-    await expect(
-      page.getByRole('heading', { name: 'Toronto Sceptres', level: 1 }),
-    ).toBeVisible();
-
-    const pills = page.locator('.page-header-select');
-    const leaguePill = pills.filter({ hasText: 'League' }).getByRole('button');
-    const seasonPill = pills.filter({ hasText: 'Season' }).getByRole('button');
+    await page.goto('./#/leagues?league=pwhl');
+    const main = page.getByRole('main');
+    const leaguePill = leaguePillTrigger(page);
+    const seasonPill = main
+      .getByText('Season', { exact: true })
+      .locator('..')
+      .getByRole('button');
     await expect(leaguePill).toHaveText('PWHL');
     await expect(seasonPill).toHaveText('2026–27');
     await expectFullyOnScreen(leaguePill);
@@ -165,6 +166,7 @@ test.describe('PWHL league pill, phone layout', () => {
     await expect(standingsTeamLogo(page, 'Maple Leafs')).toBeVisible();
     await markDocument(page);
 
+    await openLeaguesPage(page);
     const listbox = await openLeaguePill(page);
     await expect(listbox.getByRole('option')).toHaveText([
       'NHL',
@@ -175,6 +177,10 @@ test.describe('PWHL league pill, phone layout', () => {
 
     await expect(page).toHaveURL(/league=ahl/);
     await expectLeague(page, 'AHL');
+    await page
+      .getByRole('navigation', { name: 'League pages' })
+      .getByRole('link', { name: 'Standings' })
+      .click();
     await expect(standingsTeamLogo(page, 'Marlies')).toBeVisible();
     expect(await hasMarker(page)).toBe(true);
   });
@@ -184,6 +190,7 @@ test('PWHL-01 Verify: a PWHL link opens the PWHL and the device remembers it', a
   page,
 }) => {
   await page.goto('./#/standings?league=pwhl');
+  await openLeaguesPage(page);
   await expectLeague(page, 'PWHL');
 
   await page.goto('./#/standings');

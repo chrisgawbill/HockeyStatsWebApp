@@ -700,12 +700,9 @@ test.describe('favorite team card', () => {
       account.favorites = [favoriteTeam('TOR')];
       await routeAhlApi(page);
       await page.goto('./#/?league=ahl');
-      await expect(
-        page
-          .getByRole('group', { name: 'League' })
-          .first()
-          .getByRole('button', { name: 'AHL' }),
-      ).toHaveAttribute('aria-pressed', 'true');
+      // The header has no league toggle since HOME-HUB-03; the address
+      // keeps the AHL view.
+      await expect(page).toHaveURL(/[?&]league=ahl/);
       await expect(
         page.getByRole('heading', { level: 1, name: /at a glance/ }),
       ).toBeVisible();
@@ -972,29 +969,18 @@ test.describe('favorite team card', () => {
   );
 
   signedInTest(
-    'TEAMCARD-03 Verify: Lottery board scrolls to the home draft lottery section',
-    async ({ page, context }) => {
-      await routeTankingTeam(page, context);
-      await openHome(page);
-      await teamCard(page)
-        .getByRole('button', { name: 'Lottery board ↓' })
-        .click();
-      await expect(page.locator('#draft-lottery')).toBeInViewport();
-    },
-  );
-
-  signedInTest(
-    'TEAMCARD-16 Verify: Lottery board lands the board below the app bar and moves focus to it',
+    'HOME-HUB-03 Verify: Lottery board opens the Leagues page, lands the board below the app bar and moves focus to it',
     async ({ page, context }, testInfo) => {
       await page.setViewportSize({ width: 390, height: 600 });
       await routeTankingTeam(page, context);
       await openHome(page);
+      await teamCard(page)
+        .getByRole('link', { name: 'Lottery board →' })
+        .click();
+      await expect(page).toHaveURL(/#\/leagues.*#draft-lottery/);
       await expect(page.locator('#draft-lottery')).toContainText(
         'Tampa Bay Lightning',
       );
-      await teamCard(page)
-        .getByRole('button', { name: 'Lottery board ↓' })
-        .click();
       const readBoardTop = () =>
         page
           .locator('#draft-lottery')
@@ -1012,7 +998,14 @@ test.describe('favorite team card', () => {
 
       const appBarBottom = await readAppBarBottom(page);
       expect(lastTop).toBeGreaterThanOrEqual(appBarBottom);
-      expect(lastTop).toBeLessThan(appBarBottom + 40);
+      // The board is the Leagues page's last section: it lands just below
+      // the app bar, or as high as it can when the page ends first.
+      const isScrolledToEnd = await page.evaluate(
+        () =>
+          window.scrollY >=
+          document.documentElement.scrollHeight - window.innerHeight - 1,
+      );
+      if (!isScrolledToEnd) expect(lastTop).toBeLessThan(appBarBottom + 40);
       expect(
         await page.evaluate(() =>
           Boolean(document.activeElement?.closest('#draft-lottery')),

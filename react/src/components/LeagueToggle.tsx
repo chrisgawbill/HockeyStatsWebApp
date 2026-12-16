@@ -8,7 +8,7 @@ import { League, getLeagueSwitchPath } from '@/lib/league';
 const PHONE_QUERY = '(max-width: 576px)';
 
 export interface LeagueToggleProps {
-  /** Host class for the phone listbox; defaults to the header's glass style. */
+  /** Host class for the phone listbox, for the page's own spacing. */
   className?: string;
 }
 
@@ -19,14 +19,12 @@ const LEAGUE_OPTIONS: { label: string; value: League }[] = [
 ];
 
 /**
- * Header switch between the NHL, AHL and PWHL views of the site. Keeps the visitor
+ * The Leagues page's switch between the NHL, AHL and PWHL views of the site. Keeps the visitor
  * on the same page, or on the nearest list page when it has no twin in the
  * other league. Phones get a compact listbox pill that matches the season pill;
  * wider screens get the sliding toggle. Only one of the two is rendered.
  */
-export default function LeagueToggle({
-  className = 'page-header-select',
-}: LeagueToggleProps = {}) {
+export default function LeagueToggle({ className }: LeagueToggleProps = {}) {
   const { league, setLeague } = useLeague();
   const { pathname } = useLocation();
   const isPhone = useMediaQuery(PHONE_QUERY);

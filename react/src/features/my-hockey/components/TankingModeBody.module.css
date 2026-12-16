@@ -14,15 +14,11 @@
 }
 
 .lotteryLink {
-  border: 0;
   border-radius: var(--ds-radius-small);
-  padding: 0;
-  background: none;
   color: var(--color-primary);
-  font: inherit;
   font-size: var(--text-sm);
   font-weight: 600;
-  cursor: pointer;
+  text-decoration: none;
 }
 
 .lotteryLink:hover {
