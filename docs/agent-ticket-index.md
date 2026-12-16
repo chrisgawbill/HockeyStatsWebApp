@@ -107,6 +107,7 @@ are historical notes, not a second status field.
 | [TEAMCARD-13](tickets/TEAMCARD-13.md) | Playoff series card |
 | [TEAMCARD-15](tickets/TEAMCARD-15.md) | Favorite cards as an accordion |
 | [TEAMCARD-16](tickets/TEAMCARD-16.md) | Expanding keeps the view on what was tapped |
+| [HOME-HUB-01](tickets/HOME-HUB-01.md) | Home becomes your teams across leagues; a Leagues page |
 
 ## Dependency outline
 
@@ -154,6 +155,7 @@ TEAMCARD-06 -> TEAMCARD-10 -> TEAMCARD-13
 TEAMCARD-01 + mode tickets -> TEAMCARD-11
 TEAMCARD-11 -> TEAMCARD-15 -> TEAMCARD-16
 API-TEAMCARD-06: source options only, no consumer yet
+HOME-HUB-01 -> HOME-HUB-02..04, TEAMCARD-1x (league-configured card), API primary per league, API-PWHL-02
 ```
 
 ON2-09A may run early using the existing game; it gates production presentation
