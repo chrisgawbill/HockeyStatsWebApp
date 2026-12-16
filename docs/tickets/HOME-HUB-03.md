@@ -2,8 +2,9 @@
 
 Delivery rules: [development workflow](../agent-development.md).
 
-**Status:** IDEA (split approved in [HOME-HUB-01](HOME-HUB-01.md); the
-Product Owner asked on 2026-12-16 to start the front-end tickets in order).
+**Status:** ACTIVE (started by the Product Owner 2026-12-16 once HOME-HUB-02
+merged). Screenshots approved and merged 2026-12-16; DONE waits on a Spotter
+run of `leagues-page` and the lottery landing test (Spotter NOT RUN).
 
 **How the work is built (Product Owner, 2026-12-16):**
 
@@ -48,6 +49,22 @@ module, `components/useHeaderSearch.ts`, `components/HeaderSearchBox.tsx`,
 - 2026-12-16, PM: search keeps its current places (the desktop header box
   and the phone search button); only the league toggle and season picker
   leave the header.
+- 2026-12-16, PM: the Leagues icon is a trophy, replacing the Schedule
+  calendar; the unused calendar, bar chart and users icons are removed.
+- 2026-12-16, PM: "Lottery board →" is now a link (it changes page), not a
+  button; `lib/useLandOnHashSection.ts` lands any `#<id>` on the Leagues
+  page below the app bar and focuses it. The home-only scroll handler is
+  removed.
+- 2026-12-16, PM: the header-only picker styles (`page-header-select`, the
+  `nav-league-toggle` and `nav-season-selector` rules) are removed with the
+  pickers; `LeagueToggle` no longer has a header default class.
+- 2026-12-16, PM: the desktop search box now shows from 1001px up. It was
+  hidden from 1001 to 1300px to make room for the header pickers; with them
+  gone it fits, as the acceptance asks ("the header shows … search").
+- 2026-12-16, PM: the two home lottery specs (TEAMCARD-03 scroll,
+  TEAMCARD-16 landing) are replaced by one HOME-HUB-03 spec for the
+  Leagues-page landing. When the board is the last section and the page
+  cannot scroll further, it lands as high as the page allows.
 
 **Scope:**
 
@@ -85,6 +102,29 @@ module, `components/useHeaderSearch.ts`, `components/HeaderSearchBox.tsx`,
 to pick them on the Leagues page; `qa/leagues-page.spec.mjs` gains
 "HOME-HUB-03 Verify:" tests for the nav and the lottery link.
 
-**Evidence:** none yet.
+**Evidence (2026-12-16, branch `feature/home-hub-nav`):**
+
+- `pnpm tsc`, `pnpm test` (586 tests), `pnpm format:check`, `pnpm build`
+  and `pnpm test:coverage` pass.
+- `src/lib/appRoutes.test.ts`: "HOME-HUB-03: marks the Leagues tab on its
+  pages and Home only on home".
+- Browser specs run locally against a stand-in for Spotter (fixed clock,
+  AHL fixture data served as both leagues, phone 390x844 and desktop
+  1280x900): `qa/leagues-page.spec.mjs` passes, including the two new
+  HOME-HUB-03 nav tests (desktop search included). `league-toggle`,
+  `pwhl-league` and `favorite-team-card` were run on main and the branch:
+  every test that passes on main passes here once the TEAMCARD-01 AHL-view
+  test reads the league from the address instead of the removed header
+  toggle. Most signed-in card tests, the new lottery landing test among
+  them, fail on both because the stand-in serves no account data. Under
+  the stand-in the landing focuses the board and keeps the hash; the board
+  is the page's last section and the short synthetic page stops scrolling
+  97px below the bar. Spotter itself was not run; DONE waits on a Spotter
+  run.
+- Screenshots: header and bottom nav at 375 and 1280, light and dark, and
+  the lottery link landing, attached to the PR.
+- Product Owner screenshot checkpoint: approved 2026-12-16 ("the HOME-HUB-03
+  screenshots are fine, including the phone top bar spacing"), with the OK
+  to merge.
 
 **Release follow-ups:** none yet.

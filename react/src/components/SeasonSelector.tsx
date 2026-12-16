@@ -14,7 +14,7 @@ interface SeasonSelectorProps {
 
 /**
  * Listbox button over the most recent `count` seasons, wired to the shared
- * SeasonContext. Used on the Landing, Schedule, Standings, and Team pages.
+ * SeasonContext. Used on the Leagues page.
  * `className` lets a host page override the default standalone spacing.
  */
 export default function SeasonSelector({

@@ -9,6 +9,7 @@ import DraftLotteryBoard from '@/app/DraftLotteryBoard';
 import { useSeason } from '@/features/season/hooks/SeasonContext';
 import { formatSeasonLabel } from '@/features/season/utils/seasonHelper';
 import { useLeague } from '@/lib/LeagueContext';
+import { useLandOnHashSection } from '@/lib/useLandOnHashSection';
 import styles from '@/app/LeaguesPage.module.css';
 
 /**
@@ -16,11 +17,13 @@ import styles from '@/app/LeaguesPage.module.css';
  * The league toggle and season picker set the app-wide league and season
  * (the same state the header controls set), the pills lead to Schedule,
  * Standings and Team list, then stat leaders and, in the NHL view, the draft
- * lottery board, each loading on its own.
+ * lottery board, each loading on its own. An address naming a section
+ * (the card's "Lottery board" link) lands on it.
  */
 export default function LeaguesPage() {
   const { season } = useSeason();
   const { league } = useLeague();
+  useLandOnHashSection();
 
   return (
     <div className="ds-page-shell">

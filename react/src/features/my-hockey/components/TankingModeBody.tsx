@@ -1,6 +1,6 @@
+import { Link } from 'react-router-dom';
 import { DRAFT_LOTTERY_SECTION_ID } from '@/lib/homeSections';
-import { focusInPlace } from '@/lib/focusInPlace';
-import { APP_BAR_GAP_PX, findStickyAppBarBottom } from '@/lib/holdInView';
+import { APP_PATHS } from '@/lib/appRoutes';
 import type { LotterySpot } from '@/features/my-hockey/utils/favoriteTeamCard';
 import TopProspects from '@/features/my-hockey/components/TopProspects';
 import YoungCore from '@/features/my-hockey/components/YoungCore';
@@ -18,32 +18,9 @@ export interface TankingModeBodyProps {
 }
 
 /**
- * Scrolls the home page so its draft lottery board starts just below the
- * sticky app bar (smoothly, unless the fan prefers reduced motion), then
- * moves focus to the board.
- */
-function scrollToDraftLottery() {
-  const board = document.getElementById(DRAFT_LOTTERY_SECTION_ID);
-  if (!board) return;
-  const prefersReducedMotion = window.matchMedia(
-    '(prefers-reduced-motion: reduce)',
-  ).matches;
-  const boardTop =
-    board.getBoundingClientRect().top +
-    window.scrollY -
-    findStickyAppBarBottom() -
-    APP_BAR_GAP_PX;
-  window.scrollTo({
-    top: boardTop,
-    behavior: prefersReducedMotion ? 'instant' : 'smooth',
-  });
-  focusInPlace(board);
-}
-
-/**
  * Tanking mode's body on the favorite team card: the team's draft lottery
- * spot and its odds at the first pick, with a link down to the home lottery
- * board, then the team's top prospects and its young core.
+ * spot and its odds at the first pick, with a link to the lottery board on
+ * the Leagues page, then the team's top prospects and its young core.
  */
 export default function TankingModeBody({
   triCode,
@@ -75,13 +52,15 @@ export default function TankingModeBody({
         ) : (
           <p className={styles.lotteryText}>Not in the lottery right now</p>
         )}
-        <button
-          type="button"
+        <Link
+          to={{
+            pathname: APP_PATHS.leagues,
+            hash: DRAFT_LOTTERY_SECTION_ID,
+          }}
           className={styles.lotteryLink}
-          onClick={scrollToDraftLottery}
         >
-          Lottery board ↓
-        </button>
+          Lottery board →
+        </Link>
       </div>
       <TopProspects triCode={triCode} />
       <YoungCore triCode={triCode} teamId={teamId} ageDate={youngCoreAgeDate} />

@@ -1,8 +1,6 @@
 import { ReactNode, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import LeagueToggle from '@/components/LeagueToggle';
 import { useLeague } from '@/lib/LeagueContext';
-import SeasonSelector from '@/components/SeasonSelector';
 import ShareButton from '@/components/ShareButton';
 import AccountCorner from '@/components/AccountCorner';
 import HeaderSearchBox from '@/components/HeaderSearchBox';
@@ -10,12 +8,10 @@ import MobileSearchOverlay from '@/components/MobileSearchOverlay';
 import ThemeToggle from '@/components/ThemeToggle';
 import {
   BackIcon,
-  BarChartIcon,
-  CalendarIcon,
   HomeIcon,
+  LeaguesIcon,
   SearchIcon,
   StickPuckIcon,
-  UsersIcon,
 } from '@/components/PageHeaderIcons';
 import {
   normalizeNavPath,
@@ -26,13 +22,11 @@ import { useMobileSearchOverlay } from '@/components/useMobileSearchOverlay';
 import { useNavSystemBarColor } from '@/components/useNavSystemBarColor';
 import styles from '@/components/PageHeader.module.css';
 import { joinClassNames } from '@/lib/joinClassNames';
-import { APP_PATHS } from '@/lib/appRoutes';
+import { APP_PATHS, isPathInSection } from '@/lib/appRoutes';
 
 const NAV_ITEMS = [
-  { label: 'Home', path: '/', icon: <HomeIcon /> },
-  { label: 'Schedule', path: APP_PATHS.schedule, icon: <CalendarIcon /> },
-  { label: 'Standings', path: APP_PATHS.standings, icon: <BarChartIcon /> },
-  { label: 'Team List', path: APP_PATHS.teamList, icon: <UsersIcon /> },
+  { label: 'Home', path: APP_PATHS.home, icon: <HomeIcon /> },
+  { label: 'Leagues', path: APP_PATHS.leagues, icon: <LeaguesIcon /> },
   { label: 'Rink Quest', path: '/board-game', icon: <StickPuckIcon /> },
 ];
 /** Rink Quest plays with NHL teams, so every other league's view leaves it out. */
@@ -64,9 +58,10 @@ export interface PageHeaderProps {
 
 /**
  * Global header rendered at the top of every page: brand, back button on team
- * and game pages, desktop search, NHL/AHL toggle, season selector, the phone-only share
- * button, primary navigation (a glass top bar on desktop, a bottom bar on
- * phones), the account corner, and the phone search overlay.
+ * and game pages, desktop search, the phone-only share button, primary
+ * navigation to Home, Leagues and Rink Quest (a glass top bar on desktop, a
+ * bottom bar on phones), the account corner, and the phone search overlay.
+ * The league and season are picked on the Leagues page (HOME-HUB-03).
  */
 export default function PageHeader({
   corner = <AccountCorner />,
@@ -132,12 +127,6 @@ export default function PageHeader({
             <div className={styles['nav-mobile-back']}>
               {isSubPage && <HeaderBackButton onClick={handleBack} />}
             </div>
-            <div className={styles['nav-league-toggle']}>
-              <LeagueToggle />
-            </div>
-            <div className={styles['nav-season-selector']}>
-              <SeasonSelector className="page-header-select" />
-            </div>
             <div className={styles['nav-secondary-utility']}>
               {isShareablePage && <ShareButton />}
               {corner && <div className={styles['nav-corner']}>{corner}</div>}
@@ -150,10 +139,12 @@ export default function PageHeader({
                   to={path}
                   className={joinClassNames(
                     styles['nav-btn'],
-                    activePath === path && styles['active-page'],
+                    isPathInSection(activePath, path) && styles['active-page'],
                   )}
                   aria-label={label}
-                  aria-current={activePath === path ? 'page' : undefined}
+                  aria-current={
+                    isPathInSection(activePath, path) ? 'page' : undefined
+                  }
                 >
                   <span className={styles['nav-btn__label']}>{label}</span>
                   <span className={styles['nav-btn__icon']}>{icon}</span>
@@ -187,7 +178,9 @@ export default function PageHeader({
               'ds-bottom-nav-item',
               styles['mobile-nav-item'],
             )}
-            aria-current={activePath === path ? 'page' : undefined}
+            aria-current={
+              isPathInSection(activePath, path) ? 'page' : undefined
+            }
           >
             <span
               className={joinClassNames(

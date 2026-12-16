@@ -64,16 +64,6 @@
   justify-content: flex-end;
 }
 
-.nav-season-selector {
-  position: relative;
-  z-index: var(--ds-layer-raised);
-}
-
-.nav-league-toggle {
-  flex: 0 0 auto;
-  margin-right: var(--ds-space-2);
-}
-
 .nav-brand {
   flex: 0 0 auto;
   margin-right: var(--ds-space-1);
@@ -240,12 +230,6 @@
   justify-content: center;
 }
 
-@media (min-width: 1001px) and (max-width: 1300px) {
-  .nav-search-col {
-    display: none;
-  }
-}
-
 @media (min-width: 577px) and (max-width: 1000px) {
   .nav-search-col {
     display: none;
@@ -275,8 +259,7 @@
   }
 }
 
-/* Small tablets: the icon pills, league toggle, season pill, and account
-   controls fill the bar, so the brand (the only visible item in .nav-left at
+/* Small tablets: the icon pills and account controls fill the bar, so the brand (the only visible item in .nav-left at
    this width) gives way and the spacing tightens. */
 @media (min-width: 577px) and (max-width: 759px) {
   .nav-left {
@@ -353,8 +336,8 @@
 
 @media (max-width: 576px) {
   /*
-   * MD3 small top app bar: leading back action, trailing season
-   * selector and account controls (no title; pages carry their own
+   * MD3 small top app bar: leading back action, trailing share and
+   * account controls (no title; pages carry their own
    * headings). Stays sticky at the top like the desktop header; destinations
    * move to the bottom navigation bar.
    */
@@ -366,8 +349,7 @@
     display: block;
     width: 100%;
     /* Grid item of .nav-bar: without this it grows to its min-content, so a
-       crowded app bar (back button + account controls) widens the page
-       instead of shrinking the season selector. */
+       crowded app bar (back button + account controls) widens the page. */
     min-width: 0;
     margin: 0;
     padding: 0 var(--ds-space-1);
@@ -379,7 +361,7 @@
     display: none;
   }
 
-  /* Back button, season selector, share, bell, and avatar share the row with even
+  /* Back button, share, bell, and avatar share the row with even
      space between and around them. */
   .nav-secondary-row {
     display: flex;
@@ -399,16 +381,6 @@
 
   .nav-mobile-back:empty {
     display: none;
-  }
-
-  /* Both pills keep their full text ("PWHL", "2026–27"); the row's free
-     space absorbs the second pill. */
-  .nav-season-selector {
-    flex: 0 0 auto;
-  }
-
-  .nav-league-toggle {
-    margin-right: 0;
   }
 
   /* Flattened so each account control is its own evenly spaced item. */
@@ -579,8 +551,7 @@
     background-color: var(--ds-color-selection);
     color: var(--ds-color-on-selection);
     box-shadow: var(--ds-elevation-2);
-    /* The nav owns its open season listbox; this button only needs to float
-       above page content and must remain below that chrome. */
+    /* Floats above page content and stays below the app chrome. */
     z-index: 90;
     cursor: pointer;
     transition: transform var(--ds-motion-duration-short)

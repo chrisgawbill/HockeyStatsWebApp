@@ -11,6 +11,15 @@ export const APP_PATHS = {
   teamList: '/leagues/teams',
 } as const;
 
+/**
+ * True when `path` is the nav destination `sectionPath` or a page inside it
+ * (`/leagues/standings` is inside `/leagues`); Home matches only itself.
+ */
+export function isPathInSection(path: string, sectionPath: string): boolean {
+  if (sectionPath === APP_PATHS.home) return path === APP_PATHS.home;
+  return path === sectionPath || path.startsWith(`${sectionPath}/`);
+}
+
 /** One link in a pill row: the label shown and the page it opens. */
 export interface PageLink {
   label: string;
