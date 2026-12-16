@@ -2,7 +2,7 @@
 
 Delivery rules: [development workflow](../agent-development.md).
 
-**Status:** ACTIVE
+**Status:** DONE (Product Owner closure 2026-12-16 after merge as e318fa5, #167; Spotter NOT RUN)
 
 **Goal:** On home, expanding or collapsing part of the favorite team card
 keeps the screen on what the fan tapped, with quick, smooth motion; the page
@@ -170,10 +170,13 @@ unit tests for the helper.
   delivery environment.
 - Product Owner acceptance: accepted 2026-12-15 ("Accepted, merge"), merged
   without a Spotter run.
+- Product Owner closure: 2026-12-16, DONE without Spotter; a separate
+  Spotter ticket will run the browser specs later.
 
 **Follow-ups:** inline style declarations remain outside the team page
 (board game shot meter, game flow chart, diagnostics bars); not in this
 ticket's scope.
 
 **Release follow-ups:** Run `favorite-team-card`, `team-page-sections` and
-`team-page-injuries` in Spotter before release (owner: Product Owner).
+`team-page-injuries` in Spotter before release, in a separate Spotter
+ticket (owner: Product Owner).
