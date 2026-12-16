@@ -2,8 +2,9 @@
 
 Delivery rules: [development workflow](../agent-development.md).
 
-**Status:** ACTIVE (started by the Product Owner 2026-12-16, "Let's start
-the front-end tickets"; split approved in [HOME-HUB-01](HOME-HUB-01.md)).
+**Status:** ACTIVE (started by the Product Owner 2026-12-16; split approved
+in [HOME-HUB-01](HOME-HUB-01.md)). Screenshots approved and merged
+2026-12-16; DONE waits on a Spotter run of `leagues-page` (Spotter NOT RUN).
 
 **How the work is built (Product Owner, 2026-12-16):**
 
@@ -140,6 +141,8 @@ season carry-over; existing specs that open `/schedule`, `/standings` or
   and dark, sent to the Product Owner for the checkpoint (synthetic
   data; team logos blocked by the network).
 - Spotter: NOT RUN (no Spotter command or service reachable here).
-- Product Owner screenshot checkpoint: pending.
+- Product Owner screenshot checkpoint: approved 2026-12-16 ("the HOME-HUB-02
+  screenshots are fine"), with the OK to merge.
 
-**Release follow-ups:** none yet.
+**Release follow-ups:** run `qa/leagues-page.spec.mjs` in Spotter (owner:
+Product Owner).
