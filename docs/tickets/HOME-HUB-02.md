@@ -2,8 +2,9 @@
 
 Delivery rules: [development workflow](../agent-development.md).
 
-**Status:** IDEA (split approved by the Product Owner 2026-12-16 in
-[HOME-HUB-01](HOME-HUB-01.md); not started).
+**Status:** ACTIVE (started by the Product Owner 2026-12-16; split approved
+in [HOME-HUB-01](HOME-HUB-01.md)). Screenshots approved and merged
+2026-12-16; DONE waits on a Spotter run of `leagues-page` (Spotter NOT RUN).
 
 **How the work is built (Product Owner, 2026-12-16):**
 
@@ -59,6 +60,15 @@ light and dark, before merge (pill row and page order).
   header keeps its toggle, picker and nav items until HOME-HUB-03. This
   ticket only points the existing Schedule, Standings and Team List nav
   items at their new paths, so their active highlight still works.
+- 2026-12-16, PM: old addresses redirect in one gate above the league and
+  season providers (`app/RedirectGate`), not as routes. As routes, the
+  providers' `?league=`/`?season=` upkeep wrote the old path back while the
+  redirect ran, so the address bounced between old and new.
+- 2026-12-16, PM: on the Leagues page the league picker and season picker
+  use the page's surface style, not the header's glass style (the phone
+  `LeagueToggle` takes a host `className`).
+- 2026-12-16, PM: redirects match old paths the way the router does,
+  ignoring letter case and a trailing slash (`/teamlist` still works).
 
 **Scope:**
 
@@ -114,6 +124,25 @@ replace, unknown sub-path); `react/qa/leagues-page.spec.mjs` with
 season carry-over; existing specs that open `/schedule`, `/standings` or
 `/teamList` still pass (they now go through the redirect).
 
-**Evidence:** none yet.
+**Evidence (branch `feature/leagues-page`, from main 0159663):**
 
-**Release follow-ups:** none yet.
+- Repo checks (`react/`): `pnpm tsc` PASS; `pnpm test` PASS (96 files, 585
+  tests, including new `appRoutes` tests); `pnpm format:check` PASS;
+  `pnpm build` PASS; `pnpm test:coverage` PASS (statements 90.8%).
+- `qa/leagues-page.spec.mjs` (5 "HOME-HUB-02 Verify:" tests) in a local
+  Playwright stand-in for Spotter (synthetic AHL league data served for
+  every API call, external images blocked, phone 390 and desktop 1280):
+  10 of 10 PASS, twice.
+- Existing specs over the moved routes (`league-toggle`, `pwhl-league`,
+  `journeys`, `home-loading`), desktop, same stand-in, against this branch
+  and main: the same 7 pass and 15 fail on both (failures come from the
+  stand-in's data, not Spotter's recordings); none fails only on the branch.
+- Screenshots of `/leagues` and `/leagues/standings` at 375 and 1280, light
+  and dark, sent to the Product Owner for the checkpoint (synthetic
+  data; team logos blocked by the network).
+- Spotter: NOT RUN (no Spotter command or service reachable here).
+- Product Owner screenshot checkpoint: approved 2026-12-16 ("the HOME-HUB-02
+  screenshots are fine"), with the OK to merge.
+
+**Release follow-ups:** run `qa/leagues-page.spec.mjs` in Spotter (owner:
+Product Owner).

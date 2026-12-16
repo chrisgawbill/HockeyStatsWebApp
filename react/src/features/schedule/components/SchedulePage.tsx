@@ -34,6 +34,8 @@ import { parseLocalDate } from '@/lib/dateFormat';
 import { getGamePath } from '@/lib/gamePath';
 import { useLeague } from '@/lib/LeagueContext';
 import { getTeamList } from '@/lib/teamListData';
+import { APP_PATHS } from '@/lib/appRoutes';
+import LeaguePagesNav from '@/components/LeaguePagesNav';
 
 /**
  * Schedule route. Reads the whole season from ScheduleContext and renders one of
@@ -151,14 +153,14 @@ function SchedulePage() {
    * view/date.
    */
   const goToGameDetails = (game: ScheduledGame) => {
-    const backPath = `/schedule?view=${viewParam}&date=${formatDateParam(effectiveDate)}`;
+    const backPath = `${APP_PATHS.schedule}?view=${viewParam}&date=${formatDateParam(effectiveDate)}`;
     navigate(
       getGamePath({ ...game, startTime: game.gameTime }, new Date(), league),
       {
         state: {
           sourcePath: backPath,
           fallbackPath: backPath,
-          activeNavPath: '/schedule',
+          activeNavPath: APP_PATHS.schedule,
         },
       },
     );
@@ -174,6 +176,7 @@ function SchedulePage() {
       <PageHeader />
       <main className={`${styles['schedule-page']} ds-container`}>
         <h1 className="ds-visually-hidden">Schedule</h1>
+        <LeaguePagesNav className={styles['schedule-page-pills']} />
         {loadingListOfGamesData ? (
           <LoadingState label="Loading schedule" fullPage />
         ) : errorListOfGamesData ? (

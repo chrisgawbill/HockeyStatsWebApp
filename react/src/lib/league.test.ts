@@ -58,11 +58,13 @@ describe('league', () => {
   });
 
   it('stays on pages that exist in the other league and leaves the rest', () => {
-    expect(getLeagueSwitchPath('/standings', 'ahl')).toBeNull();
+    expect(getLeagueSwitchPath('/leagues/standings', 'ahl')).toBeNull();
     expect(getLeagueSwitchPath('/team/TOR', 'ahl')).toBeNull();
-    expect(getLeagueSwitchPath('/team/BUF', 'ahl')).toBe('/teamList');
-    expect(getLeagueSwitchPath('/team/LAV', 'nhl')).toBe('/teamList');
-    expect(getLeagueSwitchPath('/game/2026020001', 'ahl')).toBe('/schedule');
+    expect(getLeagueSwitchPath('/team/BUF', 'ahl')).toBe('/leagues/teams');
+    expect(getLeagueSwitchPath('/team/LAV', 'nhl')).toBe('/leagues/teams');
+    expect(getLeagueSwitchPath('/game/2026020001', 'ahl')).toBe(
+      '/leagues/schedule',
+    );
     expect(getLeagueSwitchPath('/compare', 'ahl')).toBe('/');
     expect(getLeagueSwitchPath('/compare', 'nhl')).toBeNull();
   });
@@ -92,11 +94,12 @@ describe('league', () => {
   it('moves a visitor off pages the PWHL does not have', () => {
     for (const nextLeague of ['pwhl', 'ahl', 'nhl'] as const) {
       expect(getLeagueSwitchPath('/game/1', nextLeague), nextLeague).toBe(
-        '/schedule',
+        '/leagues/schedule',
       );
-      expect(getLeagueSwitchPath('/standings', nextLeague), nextLeague).toBe(
-        null,
-      );
+      expect(
+        getLeagueSwitchPath('/leagues/standings', nextLeague),
+        nextLeague,
+      ).toBe(null);
     }
     expect(getLeagueSwitchPath('/compare', 'pwhl')).toBe('/');
     expect(getLeagueSwitchPath('/board-game', 'pwhl')).toBe('/');
@@ -106,8 +109,8 @@ describe('league', () => {
 
   it('keeps a team page only when the PWHL list has the tri-code', () => {
     expect(getLeagueSwitchPath('/team/TOR', 'pwhl')).toBeNull();
-    expect(getLeagueSwitchPath('/team/BUF', 'pwhl')).toBe('/teamList');
-    expect(getLeagueSwitchPath('/team/NY', 'nhl')).toBe('/teamList');
+    expect(getLeagueSwitchPath('/team/BUF', 'pwhl')).toBe('/leagues/teams');
+    expect(getLeagueSwitchPath('/team/NY', 'nhl')).toBe('/leagues/teams');
     expect(getLeagueSwitchPath('/team/TOR', 'nhl')).toBeNull();
   });
 });

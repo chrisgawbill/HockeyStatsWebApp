@@ -1,0 +1,63 @@
+import { describe, expect, it } from 'vitest';
+import {
+  APP_PATHS,
+  LEAGUE_PAGE_LINKS,
+  LEGACY_PATH_REDIRECTS,
+  buildRedirectTarget,
+  getRedirectPath,
+} from '@/lib/appRoutes';
+
+describe('appRoutes', () => {
+  it('HOME-HUB-02: sends each old page path to its page under /leagues', () => {
+    expect(LEGACY_PATH_REDIRECTS).toEqual({
+      '/schedule': '/leagues/schedule',
+      '/standings': '/leagues/standings',
+      '/teamList': '/leagues/teams',
+    });
+  });
+
+  it('HOME-HUB-02: lists the Leagues pills in order, each under /leagues', () => {
+    expect(LEAGUE_PAGE_LINKS.map(({ label }) => label)).toEqual([
+      'Schedule',
+      'Standings',
+      'Team list',
+    ]);
+    for (const { path } of LEAGUE_PAGE_LINKS) {
+      expect(path.startsWith(`${APP_PATHS.leagues}/`)).toBe(true);
+    }
+  });
+
+  it('HOME-HUB-02: keeps the query and hash when redirecting', () => {
+    expect(
+      buildRedirectTarget(APP_PATHS.schedule, {
+        search: '?league=ahl&season=20252026&view=week',
+        hash: '#top',
+      }),
+    ).toEqual({
+      pathname: '/leagues/schedule',
+      search: '?league=ahl&season=20252026&view=week',
+      hash: '#top',
+    });
+    expect(
+      buildRedirectTarget(APP_PATHS.leagues, { search: '', hash: '' }),
+    ).toEqual({ pathname: '/leagues', search: '', hash: '' });
+  });
+
+  it('HOME-HUB-02: redirects old and unknown league addresses, and nothing else', () => {
+    expect(getRedirectPath('/schedule')).toBe('/leagues/schedule');
+    expect(getRedirectPath('/teamList/')).toBe('/leagues/teams');
+    expect(getRedirectPath('/TEAMLIST')).toBe('/leagues/teams');
+    expect(getRedirectPath('/leagues/nothing-here')).toBe('/leagues');
+    for (const path of [
+      '/',
+      '/leagues',
+      '/leagues/',
+      '/leagues/standings',
+      '/Leagues/Standings',
+      '/team/TOR',
+      '/schedule-x',
+    ]) {
+      expect(getRedirectPath(path), path).toBeNull();
+    }
+  });
+});

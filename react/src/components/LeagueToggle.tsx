@@ -7,6 +7,11 @@ import { League, getLeagueSwitchPath } from '@/lib/league';
 
 const PHONE_QUERY = '(max-width: 576px)';
 
+export interface LeagueToggleProps {
+  /** Host class for the phone listbox; defaults to the header's glass style. */
+  className?: string;
+}
+
 const LEAGUE_OPTIONS: { label: string; value: League }[] = [
   { label: 'NHL', value: 'nhl' },
   { label: 'AHL', value: 'ahl' },
@@ -19,7 +24,9 @@ const LEAGUE_OPTIONS: { label: string; value: League }[] = [
  * other league. Phones get a compact listbox pill that matches the season pill;
  * wider screens get the sliding toggle. Only one of the two is rendered.
  */
-export default function LeagueToggle() {
+export default function LeagueToggle({
+  className = 'page-header-select',
+}: LeagueToggleProps = {}) {
   const { league, setLeague } = useLeague();
   const { pathname } = useLocation();
   const isPhone = useMediaQuery(PHONE_QUERY);
@@ -39,7 +46,7 @@ export default function LeagueToggle() {
         options={LEAGUE_OPTIONS}
         value={league}
         onChange={switchLeague}
-        className="page-header-select"
+        className={className}
       />
     );
   }

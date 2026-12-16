@@ -33,6 +33,7 @@ import { useTeamSectionNav } from '@/features/teams/hooks/useTeamSectionNav';
 import { buildTeamForm } from '@/lib/teamForm';
 import { buildTeamDna } from '@/lib/teamDna';
 import { joinClassNames } from '@/lib/joinClassNames';
+import { APP_PATHS } from '@/lib/appRoutes';
 
 const FALLBACK_PRIMARY_COLOR = '#1B4F8A';
 
@@ -99,7 +100,7 @@ export default function TeamPage() {
   const { listOfTeamsData } = useListOfTeamsData();
   const { theme } = useTheme();
   const teamActiveNavPath =
-    routeState?.activeNavPath ?? routeState?.sourcePath ?? '/teamList';
+    routeState?.activeNavPath ?? routeState?.sourcePath ?? APP_PATHS.teamList;
   const teamEntry = getTeamList(league).find(
     (entry) => entry.triCode === triCode,
   );

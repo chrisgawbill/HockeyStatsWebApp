@@ -460,3 +460,7 @@
     transition: none;
   }
 }
+
+.schedule-page-pills {
+  margin-block: var(--ds-space-3);
+}

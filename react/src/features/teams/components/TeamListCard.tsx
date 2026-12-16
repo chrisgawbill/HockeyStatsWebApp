@@ -10,6 +10,7 @@ import {
 import styles from '@/features/teams/components/TeamList.module.css';
 import { getTeamLogoUrl } from '@/lib/teamLogo';
 import { useLeague } from '@/lib/LeagueContext';
+import { APP_PATHS } from '@/lib/appRoutes';
 
 /** One team's card on the team list: logo, record, points, win %, and goals per game. */
 export default function TeamListCard({
@@ -28,7 +29,10 @@ export default function TeamListCard({
   return (
     <Link
       to={`/team/${triCode}`}
-      state={{ sourcePath: '/teamList', fallbackPath: '/teamList' }}
+      state={{
+        sourcePath: APP_PATHS.teamList,
+        fallbackPath: APP_PATHS.teamList,
+      }}
       className={styles['team-card']}
     >
       <div className={styles['team-card__top']}>

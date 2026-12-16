@@ -1,5 +1,6 @@
 import styles from '@/components/QuickLinks.module.css';
 import { Link } from 'react-router-dom';
+import { APP_PATHS } from '@/lib/appRoutes';
 
 /** Home-page shortcut buttons to the main sections. */
 export default function QuickLinks() {
@@ -10,14 +11,14 @@ export default function QuickLinks() {
       </div>
       <div className="ds-grid">
         <div>
-          <Link to="/teamList">
+          <Link to={APP_PATHS.teamList}>
             <button className={`ds-button ${styles['quick-links-btn']}`}>
               Teams List
             </button>
           </Link>
         </div>
         <div>
-          <Link to="/standings">
+          <Link to={APP_PATHS.standings}>
             <button className={`ds-button ${styles['quick-links-btn']}`}>
               Standings
             </button>

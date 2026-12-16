@@ -9,6 +9,7 @@ import {
   ClinchStatus,
   getClinchStatus,
 } from '@/features/standings/utils/clinchStatus';
+import { APP_PATHS } from '@/lib/appRoutes';
 
 type SortKey = 'PLACE' | 'TEAM' | 'RECORD' | 'POINTS' | 'POINTSPERCENTAGE';
 type SortState = { key: SortKey; direction: 'ascending' | 'descending' };
@@ -92,7 +93,8 @@ export default function LandingPageStandingsTable({
   const location = useLocation();
   const isDivision = standingFormat === 'Division';
   const [sort, setSort] = React.useState<SortState | null>(null);
-  const standingsSourcePath = location.pathname === '/' ? '/' : '/standings';
+  const standingsSourcePath =
+    location.pathname === '/' ? '/' : APP_PATHS.standings;
 
   const goToTeam = (team: StandingsTeam) =>
     navigate(`/team/${team.id}`, {
