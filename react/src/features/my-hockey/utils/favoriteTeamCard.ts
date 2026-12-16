@@ -4,11 +4,19 @@ import type {
   TeamPlayoffOdds,
 } from '@/features/my-hockey/api/playoffOddsApi';
 import { sortByFanTier } from '@/lib/favoriteCategory';
+import type { League } from '@/lib/league';
+import type {
+  LeagueCardConfig,
+  LeagueCardSections,
+} from '@/lib/leagueCardConfig';
 import {
   describeSeriesScore,
+  hasStartedPlayoffs,
   type PlayoffSeriesScore,
+  type SeriesGame,
 } from '@/lib/playoffSeries';
-import type { TeamCardMode } from '@/lib/teamCardMode';
+import { getTeamCardMode, type TeamCardMode } from '@/lib/teamCardMode';
+import { hasPlayoffGames, type SeasonScheduleGame } from '@/lib/teamOffSeason';
 import { getClinchStatus } from '@/features/standings/utils/clinchStatus';
 import {
   formatOddsPercent,
@@ -30,36 +38,67 @@ function findEarliestFavorite(favorites: FavoriteTeam[]): FavoriteTeam | null {
 }
 
 /**
- * The NHL favorite the home team card follows: the one marked primary, else
- * the earliest Diehard, else the earliest favorite; null without NHL
- * favorites.
+ * The league's favorite the card opens first: the one marked primary, else
+ * the earliest Diehard, else the earliest favorite; null without a favorite
+ * in that league.
  */
 export function selectPrimaryTeam(
   favorites: FavoriteTeam[],
+  league: League,
 ): FavoriteTeam | null {
-  const nhlFavorites = favorites.filter((team) => team.league === 'nhl');
+  const leagueFavorites = favorites.filter((team) => team.league === league);
   return (
-    nhlFavorites.find((team) => team.isPrimary) ??
+    leagueFavorites.find((team) => team.isPrimary) ??
     findEarliestFavorite(
-      nhlFavorites.filter((team) => team.tier === 'diehard'),
+      leagueFavorites.filter((team) => team.tier === 'diehard'),
     ) ??
-    findEarliestFavorite(nhlFavorites)
+    findEarliestFavorite(leagueFavorites)
   );
 }
 
 /**
- * The NHL favorite the slim strip under the card follows: the next one after
- * the primary in tier order, the earliest favorite first within a tier; null
- * with fewer than two NHL favorites.
+ * The league's favorites in accordion order, at most the config's team
+ * limit: the primary first when the league has one, then the rest by tier,
+ * the earliest favorite first within a tier.
  */
-export function selectSecondTeam(
+export function selectCardTeams(
   favorites: FavoriteTeam[],
-): FavoriteTeam | null {
-  const primaryTeam = selectPrimaryTeam(favorites);
+  { league, hasPrimary, teamLimit }: LeagueCardConfig,
+): FavoriteTeam[] {
+  const primaryTeam = hasPrimary ? selectPrimaryTeam(favorites, league) : null;
   const otherTeams = favorites.filter(
-    (team) => team.league === 'nhl' && team !== primaryTeam,
+    (team) => team.league === league && team !== primaryTeam,
   );
-  return sortByFanTier([...otherTeams].sort(compareSince))[0] ?? null;
+  const orderedTeams = sortByFanTier([...otherTeams].sort(compareSince));
+  return (primaryTeam ? [primaryTeam, ...orderedTeams] : orderedTeams).slice(
+    0,
+    teamLimit,
+  );
+}
+
+export interface CardModeFacts {
+  /** Simulated playoff odds, 0-100; null when there are none. */
+  playoffOdds: number | null;
+  isEliminated: boolean;
+  /** The team's schedule. */
+  games: (SeasonScheduleGame & SeriesGame)[];
+}
+
+/**
+ * The card's mode as the league's sections allow it: without playoff odds
+ * there is no playoff or tanking mode from odds, and without series mode
+ * the playoffs never switch the card to it.
+ */
+export function findCardMode(
+  sections: LeagueCardSections,
+  { playoffOdds, isEliminated, games }: CardModeFacts,
+): TeamCardMode {
+  return getTeamCardMode({
+    playoffOdds: sections.playoffOdds ? playoffOdds : null,
+    isEliminated,
+    hasPlayoffGames: hasPlayoffGames(games),
+    hasStartedPlayoffs: sections.playoffSeries && hasStartedPlayoffs(games),
+  });
 }
 
 /** The indicator the NHL standings give a team eliminated from the playoffs. */
@@ -202,7 +241,7 @@ export interface StripStatFacts {
 }
 
 /**
- * The one stat on the second team's strip: the series score once the team
+ * The one stat on a collapsed team's strip: the series score once the team
  * is in the playoffs, else its playoff odds in playoff mode or its lottery
  * spot in tanking mode; null when there is none to show.
  */

@@ -30,6 +30,11 @@ the team's colors without being loud.
 - **Second card:** a user with a second NHL favorite gets a slim strip for
   it under the main card: logo, record, a mode tag ("Playoff race" or
   "Lottery") and one stat, in that team's own colors (first release).
+- **Up to three teams per league (TEAMCARD-17):** the league's favorites
+  form one accordion, the primary open and a slim strip per other team in
+  tier order. One card component serves every league; `lib/leagueCardConfig.ts`
+  sets each league's team limit, primary and sections (only the NHL is
+  switched on).
 - **Always shown:** team logo badge, team name, record (W-L-OTL, points) and
   league rank, and the next game (linked through `lib/gamePath.ts`, like the
   Up next rows).

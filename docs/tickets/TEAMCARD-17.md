@@ -2,7 +2,9 @@
 
 Delivery rules: [development workflow](../agent-development.md).
 
-**Status:** IDEA (split approved in [HOME-HUB-01](HOME-HUB-01.md), item 3).
+**Status:** ACTIVE (started by the Product Owner 2026-12-16 after HOME-HUB-03
+merged; built on `feature/teamcard-league-config`; waits on screenshot
+approval and merge).
 
 **How the work is built (Product Owner, 2026-12-16):**
 
@@ -43,6 +45,22 @@ screenshots confirm it.
   PWHL cards use the same card; one primary per league; at most 3 teams per
   league; one accordion per league, each league's primary open, the others
   as slim strips.
+- 2026-12-16, PM: the config lives in `lib/leagueCardConfig.ts`
+  (`getLeagueCardConfig`, `FAVORITE_TEAM_LIMIT` = 3) with an `injuries`
+  section as well; the AHL and PWHL entries exist, switched off, with every
+  section off.
+- 2026-12-16, PM: the card is rendered with the shown league
+  (`<FavoriteTeamCard league={league} />`) and reads that league's
+  standings context. The team schedule (`fetchTeamGames`), playoff odds,
+  prospects, young core and injuries APIs are NHL only, so switching the AHL
+  or PWHL on needs league-aware fetches and team colors first (their lists
+  store none; a team without colors gets no card). That is follow-up work,
+  not this ticket.
+- 2026-12-16, PM: slot regions are named "Your team", "Your second team",
+  "Your third team"; the team order lives in `selectCardTeams`
+  (`selectSecondTeam` is gone); `findCardMode` applies the sections to the
+  mode; `hooks/useListedCardTeam.ts` replaces the team lookup and color
+  scheme the full card and the strip each did.
 
 **Scope:**
 
@@ -77,6 +95,26 @@ screenshots confirm it.
 third team; before/after screenshots (375 and 1280, light and dark) with no
 pixel difference for two teams.
 
-**Evidence:** none yet.
+**Evidence (2026-12-16, branch `feature/teamcard-league-config`):**
+
+- `pnpm tsc`, `pnpm test` and `pnpm test:coverage` (593 tests),
+  `pnpm format:check` and `pnpm build` pass. New unit tests:
+  `lib/leagueCardConfig.test.ts`; `selectCardTeams` and `findCardMode` in
+  `utils/favoriteTeamCard.test.ts`.
+- `qa/favorite-team-card.spec.mjs` gains "TEAMCARD-17 Verify: a third
+  favorite shows as a second strip in tier order, and tapping it opens it
+  and collapses the others" and "TEAMCARD-17 Verify: a favorite past the
+  three-team limit stays off the card".
+- Browser specs run locally against a stand-in for Spotter (fixed clock,
+  synthetic data, the spec's own account and API routes; phone 390x844 and
+  desktop 1280x900). `favorite-team-card`, `home-loading`, `journeys` and
+  `leagues-page`: main 230 passed, 8 failed; this branch 235 passed, 7
+  failed. Every favorite-card test passes here, the new ones and the
+  TEAMCARD-15/16 ones included. The 7 `home-loading` failures are the same
+  on main and come from the stand-in's data. Spotter itself was not run;
+  DONE waits on a Spotter run.
+- Screenshots of the two-team card at 375 and 1280, light and dark, on main
+  and on this branch: 0 pixels differ in all four. Three-team screenshots
+  (375 and 1280, light and dark) went to the Product Owner with the PR.
 
 **Release follow-ups:** none yet.

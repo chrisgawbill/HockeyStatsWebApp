@@ -37,13 +37,10 @@ export default function LandingPage() {
             <p>Track the teams, leaders, and stories shaping the season.</p>
           </div>
         </header>
-        {/* Favorites and the draft lottery are NHL only for now. */}
-        {league === 'nhl' && (
-          <>
-            <FavoriteTeamCard />
-            <UpNextStrip />
-          </>
-        )}
+        {/* The card reads the shown league's standings; its config decides
+            which leagues have cards. Up next and the lottery are NHL only. */}
+        <FavoriteTeamCard league={league} />
+        {league === 'nhl' && <UpNextStrip />}
         <div
           className={`ds-enter ${styles['landingPage-content']} ds-grid`}
           style={{ '--ds-stagger-index': 1 } as CSSProperties}

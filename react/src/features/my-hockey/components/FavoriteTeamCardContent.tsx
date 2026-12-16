@@ -1,12 +1,11 @@
-import { getTeamCardMode } from '@/lib/teamCardMode';
+import type { LeagueCardSections } from '@/lib/leagueCardConfig';
 import { findGameOne } from '@/lib/gameOneCountdown';
 import { isRegularSeasonGameId } from '@/lib/nhlGameId';
-import { hasStartedPlayoffs } from '@/lib/playoffSeries';
-import { hasPlayoffGames } from '@/lib/teamOffSeason';
 import type { FavoriteTeam } from '@/features/after-action-reports/types/afterActionReport';
 import { getClinchStatus } from '@/features/standings/utils/clinchStatus';
 import type { PlayoffOdds } from '@/features/my-hockey/api/playoffOddsApi';
 import {
+  findCardMode,
   findClinchScenario,
   findSettledPlayoffSpot,
   findTeamOddsEntry,
@@ -40,7 +39,9 @@ interface StandingsRow {
 
 export interface FavoriteTeamCardContentProps {
   team: FavoriteTeam;
-  /** The NHL team id. */
+  /** The parts of the card the team's league shows. */
+  sections: LeagueCardSections;
+  /** The league's team id. */
   teamId: number;
   teamName: string;
   standingsRow: StandingsRow | null;
@@ -83,6 +84,7 @@ function findRegularSeasonFirstDay(
  */
 export default function FavoriteTeamCardContent({
   team,
+  sections,
   teamId,
   teamName,
   standingsRow,
@@ -94,17 +96,18 @@ export default function FavoriteTeamCardContent({
   playoffOdds,
   lotterySpot,
 }: FavoriteTeamCardContentProps) {
-  const teamOdds = findTeamOddsEntry(playoffOdds, team.triCode);
-  const mode = getTeamCardMode({
+  const teamOdds = sections.playoffOdds
+    ? findTeamOddsEntry(playoffOdds, team.triCode)
+    : null;
+  const mode = findCardMode(sections, {
     playoffOdds: teamOdds?.playoffOdds ?? null,
     isEliminated,
-    hasPlayoffGames: hasPlayoffGames(games),
-    hasStartedPlayoffs: hasStartedPlayoffs(games),
+    games,
   });
   const series =
     mode === 'series' ? buildPlayoffSeriesCard(team.triCode, games) : null;
   const clinchScenario =
-    mode === 'playoff' && leagueGames
+    mode === 'playoff' && sections.clinch && leagueGames
       ? findClinchScenario({
           triCode: team.triCode,
           conferenceRows,
@@ -136,13 +139,18 @@ export default function FavoriteTeamCardContent({
           teamId={teamId}
           youngCoreAgeDate={findRegularSeasonFirstDay(leagueGames, games)}
           lotterySpot={lotterySpot}
+          sections={sections}
         />
       )}
       {mode === 'playoff' && (
         <PlayoffModeBody
           triCode={team.triCode}
           clinchScenario={clinchScenario}
-          clinchStatus={standingsRow ? getClinchStatus(standingsRow) : null}
+          clinchStatus={
+            sections.clinch && standingsRow
+              ? getClinchStatus(standingsRow)
+              : null
+          }
           gameOne={findGameOne(games)}
           outlook={
             teamOdds && {
@@ -160,7 +168,7 @@ export default function FavoriteTeamCardContent({
           now={new Date(loadedAt)}
         />
       )}
-      <TeamInjuries triCode={team.triCode} />
+      {sections.injuries && <TeamInjuries triCode={team.triCode} />}
       {/* In series mode the series shows its own next game. */}
       {!series && (
         <FavoriteTeamNextGame

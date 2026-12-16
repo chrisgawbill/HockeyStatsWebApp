@@ -107,6 +107,19 @@ function resolveSecondary(
 }
 
 /**
+ * A listed team's brand colors, or null when its league's list stores none
+ * (the AHL and PWHL lists, for now).
+ */
+export function findTeamBrandColors(team: {
+  primary?: string;
+  secondary?: string;
+}): TeamBrandColors | null {
+  return team.primary
+    ? { primary: team.primary, secondary: team.secondary }
+    : null;
+}
+
+/**
  * Builds a team's MD3 colors for one theme with the stored primary as the
  * seed. Uses the fidelity scheme, which keeps the seed's own chroma, so black
  * or gray brand colors stay neutral. Stripe, badge and accents take the

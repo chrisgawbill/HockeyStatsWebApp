@@ -3070,6 +3070,111 @@ test.describe('second team strip', () => {
       });
     }
   }
+
+  // TEAMCARD-17: the accordion shows up to the league's team limit (3): the
+  // primary open, then a collapsed strip per other team in tier order.
+  /** Boston's schedule: a final, then a game ahead. */
+  const BOSTON_GAMES = [
+    scheduleGame(2026020392, '2026-12-10T00:00:00Z', 'BOS', 'CBJ', [3, 1]),
+    scheduleGame(2026020406, '2026-12-14T00:00:00Z', 'BOS', 'TBL'),
+  ];
+  const TAMPA_GAMES = [
+    scheduleGame(2026020393, '2026-12-10T00:00:00Z', 'TBL', 'DET', [2, 1]),
+    scheduleGame(2026020407, '2026-12-14T00:00:00Z', 'TBL', 'BOS'),
+  ];
+
+  /** Toronto (Diehard), Boston (Curious, the earliest) and Montréal (Fan). */
+  async function routeThreeFavorites(page, context, extraFavorites = []) {
+    await routeAccountApi(context, [
+      favoriteTeam('TOR', { tier: 'diehard' }),
+      favoriteTeam('BOS', {
+        tier: 'curious',
+        since: '2026-01-01T00:00:00.000Z',
+      }),
+      favoriteTeam('MTL'),
+      ...extraFavorites,
+    ]);
+    return routeHockeyApi(page, {
+      schedules: {
+        TOR: MID_SEASON_GAMES,
+        MTL: MONTREAL_GAMES,
+        BOS: BOSTON_GAMES,
+        TBL: TAMPA_GAMES,
+      },
+      odds: playoffOdds({ TOR: 60, MTL: 61.6, BOS: 55, TBL: 70 }),
+    });
+  }
+
+  signedInTest(
+    'TEAMCARD-17 Verify: a third favorite shows as a second strip in tier order, and tapping it opens it and collapses the others',
+    async ({ page, context }) => {
+      await routeThreeFavorites(page, context);
+      await openHome(page);
+
+      await expect(
+        cardHeading(page, 'Your team', 'Toronto Maple Leafs'),
+      ).toBeVisible();
+      const montrealButton = expandButton(
+        page,
+        'Your second team',
+        'Montréal Canadiens',
+      );
+      const bostonButton = expandButton(
+        page,
+        'Your third team',
+        'Boston Bruins',
+      );
+      await expect(montrealButton).toHaveAttribute('aria-expanded', 'false');
+      await expect(bostonButton).toHaveAttribute('aria-expanded', 'false');
+      // Tier order: the Fan above the Curious one, both under the primary.
+      const regionTop = async (name) =>
+        (await page.getByRole('region', { name }).boundingBox()).y;
+      expect(await regionTop('Your team')).toBeLessThan(
+        await regionTop('Your second team'),
+      );
+      expect(await regionTop('Your second team')).toBeLessThan(
+        await regionTop('Your third team'),
+      );
+
+      await bostonButton.click();
+      await expect(
+        cardHeading(page, 'Your third team', 'Boston Bruins'),
+      ).toBeVisible();
+      await expect(
+        expandButton(page, 'Your team', 'Toronto Maple Leafs'),
+      ).toHaveAttribute('aria-expanded', 'false');
+      await expect(montrealButton).toBeVisible();
+      await expect(
+        page.getByRole('heading', { level: 2 }).filter({
+          hasText: /Toronto Maple Leafs|Montréal Canadiens|Boston Bruins/,
+        }),
+      ).toHaveCount(1);
+    },
+  );
+
+  signedInTest(
+    'TEAMCARD-17 Verify: a favorite past the three-team limit stays off the card',
+    async ({ page, context }) => {
+      await routeThreeFavorites(page, context, [
+        favoriteTeam('TBL', {
+          tier: 'curious',
+          since: '2026-11-01T00:00:00.000Z',
+        }),
+      ]);
+      await openHome(page);
+      await expect(
+        expandButton(page, 'Your third team', 'Boston Bruins'),
+      ).toBeVisible();
+      // Three favorite regions, none of them Tampa Bay's.
+      const favoriteRegions = page.getByRole('region', {
+        name: /^Your (team|second team|third team|team \d+)$/,
+      });
+      await expect(favoriteRegions).toHaveCount(3);
+      await expect(
+        favoriteRegions.filter({ hasText: 'Tampa Bay Lightning' }),
+      ).toHaveCount(0);
+    },
+  );
 });
 
 // TEAMCARD-13: once the team's first playoff game starts, the card is a

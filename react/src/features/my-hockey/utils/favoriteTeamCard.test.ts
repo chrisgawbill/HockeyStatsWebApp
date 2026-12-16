@@ -2,15 +2,17 @@ import { describe, expect, it } from 'vitest';
 import type { FavoriteTeam } from '@/features/after-action-reports/types/afterActionReport';
 import {
   describeStripStat,
+  findCardMode,
   findClinchScenario,
   findSettledPlayoffSpot,
   findTeamOddsEntry,
   findLotterySpot,
   findStandingsRow,
   findTeamPlayoffOdds,
+  selectCardTeams,
   selectPrimaryTeam,
-  selectSecondTeam,
 } from '@/features/my-hockey/utils/favoriteTeamCard';
+import { getLeagueCardConfig } from '@/lib/leagueCardConfig';
 
 function favorite(
   triCode: string,
@@ -33,7 +35,7 @@ describe('selectPrimaryTeam', () => {
       favorite('MTL', { tier: 'diehard', since: '2026-01-01T00:00:00Z' }),
       favorite('TOR', { isPrimary: true }),
     ];
-    expect(selectPrimaryTeam(favorites)?.triCode).toBe('TOR');
+    expect(selectPrimaryTeam(favorites, 'nhl')?.triCode).toBe('TOR');
   });
 
   it('ignores a primary flag on an AHL favorite', () => {
@@ -41,7 +43,7 @@ describe('selectPrimaryTeam', () => {
       favorite('TOR', { league: 'ahl', isPrimary: true }),
       favorite('MTL'),
     ];
-    expect(selectPrimaryTeam(favorites)?.triCode).toBe('MTL');
+    expect(selectPrimaryTeam(favorites, 'nhl')?.triCode).toBe('MTL');
   });
 
   it('falls back to the earliest Diehard without a primary', () => {
@@ -50,7 +52,7 @@ describe('selectPrimaryTeam', () => {
       favorite('MTL', { tier: 'diehard', since: '2026-03-01T00:00:00Z' }),
       favorite('TOR', { tier: 'diehard', since: '2026-02-01T00:00:00Z' }),
     ];
-    expect(selectPrimaryTeam(favorites)?.triCode).toBe('TOR');
+    expect(selectPrimaryTeam(favorites, 'nhl')?.triCode).toBe('TOR');
   });
 
   it('falls back to the earliest favorite without a Diehard', () => {
@@ -59,12 +61,17 @@ describe('selectPrimaryTeam', () => {
       favorite('BOS', { since: '2025-01-01T00:00:00Z' }),
       favorite('CV', { league: 'ahl', since: '2024-01-01T00:00:00Z' }),
     ];
-    expect(selectPrimaryTeam(favorites)?.triCode).toBe('BOS');
+    expect(selectPrimaryTeam(favorites, 'nhl')?.triCode).toBe('BOS');
   });
 
   it('returns null without NHL favorites', () => {
-    expect(selectPrimaryTeam([])).toBeNull();
-    expect(selectPrimaryTeam([favorite('TOR', { league: 'ahl' })])).toBeNull();
+    expect(selectPrimaryTeam([], 'nhl')).toBeNull();
+    expect(
+      selectPrimaryTeam([favorite('TOR', { league: 'ahl' })], 'nhl'),
+    ).toBeNull();
+    expect(
+      selectPrimaryTeam([favorite('TOR', { league: 'ahl' })], 'ahl')?.league,
+    ).toBe('ahl');
   });
 });
 
@@ -156,30 +163,100 @@ describe('findClinchScenario', () => {
   });
 });
 
-describe('selectSecondTeam', () => {
-  it('is null with one NHL favorite, whatever the AHL ones', () => {
+describe('selectCardTeams', () => {
+  const nhl = getLeagueCardConfig('nhl');
+
+  it("keeps to the league's favorites", () => {
     expect(
-      selectSecondTeam([favorite('TOR'), favorite('TOR', { league: 'ahl' })]),
-    ).toBeNull();
+      selectCardTeams(
+        [favorite('TOR'), favorite('TOR', { league: 'ahl' })],
+        nhl,
+      ).map((team) => team.league),
+    ).toEqual(['nhl']);
   });
 
-  it('picks the next NHL favorite after the primary by tier', () => {
+  it('puts the primary first, then the rest by tier', () => {
     const favorites = [
       favorite('TOR', { isPrimary: true, tier: 'curious' }),
       favorite('BOS', { tier: 'curious', since: '2026-01-01T00:00:00Z' }),
       favorite('MTL', { tier: 'fan', since: '2026-09-01T00:00:00Z' }),
     ];
-    expect(selectSecondTeam(favorites)?.triCode).toBe('MTL');
+    expect(selectCardTeams(favorites, nhl).map((team) => team.triCode)).toEqual(
+      ['TOR', 'MTL', 'BOS'],
+    );
   });
 
-  it('picks the earliest favorite within the tier, never the primary', () => {
+  it('orders the earliest favorite first within a tier, never repeating the primary', () => {
     const favorites = [
       favorite('MTL', { since: '2026-09-01T00:00:00Z' }),
       favorite('TOR', { tier: 'diehard' }),
       favorite('BOS', { since: '2026-03-01T00:00:00Z' }),
     ];
-    expect(selectPrimaryTeam(favorites)?.triCode).toBe('TOR');
-    expect(selectSecondTeam(favorites)?.triCode).toBe('BOS');
+    expect(selectPrimaryTeam(favorites, 'nhl')?.triCode).toBe('TOR');
+    expect(selectCardTeams(favorites, nhl).map((team) => team.triCode)).toEqual(
+      ['TOR', 'BOS', 'MTL'],
+    );
+  });
+
+  it("stops at the league's team limit", () => {
+    const favorites = ['TOR', 'MTL', 'BOS', 'OTT'].map((triCode, index) =>
+      favorite(triCode, { since: `2026-0${index + 1}-01T00:00:00Z` }),
+    );
+    expect(
+      selectCardTeams(favorites, { ...nhl, teamLimit: 3 }).map(
+        (team) => team.triCode,
+      ),
+    ).toEqual(['TOR', 'MTL', 'BOS']);
+  });
+
+  it('uses tier order alone in a league without a primary', () => {
+    const favorites = [
+      favorite('TOR', { isPrimary: true, tier: 'curious' }),
+      favorite('MTL', { tier: 'diehard' }),
+    ];
+    expect(
+      selectCardTeams(favorites, { ...nhl, hasPrimary: false }).map(
+        (team) => team.triCode,
+      ),
+    ).toEqual(['MTL', 'TOR']);
+  });
+
+  it('is empty without a favorite in the league', () => {
+    expect(
+      selectCardTeams([favorite('TOR')], getLeagueCardConfig('ahl')),
+    ).toEqual([]);
+  });
+});
+
+describe('findCardMode', () => {
+  const nhl = getLeagueCardConfig('nhl').sections;
+  const finalPlayoffGame = {
+    gameId: 2026030111,
+    startTime: '2027-04-20T23:00:00Z',
+    gameState: 'OFF',
+    homeTeam: 'TOR',
+    awayTeam: 'BOS',
+    homeScore: 3,
+    awayScore: 2,
+  };
+
+  it('follows the odds and the playoffs where the league shows them', () => {
+    const facts = { playoffOdds: 60, isEliminated: false, games: [] };
+    expect(findCardMode(nhl, facts)).toBe('playoff');
+    expect(findCardMode(nhl, { ...facts, games: [finalPlayoffGame] })).toBe(
+      'series',
+    );
+  });
+
+  it('ignores odds and the playoffs a league does not show', () => {
+    const sections = { ...nhl, playoffOdds: false, playoffSeries: false };
+    expect(
+      findCardMode(sections, {
+        playoffOdds: 60,
+        isEliminated: false,
+        games: [finalPlayoffGame],
+      }),
+    ).toBeNull();
   });
 });
 
