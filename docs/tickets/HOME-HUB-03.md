@@ -2,9 +2,9 @@
 
 Delivery rules: [development workflow](../agent-development.md).
 
-**Status:** ACTIVE (built on `feature/home-hub-nav`; the Product Owner
-started it on 2026-12-16 once HOME-HUB-02 merged; waits on screenshot
-approval and merge).
+**Status:** ACTIVE (started by the Product Owner 2026-12-16 once HOME-HUB-02
+merged). Screenshots approved and merged 2026-12-16; DONE waits on a Spotter
+run of `leagues-page` and the lottery landing test (Spotter NOT RUN).
 
 **How the work is built (Product Owner, 2026-12-16):**
 
@@ -123,5 +123,8 @@ to pick them on the Leagues page; `qa/leagues-page.spec.mjs` gains
   run.
 - Screenshots: header and bottom nav at 375 and 1280, light and dark, and
   the lottery link landing, attached to the PR.
+- Product Owner screenshot checkpoint: approved 2026-12-16 ("the HOME-HUB-03
+  screenshots are fine, including the phone top bar spacing"), with the OK
+  to merge.
 
 **Release follow-ups:** none yet.
