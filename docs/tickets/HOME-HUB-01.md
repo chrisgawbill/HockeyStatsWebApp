@@ -156,7 +156,7 @@ routes, `components/PageHeader.tsx`, `components/LeagueToggle.tsx`,
 1. **HOME-HUB-02 — Leagues page.** `/leagues` with reusable pills (Schedule,
    Standings, Team list), the league toggle and season
    picker, then stat leaders and the NHL draft lottery from home as they are
-   (each still loading on its own). Schedule and Standings render at
+   (each still loading on its own). Schedule, Standings and Team list render at
    `/leagues/schedule`, `/leagues/standings` and `/leagues/teams` and
    follow the page's league and season. Old routes redirect (one shared redirect table,
    keeping `?league=` and `?season=`). Home unchanged.
