@@ -6,6 +6,7 @@ import styles from '@/app/LandingPage.module.css';
 import DraftLotteryBoard from '@/app/DraftLotteryBoard';
 import UpNextStrip from '@/features/my-hockey/components/UpNextStrip';
 import FavoriteTeamCard from '@/features/my-hockey/components/FavoriteTeamCard';
+import { LEAGUE_CARD_CONFIGS } from '@/features/my-hockey/config/leagueCardConfig';
 import { useSeason } from '@/features/season/hooks/SeasonContext';
 import { formatSeasonLabel } from '@/features/season/utils/seasonHelper';
 import { useLeague } from '@/lib/LeagueContext';
@@ -40,7 +41,7 @@ export default function LandingPage() {
         {/* Favorites and the draft lottery are NHL only for now. */}
         {league === 'nhl' && (
           <>
-            <FavoriteTeamCard />
+            <FavoriteTeamCard config={LEAGUE_CARD_CONFIGS.nhl} />
             <UpNextStrip />
           </>
         )}

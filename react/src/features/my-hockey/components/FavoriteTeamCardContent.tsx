@@ -1,4 +1,3 @@
-import { getTeamCardMode } from '@/lib/teamCardMode';
 import { findGameOne } from '@/lib/gameOneCountdown';
 import { isRegularSeasonGameId } from '@/lib/nhlGameId';
 import { hasStartedPlayoffs } from '@/lib/playoffSeries';
@@ -6,6 +5,10 @@ import { hasPlayoffGames } from '@/lib/teamOffSeason';
 import type { FavoriteTeam } from '@/features/after-action-reports/types/afterActionReport';
 import { getClinchStatus } from '@/features/standings/utils/clinchStatus';
 import type { PlayoffOdds } from '@/features/my-hockey/api/playoffOddsApi';
+import {
+  findLeagueCardMode,
+  type LeagueCardConfig,
+} from '@/features/my-hockey/config/leagueCardConfig';
 import {
   findClinchScenario,
   findSettledPlayoffSpot,
@@ -40,7 +43,9 @@ interface StandingsRow {
 
 export interface FavoriteTeamCardContentProps {
   team: FavoriteTeam;
-  /** The NHL team id. */
+  /** The league's modes and sections. */
+  config: LeagueCardConfig;
+  /** The team's id in its league. */
   teamId: number;
   teamName: string;
   standingsRow: StandingsRow | null;
@@ -83,6 +88,7 @@ function findRegularSeasonFirstDay(
  */
 export default function FavoriteTeamCardContent({
   team,
+  config,
   teamId,
   teamName,
   standingsRow,
@@ -95,7 +101,7 @@ export default function FavoriteTeamCardContent({
   lotterySpot,
 }: FavoriteTeamCardContentProps) {
   const teamOdds = findTeamOddsEntry(playoffOdds, team.triCode);
-  const mode = getTeamCardMode({
+  const mode = findLeagueCardMode(config, {
     playoffOdds: teamOdds?.playoffOdds ?? null,
     isEliminated,
     hasPlayoffGames: hasPlayoffGames(games),
@@ -104,7 +110,7 @@ export default function FavoriteTeamCardContent({
   const series =
     mode === 'series' ? buildPlayoffSeriesCard(team.triCode, games) : null;
   const clinchScenario =
-    mode === 'playoff' && leagueGames
+    mode === 'playoff' && config.sections.clinchScenario && leagueGames
       ? findClinchScenario({
           triCode: team.triCode,
           conferenceRows,
@@ -136,6 +142,7 @@ export default function FavoriteTeamCardContent({
           teamId={teamId}
           youngCoreAgeDate={findRegularSeasonFirstDay(leagueGames, games)}
           lotterySpot={lotterySpot}
+          sections={config.sections}
         />
       )}
       {mode === 'playoff' && (

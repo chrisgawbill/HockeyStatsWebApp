@@ -3,31 +3,21 @@ import { useAfterActionReports } from '@/features/after-action-reports/hooks/Aft
 import type { FavoriteTeam } from '@/features/after-action-reports/types/afterActionReport';
 import { useSeason } from '@/features/season/hooks/SeasonContext';
 import { getCurrentSeasonId } from '@/features/season/utils/seasonHelper';
-import {
-  selectPrimaryTeam,
-  selectSecondTeam,
-} from '@/features/my-hockey/utils/favoriteTeamCard';
-
-/** The NHL favorites the card and the strip under it follow. */
-export interface CardTeams {
-  primaryTeam: FavoriteTeam | null;
-  secondTeam: FavoriteTeam | null;
-}
+import type { LeagueCardConfig } from '@/features/my-hockey/config/leagueCardConfig';
+import { orderCardTeams } from '@/features/my-hockey/utils/favoriteTeamCard';
 
 /**
- * The primary and second NHL favorites while the card may show: signed in,
- * the saved session settled, and the current season selected (the card's
- * record is always the current one).
+ * The league's favorites its card follows, in accordion order (primary
+ * first, up to the league's limit), while the card may show: signed in, the
+ * saved session settled, and the current season selected (the card's record
+ * is always the current one). Empty otherwise.
  */
-export function useCardTeams(): CardTeams {
+export function useCardTeams(config: LeagueCardConfig): FavoriteTeam[] {
   const { isSignedIn, favorites } = useAfterActionReports();
   const { isRestoring } = useAuth();
   const { season } = useSeason();
   if (!isSignedIn || isRestoring || season !== getCurrentSeasonId()) {
-    return { primaryTeam: null, secondTeam: null };
+    return [];
   }
-  return {
-    primaryTeam: selectPrimaryTeam(favorites),
-    secondTeam: selectSecondTeam(favorites),
-  };
+  return orderCardTeams(favorites, config);
 }

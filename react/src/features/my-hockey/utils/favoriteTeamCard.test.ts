@@ -8,9 +8,9 @@ import {
   findLotterySpot,
   findStandingsRow,
   findTeamPlayoffOdds,
-  selectPrimaryTeam,
-  selectSecondTeam,
+  orderCardTeams,
 } from '@/features/my-hockey/utils/favoriteTeamCard';
+import { LEAGUE_CARD_CONFIGS } from '@/features/my-hockey/config/leagueCardConfig';
 
 function favorite(
   triCode: string,
@@ -27,13 +27,25 @@ function favorite(
   };
 }
 
-describe('selectPrimaryTeam', () => {
+const NHL = LEAGUE_CARD_CONFIGS.nhl;
+
+/** The tri-codes of the NHL card's teams, in accordion order. */
+function orderOf(favorites: FavoriteTeam[]): string[] {
+  return orderCardTeams(favorites, NHL).map((team) => team.triCode);
+}
+
+/** The NHL card's primary (first) team's tri-code. */
+function primaryOf(favorites: FavoriteTeam[]): string | undefined {
+  return orderOf(favorites)[0];
+}
+
+describe('orderCardTeams: the primary', () => {
   it('picks the NHL favorite marked primary', () => {
     const favorites = [
       favorite('MTL', { tier: 'diehard', since: '2026-01-01T00:00:00Z' }),
       favorite('TOR', { isPrimary: true }),
     ];
-    expect(selectPrimaryTeam(favorites)?.triCode).toBe('TOR');
+    expect(primaryOf(favorites)).toBe('TOR');
   });
 
   it('ignores a primary flag on an AHL favorite', () => {
@@ -41,7 +53,7 @@ describe('selectPrimaryTeam', () => {
       favorite('TOR', { league: 'ahl', isPrimary: true }),
       favorite('MTL'),
     ];
-    expect(selectPrimaryTeam(favorites)?.triCode).toBe('MTL');
+    expect(primaryOf(favorites)).toBe('MTL');
   });
 
   it('falls back to the earliest Diehard without a primary', () => {
@@ -50,7 +62,7 @@ describe('selectPrimaryTeam', () => {
       favorite('MTL', { tier: 'diehard', since: '2026-03-01T00:00:00Z' }),
       favorite('TOR', { tier: 'diehard', since: '2026-02-01T00:00:00Z' }),
     ];
-    expect(selectPrimaryTeam(favorites)?.triCode).toBe('TOR');
+    expect(primaryOf(favorites)).toBe('TOR');
   });
 
   it('falls back to the earliest favorite without a Diehard', () => {
@@ -59,12 +71,14 @@ describe('selectPrimaryTeam', () => {
       favorite('BOS', { since: '2025-01-01T00:00:00Z' }),
       favorite('CV', { league: 'ahl', since: '2024-01-01T00:00:00Z' }),
     ];
-    expect(selectPrimaryTeam(favorites)?.triCode).toBe('BOS');
+    expect(primaryOf(favorites)).toBe('BOS');
   });
 
-  it('returns null without NHL favorites', () => {
-    expect(selectPrimaryTeam([])).toBeNull();
-    expect(selectPrimaryTeam([favorite('TOR', { league: 'ahl' })])).toBeNull();
+  it('is empty without NHL favorites', () => {
+    expect(orderCardTeams([], NHL)).toEqual([]);
+    expect(orderCardTeams([favorite('TOR', { league: 'ahl' })], NHL)).toEqual(
+      [],
+    );
   });
 });
 
@@ -156,30 +170,70 @@ describe('findClinchScenario', () => {
   });
 });
 
-describe('selectSecondTeam', () => {
-  it('is null with one NHL favorite, whatever the AHL ones', () => {
+describe('orderCardTeams: the other teams', () => {
+  it('has only the primary with one NHL favorite, whatever the AHL ones', () => {
     expect(
-      selectSecondTeam([favorite('TOR'), favorite('TOR', { league: 'ahl' })]),
-    ).toBeNull();
+      orderOf([favorite('TOR'), favorite('TOR', { league: 'ahl' })]),
+    ).toEqual(['TOR']);
   });
 
-  it('picks the next NHL favorite after the primary by tier', () => {
+  it('follows the primary with the rest by tier', () => {
     const favorites = [
       favorite('TOR', { isPrimary: true, tier: 'curious' }),
       favorite('BOS', { tier: 'curious', since: '2026-01-01T00:00:00Z' }),
       favorite('MTL', { tier: 'fan', since: '2026-09-01T00:00:00Z' }),
     ];
-    expect(selectSecondTeam(favorites)?.triCode).toBe('MTL');
+    expect(orderOf(favorites)).toEqual(['TOR', 'MTL', 'BOS']);
   });
 
-  it('picks the earliest favorite within the tier, never the primary', () => {
+  it('puts the earliest favorite first within a tier, never repeating the primary', () => {
     const favorites = [
       favorite('MTL', { since: '2026-09-01T00:00:00Z' }),
       favorite('TOR', { tier: 'diehard' }),
       favorite('BOS', { since: '2026-03-01T00:00:00Z' }),
     ];
-    expect(selectPrimaryTeam(favorites)?.triCode).toBe('TOR');
-    expect(selectSecondTeam(favorites)?.triCode).toBe('BOS');
+    expect(orderOf(favorites)).toEqual(['TOR', 'BOS', 'MTL']);
+  });
+
+  it("stops at the league's team limit", () => {
+    const favorites = ['TOR', 'MTL', 'BOS', 'TBL'].map((triCode, index) =>
+      favorite(triCode, { since: `2026-0${index + 1}-01T00:00:00Z` }),
+    );
+    expect(orderOf(favorites)).toEqual(['TOR', 'MTL', 'BOS']);
+    expect(
+      orderCardTeams(favorites, { ...NHL, teamLimit: 2 }).map(
+        (team) => team.triCode,
+      ),
+    ).toEqual(['TOR', 'MTL']);
+  });
+
+  it("follows only the config's league", () => {
+    const favorites = [
+      favorite('TOR', { isPrimary: true }),
+      favorite('CV', { league: 'ahl', since: '2026-02-01T00:00:00Z' }),
+      favorite('TOR', {
+        league: 'ahl',
+        isPrimary: true,
+        since: '2026-03-01T00:00:00Z',
+      }),
+    ];
+    expect(
+      orderCardTeams(favorites, LEAGUE_CARD_CONFIGS.ahl).map(
+        (team) => `${team.league}-${team.triCode}`,
+      ),
+    ).toEqual(['ahl-TOR', 'ahl-CV']);
+  });
+
+  it('ignores the primary flag in a league without a primary', () => {
+    const favorites = [
+      favorite('TOR', { isPrimary: true }),
+      favorite('MTL', { tier: 'diehard' }),
+    ];
+    expect(
+      orderCardTeams(favorites, { ...NHL, hasPrimary: false }).map(
+        (team) => team.triCode,
+      ),
+    ).toEqual(['MTL', 'TOR']);
   });
 });
 
