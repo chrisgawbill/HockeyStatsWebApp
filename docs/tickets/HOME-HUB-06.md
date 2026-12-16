@@ -2,7 +2,7 @@
 
 Delivery rules: [development workflow](../agent-development.md).
 
-**Status:** ACTIVE (requested by the Product Owner 2026-12-16, after
+**Status:** DONE (requested by the Product Owner 2026-12-16, after
 [HOME-HUB-03](HOME-HUB-03.md)).
 
 **How the work is built (Product Owner, 2026-12-16):** reusable components,
@@ -82,4 +82,5 @@ screenshots at 375 and 1280, light and dark, of all four pages.
 - Screenshots of all four pages at 375 and 1280, light and dark, sent to
   the Product Owner.
 - Spotter: NOT RUN (skipped by the Product Owner).
-- Product Owner acceptance: pending.
+- Product Owner acceptance: accepted 2026-12-16 (screenshots approved,
+  squash merge of #175 approved); merged without a Spotter run.
