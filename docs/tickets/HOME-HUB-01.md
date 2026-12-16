@@ -2,10 +2,10 @@
 
 Delivery rules: [development workflow](../agent-development.md).
 
-**Status:** IDEA. The Product Owner raised it on 2026-12-12 and decided the
-layout that day. He answered the checkpoint questions and the follow-ups on
-2026-12-16 (see Decisions). Waiting on his approval of the split below.
-Nothing is started.
+**Status:** DONE (planning). The Product Owner raised it on 2026-12-12,
+decided the layout that day, answered the checkpoint questions and
+follow-ups on 2026-12-16 (see Decisions), and approved the split below on
+2026-12-16. The child tickets carry the work; this ticket has no code.
 
 **How the work is built (Product Owner, 2026-12-16; applies to this ticket
 and every child ticket, and goes at the top of each):**
@@ -159,7 +159,7 @@ routes, `components/PageHeader.tsx`, `components/LeagueToggle.tsx`,
 1. **Look of the title dropdown:** approve from a mockup or screenshots
    (phone and desktop, light and dark) in the ticket that builds it.
 
-**Rough ticket split (for Product Owner approval):**
+**Ticket split (approved by the Product Owner 2026-12-16):**
 
 1. **HOME-HUB-02 — Leagues page.** `/leagues` with reusable pills (Schedule,
    Standings, Team list), the league toggle and season
@@ -231,6 +231,8 @@ any child ticket is written or started.
 
 **Verify:** documentation only: links resolve, the index lists the ticket.
 
-**Evidence:** none yet.
+**Evidence:** Product Owner answers and approvals of 2026-12-12 and
+2026-12-16 recorded under Decisions; split approved 2026-12-16 ("Approved,
+go ahead"). Links and the index entry checked.
 
 **Release follow-ups:** none.
