@@ -125,8 +125,9 @@ routes, `components/PageHeader.tsx`, `components/LeagueToggle.tsx`,
 10. **Team list pill:** yes, at `/leagues/teams`; `/teamList` redirects
     there.
 11. **The per-league limit is a real favorites limit**, enforced by the API,
-    not only a display cap. This needs a backend ticket. The number (2 or 3)
-    is still open; the frontend reads it as config.
+    not only a display cap. This needs a backend ticket. **3 teams per
+    league** for now ("let's do three teams for now and see if it gets too
+    cluttered"); the frontend reads the number as config so it can change.
 12. **One accordion per league:** each league's primary card is open, the
     league's other favorites are slim strips.
 13. **Home content (PM recommendation, accepted):** team cards by league,
@@ -140,9 +141,9 @@ routes, `components/PageHeader.tsx`, `components/LeagueToggle.tsx`,
 
 **Still open (Product Owner):**
 
-1. **Limit number:** 2 or 3 favorite teams per league? (Earlier: "3 for
-   now".) Accounts already over the new limit keep their favorites, as with
-   API-AHL-03, unless he says otherwise. PM recommendation: 3.
+1. **Accounts over the new limit:** do they keep their favorites (as with
+   API-AHL-03), only unable to add more in that league? PM recommendation:
+   yes.
 2. **Home season vs Leagues season.** Home and the Leagues page each have a
    season picker. Do they share one season (picking on either changes
    both), or does each page keep its own? PM recommendation: one shared
@@ -178,8 +179,8 @@ routes, `components/PageHeader.tsx`, `components/LeagueToggle.tsx`,
    the signed-out and no-favorites message with "Go to Leagues".
    `/my-hockey` redirects to `/`. Stat leaders, the lottery and standings
    leave home.
-5. **API ticket — favorites per league:** one primary per league and the
-   per-league team limit (decision 11), with route tests.
+5. **API ticket — favorites per league:** one primary per league and a
+   limit of 3 teams per league (decision 11), with route tests.
 6. **AHL on home** (after 3–5): turn AHL on through the card's league
    config, a second accordion under the NHL one; the AHL star offers "Make
    primary"; the per-league limit message on the star.
