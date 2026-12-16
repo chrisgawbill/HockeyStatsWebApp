@@ -155,7 +155,7 @@ TEAMCARD-06 -> TEAMCARD-10 -> TEAMCARD-13
 TEAMCARD-01 + mode tickets -> TEAMCARD-11
 TEAMCARD-11 -> TEAMCARD-15 -> TEAMCARD-16
 API-TEAMCARD-06: source options only, no consumer yet
-HOME-HUB-01 (idea; split pending Product Owner answers) -> HOME-HUB-02..04, TEAMCARD-01, PWHL-01, API-PWHL-02
+HOME-HUB-01 (idea; split pending Product Owner answers) -> HOME-HUB-02..04, TEAMCARD-1x (league-configured card), API primary per league, API-PWHL-02
 ```
 
 ON2-09A may run early using the existing game; it gates production presentation

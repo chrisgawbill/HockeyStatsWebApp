@@ -2,143 +2,215 @@
 
 Delivery rules: [development workflow](../agent-development.md).
 
-**Status:** IDEA — raised by the Product Owner 2026-12-12 as spitballing
-("maybe the homepage should become like your teams across leagues … have
-something called like a league page"). Layout decided the same day (see
-Decisions); the checkpoint questions are still open. Nothing is started.
+**Status:** IDEA. The Product Owner raised it on 2026-12-12 and decided the
+layout that day. He answered the checkpoint questions on 2026-12-16 (see
+Decisions). The ticket split waits on the questions under "Still open".
+Nothing is started.
 
-**Goal:** A signed-in fan opens the site and sees their own teams and
-players first, from every league they follow (NHL, AHL, PWHL), each team on
-a card like the [favorite team card](../favorite-team-card-design.md).
-League-wide content (stat leaders, the draft lottery) moves to a new
-**Leagues** page, which also holds the league toggle and season picker and
-links to Schedule, Standings and Team list. The app shrinks to three bottom
-tabs and a top bar with only Share, Notifications and Sign in.
+**How the work is built (Product Owner, 2026-12-16; applies to this ticket
+and every child ticket, and goes at the top of each):**
+
+- **Reusable components by design.** Favorite cards are not NHL cards: one
+  card component serves every league. The league, the team and the settings
+  (limits, which sections and modes apply) are passed in as config or props.
+  Nothing league-specific is hard-coded in the component.
+- **Front end built for reuse** wherever it makes sense (pages, pills, empty
+  states, redirects); no spaghetti code. Follow
+  [code conventions](../code-conventions.md).
+- **CSS modules only, no inline styling.** One exception: a `style` prop may
+  set a CSS custom property whose value comes from data or a runtime
+  measurement (team colors, measured sticky heights), read by the module
+  ([TEAMCARD-16](TEAMCARD-16.md) decision of 2026-12-15).
+- **Usual delivery:** one squashed commit per ticket, authored as Chris, with
+  no AI or co-author lines.
+
+**Goal:** A signed-in fan opens the site on **My Hockey**: their favorite
+teams from each league they follow, each on the same favorite team card. A
+new **Leagues** tab holds league-wide content: stat leaders, the draft
+lottery, the league toggle and season picker. Pills at the top of the
+Leagues page lead to Schedule and Standings, which move under `/leagues`.
+
+**Today (main e318fa5, 2026-12-16):**
+
+- **Home (`/`, `LandingPage`):** "Season overview" intro ("2026–27 at a
+  glance"). In the NHL view only, the favorite cards as an accordion
+  ([TEAMCARD-15](TEAMCARD-15.md)/[16](TEAMCARD-16.md)): the primary NHL
+  favorite's full card and the second NHL favorite as a slim strip
+  ([TEAMCARD-11](TEAMCARD-11.md)). Then the Up next strip (first three
+  games). Then stat leaders, the NHL draft lottery board (the card's
+  "Lottery board ↓" scrolls to it) and standings for the league the header
+  toggle picks.
+- **The card is NHL only:** `useCardTeams` picks NHL favorites, and the card
+  reads the NHL standings context, NHL odds and NHL prospects.
+- **My Hockey (`/my-hockey`, from the avatar menu):** "Your teams and
+  players" with the Your teams and Your players card rows, Up next, Last
+  results, and a signed-out prompt.
+- **Navigation (`PageHeader` `NAV_ITEMS`):** Home, Schedule, Standings, Team
+  List, Rink Quest (Rink Quest hidden outside the NHL view). The league
+  toggle (NHL / AHL / PWHL; a compact pill at ≤576px) and the season picker
+  sit in the global header and change every page.
+- **Favorites:** NHL and AHL teams share one list, at most 5 teams and 10
+  players across both leagues ([API-AHL-03](API-AHL-03.md); 409 past the
+  limit). Only an NHL team can be primary (409 for AHL). There are no PWHL
+  favorites yet.
+- **Routes:** `/standings`, `/schedule` and `/teamList` are top-level. A game
+  page's back button falls back to `/schedule`, and a team page's to
+  `/teamList`.
 
 **Dependencies:**
 
 - [TEAMCARD-01](TEAMCARD-01.md) (card shell; still ACTIVE) and the mode
-  tickets that fill it; [TEAMCARD-11](TEAMCARD-11.md) (second favorite as a
-  slim strip) is the closest existing piece to "several teams on home".
+  tickets that fill it; [TEAMCARD-15](TEAMCARD-15.md) and
+  [TEAMCARD-16](TEAMCARD-16.md) (accordion, hold in view).
 - [PWHL-01](PWHL-01.md) (PWHL in the league toggle; ACTIVE).
-- PWHL favorites need a backend ticket that does not exist yet
-  (API-PWHL-02, named in [API-PWHL-01](API-PWHL-01.md)'s exclusions), then
-  its frontend PWHL-02. See "API gaps" below.
+- Backend: a primary team per league and any per-league limit change
+  favorites (see "API gaps"). PWHL favorites need API-PWHL-02 (named in
+  [API-PWHL-01](API-PWHL-01.md)'s exclusions), then the frontend PWHL-02.
 
 **Read:** [favorite team card design](../favorite-team-card-design.md)
-(Experience, Code placement); [architecture](../architecture.md) "Home
-sections load on their own (HOME-LOAD-01)", "My Hockey (FEED-01)", "Fan
-categories (FAN-01)"; `react/src/app/LandingPage.tsx`, `App.tsx` routes,
-`components/LeagueToggle.tsx`, `lib/league.ts`, `lib/LeagueContext.tsx`,
-`features/my-hockey/components/FavoriteTeamCard.tsx`.
+(Experience, Code placement); [architecture](../architecture.md) "My Hockey
+(FEED-01)", the favorite team card paragraph, and "Home sections load on
+their own (HOME-LOAD-01)"; `react/src/app/LandingPage.tsx`, `App.tsx`
+routes, `components/PageHeader.tsx`, `components/LeagueToggle.tsx`,
+`lib/league.ts`, `lib/LeagueContext.tsx`,
+`features/my-hockey/components/MyHockeyPage.tsx`,
+`features/my-hockey/hooks/useCardTeams.ts`.
 
-**Today (main 839d17d):** home (`/`) shows the season intro, then, in the NHL
-view only, the favorite team card and the Up next strip, then stat leaders,
-the NHL draft lottery and standings for the league the header toggle picks.
-The toggle (NHL / AHL / PWHL) sits in the global header and changes every
-page. My Hockey (`/my-hockey`, from the avatar menu) holds "Your teams",
-favorite players and the feed.
-
-**Decisions (Product Owner, 2026-12-12, by voice; carry forward):**
+**Decisions (Product Owner, 2026-12-12, by voice; carried forward):**
 
 - **Bottom nav:** three tabs only: Home, Leagues, Rink Quest. Leagues takes
   the Schedule tab's place; Standings and Team List leave the bottom nav.
-- **Home:** your teams and your players.
 - **Leagues page:** stat leaders and draft lottery odds (NHL only for now;
-  PWHL lottery rules are a later ticket), with room for more sections
-  later. Standings is not a section on this page.
-- **Top of the Leagues page** (not the nav bar): pill links to Schedule,
-  Standings and Team list. Those pages stay as they are.
-- **League toggle and season picker** move from the header down into the
-  Leagues page (Chris also mentioned keeping them in the header, then
-  settled on freeing the top bar).
+  PWHL lottery rules are a later ticket), with room for more sections later.
+- **Pills at the top of the Leagues page**, not in the nav bar.
+- **League toggle and season picker** move from the header into the Leagues
+  page. Schedule and Standings have no controls of their own: they follow
+  the league and season last picked there.
 - **Top bar:** only Share, Notifications and Sign in (the account avatar
   when signed in).
-- **Schedule, Standings and Team list follow the Leagues page:** they use
-  the league and season last picked there and have no controls of their own
-  ("No, follow, follow the leagues page").
 - **Desktop header** also becomes Home, Leagues, Rink Quest. Search stays
-  site-wide; where it sits is the PM's call. A rethink of the desktop
-  layout comes later, in its own ticket.
+  site-wide; where it sits is the PM's call. A desktop layout rethink comes
+  later in its own ticket.
 
-**Product Owner checkpoint (still open, not decided):**
+**Decisions (Product Owner, 2026-12-16, relayed from his chat):**
 
-1. **Signed-out and no-favorites home.** What does a visitor with no
-   favorites see? Options: (a) a short "pick your teams" prompt plus one
-   league's highlights (PM recommendation: keeps home useful on first
-   visit); (b) redirect to the Leagues page; (c) the Leagues page's content
-   as today.
-2. **How many team cards, and in what order.** Every favorite as a full
-   card (up to the 5-team cap), or the primary as a full card and the rest
-   as TEAMCARD-11 slim strips (PM recommendation), ordered primary first,
-   then by fan tier?
-3. **Mixed leagues on one page.** One list ordered by tier regardless of
-   league, or grouped by league (NHL, AHL, PWHL headings)?
-4. **What happens to My Hockey.** Home now holds your teams and players,
-   which is what My Hockey shows. Merge My Hockey into home (the feed below
-   the cards) and drop the `/my-hockey` page, or keep it for managing
-   favorites?
-5. **AHL and PWHL card content.** The NHL card's modes rely on NHL-only data
-   (playoff odds, draft lottery, prospects, clinch scenarios). For AHL and
-   PWHL teams: the neutral card only (header, record, rank, next game;
-   PM recommendation for a first release), or league-specific modes later?
-6. **Primary team across leagues.** The primary flag is NHL only
-   (API-TEAMCARD-01 answers 409 for AHL). Should an AHL or PWHL team be able
-   to be primary on a cross-league home?
-7. **URL and old links.** `/leagues`? And what do old links do:
-   `/standings`, `/schedule` and `/teamList` keep working as pages; should
-   anything redirect?
+1. **Signed out or no favorites:** home shows a short message, such as "Sign
+   in to pick favorites, and your favorites will show up here", and a "Go to
+   Leagues" button.
+2. **Limits:** limit favorites to 2 or 3 teams per league (undecided; 3 for
+   now). At minimum, limit how many show on home. The number is config, not
+   a constant in the card.
+3. **Mixed leagues:** grouped by league, loosely; league labels are not
+   required.
+4. **My Hockey becomes home.** `/` shows My Hockey. The nav keeps the current
+   Home icon. The page title is "My Hockey". It keeps the current season
+   display; the subtitle may change.
+5. **AHL and PWHL cards** use the same reusable card, configured per league
+   (see "How the work is built").
+6. **Primary team:** one per league.
+7. **URLs:** the Leagues tab is `/leagues` (to confirm: he said "/league"
+   once, then "/leagues"). The pills route to `/leagues/schedule` and
+   `/leagues/standings`, so Schedule and Standings live under Leagues. This
+   replaces "those pages stay where they are" from 2026-12-12. Old links
+   redirect to the matching new page where there is one, otherwise to
+   `/leagues`.
 
-**Rough ticket split (if pursued, after the decisions above):**
+**Still open (Product Owner):**
 
-1. **HOME-HUB-02 — Leagues page.** New route with the pill links (Schedule,
-   Standings, Team list), the league toggle and season picker, then stat
-   leaders and the NHL draft lottery from home as they are (each still
-   loading on its own). Home unchanged. Lowest risk; can ship first.
-2. **HOME-HUB-03 — Navigation.** Bottom nav to Home, Leagues, Rink Quest;
-   top bar to Share, Notifications, Sign in; the toggle and season picker
-   leave the header, and Schedule, Standings and Team list follow the
-   Leagues page's choice; search stays site-wide in the slimmer header;
-   the desktop header gets the same three items; keep
-   `?league=` and `?season=` links working; point the TEAMCARD-03 "Lottery
-   board" link at the Leagues page instead of the home lottery.
-3. **HOME-HUB-04 — Home as your teams.** Home renders one card per
-   favorite across NHL and AHL (PWHL after PWHL-02), reusing
-   `FavoriteTeamCard` per team and `selectPrimaryTeam` for order, plus the
-   favorite players row and the signed-out/no-favorites state from
-   question 1. Stat leaders, the draft lottery and standings leave home.
-   The league toggle no longer drives home.
-4. **TEAMCARD-1x — League-neutral team card.** Let `FavoriteTeamCard`
-   take a league: AHL and PWHL standings, schedule and team colors; no mode
-   body where the data is NHL only.
-5. **API-PWHL-02 + PWHL-02 — PWHL favorites** (backend then frontend),
-   already anticipated by PWHL-01.
+1. **NHL first or all leagues at once?** PM recommendation: ship the
+   reusable, league-configured card and My Hockey home with NHL first, then
+   AHL in the next ticket (the API already has AHL favorites), then PWHL
+   after API-PWHL-02. All leagues at once waits on two backend changes:
+   primary per league and PWHL favorites.
+2. **`/leagues` or `/league`?** PM recommendation: `/leagues`, matching the
+   tab name.
+3. **Team list.** The 2026-12-12 decision listed a Team list pill too; the
+   2026-12-16 answer names only Schedule and Standings. Should there be a
+   third pill at `/leagues/teams`, with `/teamList` redirecting there? PM
+   recommendation: yes, since Team List leaves the bottom nav and needs a
+   way in.
+4. **Limit meaning.** Today the API caps 5 teams across NHL and AHL
+   together. Is "3 per league" a new favorites limit (an API change; what
+   happens to accounts already over it?), or only how many cards home
+   shows, keeping the 5 shared? PM recommendation: home shows at most 3 per
+   league from config now; a per-league favorites limit becomes its own
+   backend ticket if wanted.
+5. **Cards per league.** Within a league, the primary as the open card and
+   the rest as slim strips, as the accordion does now? Is there one
+   accordion across the whole page (one card open at a time), or one per
+   league? PM recommendation: one accordion per league, each league's
+   primary open.
+6. **What else moves onto My Hockey home?** The current My Hockey page has
+   the Your teams and Your players rows, Up next and Last results. PM
+   recommendation: the cards by league first, then Your players, Up next
+   and Last results. The Your teams row is dropped, since the cards show
+   those teams; managing favorites stays in each card's star menu. The Up
+   next strip and the home intro's stat-leaders text go.
+7. **Season display on home.** "Keep the current season display": the
+   season label in the title area, with no picker on home (the picker moves
+   to Leagues)? PM recommendation: yes; home always shows the current
+   season.
 
-**Reuse from the TEAMCARD tickets:** `FavoriteTeamCard` and its header,
-next-game and mode-body slots (`features/my-hockey/components/`);
-`selectPrimaryTeam` and the off-season rule in `utils/favoriteTeamCard.ts`
-and `lib/teamOffSeason.ts`; `lib/teamScheme.ts` team colors; the card's own
-`SectionLoadState`, so one team's failure never hides another's card; the
-TEAMCARD-11 slim strip for secondary teams. The card currently reads one
-team and the NHL standings context, so showing several teams and other
-leagues needs per-team, per-league data (item 4).
+**Rough ticket split (once "Still open" is answered):**
 
-**API gaps for PWHL favorites (checked in HockeyStatsAPI main, 2026-12-12):**
+1. **HOME-HUB-02 — Leagues page.** `/leagues` with reusable pills (Schedule,
+   Standings, and Team list if confirmed), the league toggle and season
+   picker, then stat leaders and the NHL draft lottery from home as they are
+   (each still loading on its own). Schedule and Standings render at
+   `/leagues/schedule` and `/leagues/standings` and follow the page's
+   league and season. Old routes redirect (one shared redirect table,
+   keeping `?league=` and `?season=`). Home unchanged.
+2. **HOME-HUB-03 — Navigation.** Bottom nav and desktop header become Home,
+   Leagues, Rink Quest. The top bar keeps Share, Notifications, Sign in, and
+   site-wide search. The toggle and season picker leave the header. Back
+   buttons fall back to the new routes. The card's "Lottery board" link
+   points at the Leagues page.
+3. **TEAMCARD-1x — League-configured card.** `FavoriteTeamCard`, its slots
+   and `useCardTeams` take a league config (standings and schedule source,
+   which modes and sections apply, how many teams show, which team is
+   primary) instead of reading the NHL contexts directly. No visible change
+   for NHL.
+4. **HOME-HUB-04 — My Hockey becomes home.** `/` renders My Hockey: title
+   "My Hockey" with the current season, the favorite cards grouped by league
+   (NHL first if decided), then the remaining My Hockey sections per
+   question 6. It includes the signed-out and no-favorites message with "Go
+   to Leagues". `/my-hockey` redirects to `/`. Stat leaders, the lottery
+   and standings leave home.
+5. **API ticket — primary per league** (and a per-league limit if decided).
+   **API-PWHL-02 + PWHL-02 — PWHL favorites.** AHL and PWHL cards then
+   switch on through TEAMCARD-1x config.
 
+**Reuse from the TEAMCARD tickets:** `FavoriteTeamCard` with
+`FavoriteTeamSlot`, `TeamCardPanel`, `FavoriteTeamCardContent`,
+`CardSection`, `CardMoreRows` and `CardCollapse`
+(`features/my-hockey/components/`); `selectPrimaryTeam` and
+`selectSecondTeam` in `utils/favoriteTeamCard.ts`; the off-season rule in
+`lib/teamOffSeason.ts`; `lib/teamScheme.ts` team colors; `lib/holdInView.ts`;
+the card's own `SectionLoadState`, so one team's failure never hides
+another's card; the TEAMCARD-11 slim strip. From My Hockey: `FeedSection`,
+`UpNextRow`, `LastResultRow`, `FavoritePlayersRow`, `PageIntro`.
+
+**API gaps (checked in HockeyStatsAPI main 2026-12-12; recheck when a child
+ticket starts):**
+
+- The primary flag is NHL only (409 for AHL); one primary per league needs
+  an API change.
+- Favorites share one 5-team, 10-player limit across NHL and AHL
+  (API-AHL-03).
 - `/api/favorites` accepts `?league=nhl|ahl` only; there is no PWHL
   favorite, so the frontend hides the PWHL star (PWHL-01).
-- After Action Reports are NHL only (`afterActionReportService` lists only
-  NHL favorites), and pushes and weekly reports follow them.
-- The primary flag is NHL only (409 for AHL).
-- Team cards for AHL/PWHL need per-league standings and schedules, which
-  the read routes serve (API-AHL, API-PWHL-01); NHL-only data (playoff odds,
-  draft lottery, prospects) has no AHL/PWHL equivalent.
+- After Action Reports are NHL only, and pushes and weekly reports follow
+  them.
+- AHL and PWHL cards need per-league standings and schedules, which the read
+  routes serve (API-AHL, API-PWHL-01). NHL-only data (playoff odds, draft
+  lottery, prospects) has no AHL or PWHL equivalent; the league config turns
+  those sections off.
 
-**Exclusions:** No code in this ticket; no change to TEAMCARD scope; no
-PWHL favorites until API-PWHL-02.
+**Exclusions:** No code in this ticket; no change to TEAMCARD scope; no PWHL
+favorites until API-PWHL-02.
 
-**Acceptance:** Product Owner answers the open questions and approves (or
-changes) the split before any of the tickets above is written or started.
+**Acceptance:** The Product Owner answers "Still open" and approves (or
+changes) the split before any child ticket is written or started.
 
 **Verify:** documentation only: links resolve, the index lists the ticket.
 
