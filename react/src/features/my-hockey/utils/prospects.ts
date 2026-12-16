@@ -1,3 +1,4 @@
+import { formatPositionCode } from '@/lib/positionName';
 import { formatSavePct } from '@/lib/statFormat';
 import type {
   TeamProspect,
@@ -6,19 +7,8 @@ import type {
 
 /** How many prospects the team card lists (design decision 22). */
 export const CARD_PROSPECT_COUNT = 5;
-
-const POSITION_NAMES: Record<string, string> = {
-  C: 'C',
-  L: 'LW',
-  R: 'RW',
-  D: 'D',
-  G: 'G',
-};
-
-const UPDATED_DATE = new Intl.DateTimeFormat('en-US', {
-  month: 'short',
-  day: 'numeric',
-});
+/** Most prospects the card lists with "+N more" open (Product Owner, 2026-12-13). */
+export const CARD_PROSPECT_MAX = 10;
 
 type RankedProspect = TeamProspect & { rank: number };
 
@@ -48,6 +38,22 @@ export function selectCardProspects(
   return [...alwaysListed, ...best].sort(compareRank);
 }
 
+/**
+ * The prospects "+N more" opens: the best ranked ones not already shown, in
+ * rank order, up to ten on the card in all.
+ */
+export function selectMoreProspects(
+  prospects: TeamProspect[],
+  shown: TeamProspect[],
+): RankedProspect[] {
+  const shownIds = new Set(shown.map((prospect) => prospect.playerId));
+  return prospects
+    .filter(hasRank)
+    .filter((prospect) => !shownIds.has(prospect.playerId))
+    .sort(compareRank)
+    .slice(0, Math.max(CARD_PROSPECT_MAX - shown.length, 0));
+}
+
 /** "C · London Knights · OHL", leaving out what is missing; null when all is. */
 export function formatProspectDetail({
   position,
@@ -55,7 +61,7 @@ export function formatProspectDetail({
   currentLeague,
 }: TeamProspect): string | null {
   const parts = [
-    position ? (POSITION_NAMES[position] ?? position) : null,
+    position ? formatPositionCode(position) : null,
     currentTeam,
     currentLeague,
   ].filter(Boolean);
@@ -93,14 +99,4 @@ export function formatProspectStatLine(prospect: TeamProspect): string | null {
     return `No. ${prospect.draftOverall} pick, ${prospect.draftYear}`;
   }
   return null;
-}
-
-/** "Updated Dec 7" from the API's ISO time; null when missing or invalid. */
-export function formatProspectsUpdated(
-  updatedAt: string | null,
-): string | null {
-  const updatedMs = updatedAt ? Date.parse(updatedAt) : NaN;
-  return Number.isNaN(updatedMs)
-    ? null
-    : `Updated ${UPDATED_DATE.format(new Date(updatedMs))}`;
 }

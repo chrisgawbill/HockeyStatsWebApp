@@ -1,4 +1,4 @@
-import React, { useCallback, useRef } from 'react';
+import { useCallback, useRef } from 'react';
 
 import { useVisibleLines } from '@/features/teams/hooks/useVisibleLines';
 import RinkStrip from '@/features/teams/components/RinkStrip';
@@ -7,14 +7,15 @@ import {
   formatLineCaption,
   TeamLinesView,
 } from '@/features/teams/utils/teamLinesHelper';
+import { joinClassNames } from '@/lib/joinClassNames';
 import styles from '@/features/teams/components/RosterLines.module.css';
 
 interface LineCarouselProps {
   lines: DisplayLine[];
   view: Pick<TeamLinesView, 'source' | 'game'>;
   ariaLabel: string;
-  /** Grid columns on desktop: from 992px and from 1200px. */
-  columns: { lg: number; xl: number };
+  /** Grid columns from 1200px (two from 992px): three fit defense pairs. */
+  wideColumns?: 2 | 3;
 }
 
 /** Whether the user asked the OS to reduce motion, so scrolling should not animate. */
@@ -35,7 +36,7 @@ export default function LineCarousel({
   lines,
   view,
   ariaLabel,
-  columns,
+  wideColumns = 2,
 }: LineCarouselProps) {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const itemRefs = useRef<(HTMLDivElement | null)[]>([]);
@@ -81,13 +82,10 @@ export default function LineCarousel({
       </div>
       <div
         ref={scrollerRef}
-        className={styles.scroller}
-        style={
-          {
-            '--cols-lg': columns.lg,
-            '--cols-xl': columns.xl,
-          } as React.CSSProperties
-        }
+        className={joinClassNames(
+          styles.scroller,
+          wideColumns === 3 && styles['scroller--wide-3'],
+        )}
         role="region"
         aria-label={ariaLabel}
       >

@@ -1,0 +1,45 @@
+/* Player rows in a card section (top prospects, young core): a photo,
+   then the name over one or two detail lines. */
+.prospectList {
+  display: grid;
+  gap: var(--ds-space-2);
+  margin: var(--ds-space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.prospectRow {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-2);
+  min-width: 0;
+}
+
+.prospectText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.prospectName {
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.prospectDetail,
+.prospectStats {
+  overflow: hidden;
+  font-size: var(--text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.prospectDetail {
+  color: var(--color-text-secondary);
+}
+
+.prospectStats {
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+}

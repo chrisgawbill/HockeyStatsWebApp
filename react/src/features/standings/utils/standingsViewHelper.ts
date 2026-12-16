@@ -5,6 +5,14 @@ import { League } from '@/lib/league';
 export type Conference = 'Eastern' | 'Western';
 export type StandingsView = 'conference' | 'division';
 
+/**
+ * Whether a league's standings offer a division view. The PWHL has no
+ * divisions, so it shows its conferences only.
+ */
+export function hasDivisionView(league: League): boolean {
+  return league !== 'pwhl';
+}
+
 /** One standings table to render: a whole conference, or a single division. */
 export interface StandingsSection {
   name: string;

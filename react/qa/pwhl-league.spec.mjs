@@ -190,3 +190,27 @@ test('PWHL-01 Verify: a PWHL link opens the PWHL and the device remembers it', a
   await expect(page).toHaveURL(/league=pwhl/);
   await expect(standingsTeamLogo(page, 'Sceptres')).toBeVisible();
 });
+
+test('PWHL-01 Verify: the home standings card shows conferences only in the PWHL', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await routeAhlApi(page);
+  await page.goto('./#/?league=ahl');
+  const divisionButton = page.getByRole('button', {
+    name: 'Division',
+    exact: true,
+  });
+  await expect(standingsTeamLogo(page, 'Marlies')).toBeVisible();
+  await expect(divisionButton).toBeVisible();
+
+  await switchLeague(page, 'PWHL', /league=pwhl/);
+  await expect(standingsTeamLogo(page, 'Sceptres')).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'Eastern', exact: true }),
+  ).toBeVisible();
+  await expect(divisionButton).toHaveCount(0);
+
+  await switchLeague(page, 'AHL', /league=ahl/);
+  await expect(divisionButton).toBeVisible();
+});

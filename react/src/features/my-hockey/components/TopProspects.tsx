@@ -1,72 +1,65 @@
-import { useId, useState } from 'react';
-import { DEFAULT_HEADSHOT_URL } from '@/lib/playerHeadshot';
+import { formatUpdatedLabel } from '@/lib/dateFormat';
 import type { TeamProspect } from '@/features/my-hockey/api/prospectsApi';
 import { useTeamProspects } from '@/features/my-hockey/hooks/useTeamProspects';
 import {
   formatProspectDetail,
   formatProspectStatLine,
-  formatProspectsUpdated,
   selectCardProspects,
+  selectMoreProspects,
 } from '@/features/my-hockey/utils/prospects';
-import styles from '@/features/my-hockey/components/FavoriteTeamCard.module.css';
-
-/** The prospect's photo, or the NHL's default mug when it is missing or fails. */
-function ProspectHeadshot({ headshot }: { headshot: string | null }) {
-  const [hasFailed, setHasFailed] = useState(false);
-  return (
-    <img
-      className={styles.prospectHeadshot}
-      src={headshot && !hasFailed ? headshot : DEFAULT_HEADSHOT_URL}
-      alt=""
-      loading="lazy"
-      onError={() => setHasFailed(true)}
-    />
-  );
-}
+import CardMoreRows from '@/features/my-hockey/components/CardMoreRows';
+import CardSection from '@/features/my-hockey/components/CardSection';
+import PlayerPhoto from '@/features/my-hockey/components/PlayerPhoto';
+import rowStyles from '@/features/my-hockey/components/CardPlayerRows.module.css';
 
 /** One prospect: photo, name, position · club · league, and the stat line. */
 function ProspectRow({ prospect }: { prospect: TeamProspect }) {
   const detail = formatProspectDetail(prospect);
   const statLine = formatProspectStatLine(prospect);
   return (
-    <li className={styles.prospectRow}>
-      <ProspectHeadshot headshot={prospect.headshot} />
-      <span className={styles.prospectText}>
+    <li className={rowStyles.prospectRow}>
+      <PlayerPhoto headshot={prospect.headshot} />
+      <span className={rowStyles.prospectText}>
         {prospect.name && (
-          <span className={styles.prospectName}>{prospect.name}</span>
+          <span className={rowStyles.prospectName}>{prospect.name}</span>
         )}
-        {detail && <span className={styles.prospectDetail}>{detail}</span>}
-        {statLine && <span className={styles.prospectStats}>{statLine}</span>}
+        {detail && <span className={rowStyles.prospectDetail}>{detail}</span>}
+        {statLine && (
+          <span className={rowStyles.prospectStats}>{statLine}</span>
+        )}
       </span>
     </li>
   );
 }
 
 /**
- * Tanking mode's top prospects: up to five in the API's rank order, last
- * year's first-rounders always among them, with real stats. Renders nothing
+ * Tanking mode's top prospects: five in the API's rank order, last year's
+ * first-rounders always among them, with real stats; "+N more" opens the
+ * next best in place, up to ten in all. Renders nothing
  * while loading, when the list is empty or unranked, or when the fetch fails.
  */
 export default function TopProspects({ triCode }: { triCode: string }) {
-  const titleId = useId();
   const teamProspects = useTeamProspects(triCode);
-  const cardProspects = selectCardProspects(teamProspects?.prospects ?? []);
+  const allProspects = teamProspects?.prospects ?? [];
+  const cardProspects = selectCardProspects(allProspects);
+  const moreProspects = selectMoreProspects(allProspects, cardProspects);
   if (cardProspects.length === 0) return null;
-  const updated = formatProspectsUpdated(teamProspects?.updatedAt ?? null);
+  const updated = formatUpdatedLabel(teamProspects?.updatedAt ?? null);
 
   return (
-    <section className={styles.prospects} aria-labelledby={titleId}>
-      <div className={styles.prospectsHeading}>
-        <h3 id={titleId} className={styles.prospectsTitle}>
-          Top prospects
-        </h3>
-        {updated && <span className={styles.prospectsUpdated}>{updated}</span>}
-      </div>
-      <ol className={styles.prospectList}>
+    <CardSection title="Top prospects" updatedLabel={updated}>
+      <ol className={rowStyles.prospectList}>
         {cardProspects.map((prospect) => (
           <ProspectRow key={prospect.playerId} prospect={prospect} />
         ))}
       </ol>
-    </section>
+      <CardMoreRows
+        items={moreProspects}
+        shownCount={cardProspects.length}
+        moreLabel={`+${moreProspects.length} more prospects`}
+        getKey={(prospect) => prospect.playerId}
+        renderItem={(prospect) => <ProspectRow prospect={prospect} />}
+      />
+    </CardSection>
   );
 }

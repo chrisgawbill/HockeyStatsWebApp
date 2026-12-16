@@ -104,6 +104,12 @@
   }
 }
 
+/* While lib/holdInView.ts keeps an element in place, it corrects layout
+   shifts itself, so the browser's scroll anchoring stays out of the way. */
+[data-holding-view] {
+  overflow-anchor: none;
+}
+
 /* Element defaults (margin, safe areas, text, headings, code) come from .ds-base on <html>. */
 body {
   overflow-x: clip;

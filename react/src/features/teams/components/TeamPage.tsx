@@ -1,5 +1,5 @@
 import React, { useMemo, useRef } from 'react';
-import { useLocation, useParams } from 'react-router-dom';
+import { useHref, useLocation, useParams } from 'react-router-dom';
 
 import PageHeader from '@/components/PageHeader';
 import shared from '@/styles/shared.module.css';
@@ -11,6 +11,7 @@ import RosterTab from '@/features/teams/components/tabs/RosterTab';
 import ScheduleTab from '@/features/teams/components/tabs/ScheduleTab';
 import TeamDna from '@/components/TeamDna';
 import TeamFormPanel from '@/components/TeamFormPanel';
+import TeamInjuriesSection from '@/features/teams/components/TeamInjuriesSection';
 import { getTeamList } from '@/lib/teamListData';
 import {
   TeamOverview,
@@ -19,6 +20,7 @@ import {
 import { buildTeamOverview } from '@/features/teams/utils/teamPageHelper';
 import { useStandingsContext } from '@/features/standings/hooks/StandingsContext';
 import { useSeason } from '@/features/season/hooks/SeasonContext';
+import { getCurrentSeasonId } from '@/features/season/utils/seasonHelper';
 import { useLeague } from '@/lib/LeagueContext';
 import { useTheme } from '@/lib/ThemeContext';
 import { toDarkModeAccentColor } from '@/lib/teamColor';
@@ -59,8 +61,7 @@ function TeamPageStatus({ children }: { children: React.ReactNode }) {
     <main>
       <h1 className="ds-visually-hidden">Team</h1>
       <div
-        className={`${styles['team-page__content']} ${shared.pageContent}`}
-        style={{ paddingTop: 'var(--ds-page-block-start)' }}
+        className={`${styles['team-page__content']} ${styles['team-page__status']} ${shared.pageContent}`}
       >
         {children}
       </div>
@@ -107,6 +108,12 @@ export default function TeamPage() {
   const primaryColorForTheme =
     theme === 'dark' ? toDarkModeAccentColor(primaryColor) : primaryColor;
 
+  // Injuries are today's, so only the current NHL season shows them.
+  const showsInjuries = league === 'nhl' && season === getCurrentSeasonId();
+  const sections = TEAM_SECTIONS.filter(
+    (section) => section.key !== 'injuries' || showsInjuries,
+  );
+
   const pageRef = useRef<HTMLDivElement>(null);
   const navRef = useRef<HTMLElement>(null);
 
@@ -138,6 +145,12 @@ export default function TeamPage() {
   const contentReady = !loading && !error && team != null;
 
   const stickyOffsets = useStickyOffsets(pageRef, navRef, contentReady);
+  // Each section link is this page's own address plus its #section, so it
+  // can be copied or opened in a new tab.
+  const pageHref = useHref({
+    pathname: location.pathname,
+    search: location.search,
+  });
   const { activeSection, handleNavClick } = useTeamSectionNav(
     contentReady,
     stickyOffsets,
@@ -205,10 +218,10 @@ export default function TeamPage() {
             className={styles['team-tabs']}
             aria-label="Team sections"
           >
-            {TEAM_SECTIONS.map((section) => (
+            {sections.map((section) => (
               <a
                 key={section.key}
-                href={`#${section.key}`}
+                href={`${pageHref}#${section.key}`}
                 className={joinClassNames(
                   styles['team-tab'],
                   activeSection === section.key && styles.active,
@@ -247,6 +260,11 @@ export default function TeamPage() {
               goalieStats={goalieStats}
             />
           </section>
+          {showsInjuries && (
+            <section id="injuries" className={styles['team-section']}>
+              <TeamInjuriesSection triCode={triCode} />
+            </section>
+          )}
           <section id="schedule" className={styles['team-section']}>
             <ScheduleTab
               games={schedule}

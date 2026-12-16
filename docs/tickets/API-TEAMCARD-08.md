@@ -4,7 +4,7 @@ Delivery rules: [development workflow](../agent-development.md).
 
 **Status:** IDEA
 
-**Goal:** The API serves each NHL team's under-23 players' totals over their
+**Goal:** The API serves each NHL team's young core's (25 and under) totals over their
 last 10 games, so the young core can switch to a last-10 comparison.
 
 **Dependencies:** [API-TEAMCARD-03](API-TEAMCARD-03.md) (birth dates). Owned by
@@ -24,11 +24,14 @@ the last-10 totals.
 NHL web API player game log; confirm the route and fields, and whether the
 API's cached box scores already hold enough); `GET /team/young-core-recent/:triCode`
 returning `{ players: [{ playerId, last10: { gamesPlayed, goals, assists,
-points } | goalie { gamesPlayed, saves, shotsAgainst } }] }` for roster players under 23 at the season start; cached and
+points } | goalie { gamesPlayed, saves, shotsAgainst } }] }` for roster players 25 and under at the season start; cached and
 refreshed at most nightly (reuse the API-TEAMCARD-04 nightly trigger if
 convenient).
 
-**Exclusions:** no frontend; no players 23 and over.
+**Decision (Product Owner, 2026-12-13):** the young core is players 25 and under, not under
+23 ("Make the young core 25 and under", TEAMCARD-05).
+
+**Exclusions:** no frontend; no players over 25.
 
 **Acceptance:** totals match the source game logs for sample players; fewer
 than 10 games played returns what exists with the real `gamesPlayed`.

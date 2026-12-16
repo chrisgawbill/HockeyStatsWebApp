@@ -39,7 +39,9 @@ export const CLINCH_STATUS_META: Record<
  * ClinchStatus. An "x" in the top two wild-card spots counts as a wild card.
  * Null when the team has not clinched anything.
  */
-export function getClinchStatus(team: StandingsTeam): ClinchStatus | null {
+export function getClinchStatus(
+  team: Pick<StandingsTeam, 'clinchingIndicator' | 'wildCardRank'>,
+): ClinchStatus | null {
   const indicator = team.clinchingIndicator?.toString().trim().toLowerCase();
   if (indicator === 'p') return 'presidents';
   if (indicator === 'z') return 'conference';

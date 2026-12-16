@@ -1,6 +1,6 @@
 import { Link, useLocation } from 'react-router-dom';
 import { ScheduledGame } from '@/features/schedule/types/scheduledGame';
-import { useHasTimePassed } from '@/features/matchup/hooks/useHasTimePassed';
+import { useHasTimePassed } from '@/lib/useHasTimePassed';
 import { formatLocalTime } from '@/lib/dateFormat';
 import { isPreviewGame } from '@/lib/gamePath';
 import { isCompletedGameState } from '@/lib/gameStatus';

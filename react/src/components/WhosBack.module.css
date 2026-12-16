@@ -1,0 +1,60 @@
+.detail {
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs);
+}
+
+.list {
+  display: grid;
+  gap: var(--ds-space-2);
+  margin: var(--ds-space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.name {
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.status {
+  color: var(--color-text);
+  font-size: var(--text-xs);
+}
+
+/* Status words tinted to scan faster (Product Owner, 2026-12-13): injured
+   reserve in the theme's error red, day-to-day in its warning amber. Both
+   tokens meet AA text contrast on the surface in light and dark themes, and
+   the words themselves carry the meaning. */
+.statusSerious,
+.statusCaution {
+  font-weight: 600;
+}
+
+.statusSerious {
+  color: var(--color-danger);
+}
+
+.statusCaution {
+  color: var(--ds-color-warning);
+}
+
+.empty {
+  margin: var(--ds-space-2) 0 0;
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+}
+
+/* The injury's icon, muted and decorative, before the detail line. */
+.icon {
+  flex: none;
+  margin-right: 0.3em;
+  color: var(--color-text-secondary);
+  vertical-align: -0.15em;
+}

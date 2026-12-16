@@ -1,6 +1,6 @@
 import type { ClinchScenario } from '@/lib/clinchScenario';
 import { describeClinchScenario } from '@/lib/clinchScenarioText';
-import styles from '@/features/my-hockey/components/FavoriteTeamCard.module.css';
+import styles from '@/features/my-hockey/components/ClinchScenarioStrip.module.css';
 
 export interface ClinchScenarioStripProps {
   scenario: ClinchScenario;

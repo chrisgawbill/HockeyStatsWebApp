@@ -1,0 +1,20 @@
+.card {
+  margin-top: var(--ds-space-3);
+  max-width: 560px;
+  min-width: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+  padding: calc(var(--ds-space-3) + 4px) var(--ds-space-3) var(--ds-space-2);
+}
+
+.stripe {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4px;
+  background: var(--team-stripe);
+}
+
+/* Holds the loaded card's height while loading or failed. */
+.placeholder {
+  min-height: 10.5rem;
+}

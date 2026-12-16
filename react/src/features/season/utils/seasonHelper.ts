@@ -58,7 +58,25 @@ function formatSeasonLabel(id: string): string {
   return `${id.slice(0, 4)}–${id.slice(6, 8)}`;
 }
 
+/** A route address: path, `?query` and `#section` (each may be empty). */
+interface RoutePath {
+  pathname: string;
+  search: string;
+  hash: string;
+}
+
+/**
+ * The same address with `?season=` set, keeping its other query params and
+ * its `#section`.
+ */
+function addSeasonToPath(path: RoutePath, seasonId: string): RoutePath {
+  const params = new URLSearchParams(path.search);
+  params.set('season', seasonId);
+  return { pathname: path.pathname, search: `?${params}`, hash: path.hash };
+}
+
 export {
+  addSeasonToPath,
   getCurrentSeasonId,
   isValidSeasonId,
   getSeasonDateRange,

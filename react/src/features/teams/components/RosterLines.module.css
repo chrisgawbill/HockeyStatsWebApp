@@ -184,9 +184,19 @@
   opacity: 0;
   visibility: hidden;
   transition:
-    translate 480ms cubic-bezier(0.2, 0.8, 0.2, 1),
-    opacity 320ms ease-out;
-  transition-delay: calc(var(--i, 0) * 70ms);
+    translate var(--ds-motion-duration-medium)
+      var(--ds-motion-easing-decelerate),
+    opacity var(--ds-motion-duration-short) var(--ds-motion-easing-standard);
+}
+
+/* Spots are the strip's only divs, so they stagger by their order (a line
+   has at most three). */
+.spot:nth-of-type(2) {
+  transition-delay: 40ms;
+}
+
+.spot:nth-of-type(3) {
+  transition-delay: 80ms;
 }
 
 .strip--live .spot {
@@ -431,7 +441,7 @@
 
   .scroller {
     display: grid;
-    grid-template-columns: repeat(var(--cols-lg, 2), minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     overflow: visible;
     scroll-snap-type: none;
   }
@@ -499,7 +509,7 @@
 }
 
 @media (min-width: 1200px) {
-  .scroller {
-    grid-template-columns: repeat(var(--cols-xl, 2), minmax(0, 1fr));
+  .scroller--wide-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }

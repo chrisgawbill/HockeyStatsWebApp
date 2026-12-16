@@ -99,12 +99,14 @@ are historical notes, not a second status field.
 | [TEAMCARD-05](tickets/TEAMCARD-05.md) | Tanking mode: young core against last season |
 | [TEAMCARD-06](tickets/TEAMCARD-06.md) | Playoff mode: clinch-scenario strip |
 | [TEAMCARD-07](tickets/TEAMCARD-07.md) | Playoff mode: odds, projected seed, first-round opponent, Cup odds |
-| [TEAMCARD-08](tickets/TEAMCARD-08.md) | Playoff mode: "who's back" injury tracker |
+| [TEAMCARD-08](tickets/TEAMCARD-08.md) | Injuries on the favorite team card |
 | [TEAMCARD-09](tickets/TEAMCARD-09.md) | "Who's back" on every team page |
 | [TEAMCARD-10](tickets/TEAMCARD-10.md) | Clinched look: Aero badge and Game 1 countdown |
 | [TEAMCARD-11](tickets/TEAMCARD-11.md) | Second favorite as a slim strip |
 | [TEAMCARD-12](tickets/TEAMCARD-12.md) | Young core: last-10-games toggle |
 | [TEAMCARD-13](tickets/TEAMCARD-13.md) | Playoff series card |
+| [TEAMCARD-15](tickets/TEAMCARD-15.md) | Favorite cards as an accordion |
+| [TEAMCARD-16](tickets/TEAMCARD-16.md) | Expanding keeps the view on what was tapped |
 | [HOME-HUB-01](tickets/HOME-HUB-01.md) | Home becomes your teams across leagues; a Leagues page (idea) |
 
 ## Dependency outline
@@ -151,6 +153,7 @@ API-TEAMCARD-04 + TEAMCARD-06 -> TEAMCARD-07
 API-TEAMCARD-05 + TEAMCARD-07 -> TEAMCARD-08 -> TEAMCARD-09
 TEAMCARD-06 -> TEAMCARD-10 -> TEAMCARD-13
 TEAMCARD-01 + mode tickets -> TEAMCARD-11
+TEAMCARD-11 -> TEAMCARD-15 -> TEAMCARD-16
 API-TEAMCARD-06: source options only, no consumer yet
 HOME-HUB-01 (idea; split pending Product Owner answers) -> HOME-HUB-02..04, TEAMCARD-01, PWHL-01, API-PWHL-02
 ```
