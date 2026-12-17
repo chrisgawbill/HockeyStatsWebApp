@@ -42,8 +42,8 @@ export interface FavoriteCategoryMenuProps {
   /** Removes the favorite; rejects when the save fails. */
   onUnfavorite: () => Promise<void>;
   /**
-   * The Make primary toggle above the tiers, for NHL favorite teams; left
-   * out where there is no primary choice.
+   * The Make primary toggle above the tiers, for favorite teams (one primary
+   * per league); left out where there is no primary choice.
    */
   primaryTeam?: PrimaryTeamOption;
   onClose: () => void;
@@ -158,8 +158,8 @@ function useCloseOnOutsidePress(
 }
 
 /**
- * Small popover for a favorite's fan category: make an NHL team primary (when
- * offered), pick Diehard, Fan or Curious, add an optional label, save, or
+ * Small popover for a favorite's fan category: make a team its league's
+ * primary (when offered), pick Diehard, Fan or Curious, add an optional label, save, or
  * unfavorite. Focus moves into the menu when it opens and returns to the star
  * when it closes with Esc, Make primary, Save or Unfavorite; clicking outside
  * closes it. A failed save keeps the menu open and says so.

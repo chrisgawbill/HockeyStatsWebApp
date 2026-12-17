@@ -8,7 +8,10 @@ import {
 import type {
   AfterActionReportInbox,
   FavoriteTeam,
+  FavoriteTeamsSnapshot,
+  TrimNotice,
 } from '@/features/after-action-reports/types/afterActionReport';
+import { readTrimNotices } from '@/features/after-action-reports/utils/favoriteTeamLimit';
 import { withLeagueQuery, type League } from '@/lib/league';
 
 type FavoriteTeamDto = Omit<
@@ -23,6 +26,8 @@ type FavoriteTeamDto = Omit<
 
 interface FavoritesResponseDto {
   favorites: FavoriteTeamDto[];
+  /** Missing before API-HUB-01. */
+  trimNotices?: unknown;
 }
 
 /**
@@ -43,14 +48,31 @@ function readFavoriteTeams(response: FavoritesResponseDto): FavoriteTeam[] {
   }));
 }
 
-/** The signed-in user's favorite teams. */
-export async function fetchFavorites(token: string): Promise<FavoriteTeam[]> {
+/** The signed-in user's favorite teams and trim notices not yet dismissed. */
+export async function fetchFavorites(
+  token: string,
+): Promise<FavoriteTeamsSnapshot> {
   const response = await get<FavoritesResponseDto>(
     '/api/favorites',
     undefined,
     authHeader(token),
   );
-  return readFavoriteTeams(response);
+  return {
+    favorites: readFavoriteTeams(response),
+    trimNotices: readTrimNotices(response.trimNotices),
+  };
+}
+
+/** Dismisses a league's trim notice for good and returns those left. */
+export async function dismissTrimNotice(
+  token: string,
+  league: League,
+): Promise<TrimNotice[]> {
+  const response = await del<{ trimNotices?: unknown }>(
+    withLeagueQuery('/api/favorites/trim-notice', league),
+    authHeader(token),
+  );
+  return readTrimNotices(response.trimNotices);
 }
 
 export async function addFavorite(
@@ -144,15 +166,19 @@ export async function updateFavoriteTeamCategory(
 }
 
 /**
- * Makes an NHL favorite the user's only primary team (the API clears the
- * previous one) and returns the updated favorites.
+ * Makes a favorite its league's only primary team (the API clears that
+ * league's previous one) and returns the updated favorites.
  */
 export async function setPrimaryTeam(
   token: string,
   triCode: string,
+  league: League,
 ): Promise<FavoriteTeam[]> {
   const response = await put<FavoritesResponseDto>(
-    `/api/favorites/${encodeURIComponent(triCode)}/primary`,
+    withLeagueQuery(
+      `/api/favorites/${encodeURIComponent(triCode)}/primary`,
+      league,
+    ),
     undefined,
     authHeader(token),
   );
@@ -163,9 +189,13 @@ export async function setPrimaryTeam(
 export async function clearPrimaryTeam(
   token: string,
   triCode: string,
+  league: League,
 ): Promise<FavoriteTeam[]> {
   const response = await del<FavoritesResponseDto>(
-    `/api/favorites/${encodeURIComponent(triCode)}/primary`,
+    withLeagueQuery(
+      `/api/favorites/${encodeURIComponent(triCode)}/primary`,
+      league,
+    ),
     authHeader(token),
   );
   return readFavoriteTeams(response);

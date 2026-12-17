@@ -94,7 +94,7 @@ describe('league-aware favorites API', () => {
         ),
       );
 
-    const teams = await fetchFavorites(token);
+    const { favorites: teams } = await fetchFavorites(token);
     const players = await fetchFavoritePlayers(token);
 
     expect(teams.map((t) => `${t.league} ${t.triCode}`)).toEqual([

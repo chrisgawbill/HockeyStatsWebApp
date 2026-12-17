@@ -1,4 +1,5 @@
 import type { League } from '@/lib/league';
+import { FAVORITE_TEAM_RULES } from '@/lib/favoriteTeamRules';
 import {
   getTeamCardMode,
   type TeamCardMode,
@@ -45,16 +46,16 @@ const NO_SECTIONS: LeagueCardSections = {
 };
 
 /**
- * Every league's card. AHL and PWHL use the same card and limits (one
- * primary, up to 3 teams) but are not switched on yet, and the NHL-only
- * modes and sections stay off for them.
+ * Every league's card. The team limit and primary come from the favorite
+ * team rules (`lib/favoriteTeamRules.ts`). AHL and PWHL use the same card
+ * but are not switched on yet, and the NHL-only modes and sections stay off
+ * for them.
  */
 export const LEAGUE_CARD_CONFIGS: Record<League, LeagueCardConfig> = {
   nhl: {
     league: 'nhl',
     isEnabled: true,
-    teamLimit: 3,
-    hasPrimary: true,
+    ...FAVORITE_TEAM_RULES.nhl,
     modes: ['series', 'playoff', 'tanking'],
     sections: {
       playoffOdds: true,
@@ -67,23 +68,21 @@ export const LEAGUE_CARD_CONFIGS: Record<League, LeagueCardConfig> = {
   ahl: {
     league: 'ahl',
     isEnabled: false,
-    teamLimit: 3,
-    hasPrimary: true,
+    ...FAVORITE_TEAM_RULES.ahl,
     modes: [],
     sections: NO_SECTIONS,
   },
   pwhl: {
     league: 'pwhl',
     isEnabled: false,
-    teamLimit: 3,
-    hasPrimary: true,
+    ...FAVORITE_TEAM_RULES.pwhl,
     modes: [],
     sections: NO_SECTIONS,
   },
 };
 
-/** The order of the leagues' cards on home: NHL first. */
-const HOME_LEAGUE_ORDER: readonly League[] = ['nhl', 'ahl', 'pwhl'];
+/** The order of the leagues' cards and trim notes on home: NHL first. */
+export const HOME_LEAGUE_ORDER: readonly League[] = ['nhl', 'ahl', 'pwhl'];
 
 /** The switched-on leagues' card configs, in home order. */
 export function listHomeLeagueCards(): LeagueCardConfig[] {

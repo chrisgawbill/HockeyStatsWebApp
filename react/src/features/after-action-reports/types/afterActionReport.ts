@@ -15,6 +15,24 @@ export interface FavoriteTeam {
   isPrimary?: boolean;
 }
 
+/**
+ * A one-time note that a league's favorites were trimmed to its limit
+ * (API-HUB-01): the tri-codes kept, in keep order, and those removed.
+ */
+export interface TrimNotice {
+  league: League;
+  kept: string[];
+  removed: string[];
+  /** ISO timestamp of the trim. */
+  trimmedAt: string;
+}
+
+/** The signed-in fan's favorite teams and any trim notices not yet dismissed. */
+export interface FavoriteTeamsSnapshot {
+  favorites: FavoriteTeam[];
+  trimNotices: TrimNotice[];
+}
+
 /** One completed game involving at least one of the user's favorite teams. */
 export interface AfterActionReport {
   gameId: number;

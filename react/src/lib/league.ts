@@ -4,6 +4,13 @@ import { APP_PATHS } from '@/lib/appRoutes';
 /** The leagues the site can show. NHL is the default everywhere. */
 export type League = 'nhl' | 'ahl' | 'pwhl';
 
+/** Each league's short name, as fans read it ("NHL"). */
+export const LEAGUE_LABELS: Readonly<Record<League, string>> = {
+  nhl: 'NHL',
+  ahl: 'AHL',
+  pwhl: 'PWHL',
+};
+
 const REMEMBERED_LEAGUE_KEY = 'hockeystats:league';
 
 /** Returns the league a `?league=` value names, or null for anything else. */

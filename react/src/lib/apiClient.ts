@@ -43,6 +43,8 @@ export class ApiError extends Error {
   constructor(
     public readonly status: number,
     statusText: string,
+    /** The error response's parsed JSON body, when it had one. */
+    public readonly body?: unknown,
   ) {
     super(`API request failed: ${status} ${statusText}`.trim());
     this.name = 'ApiError';
@@ -68,6 +70,15 @@ function urlFor(path: string, params?: QueryParams): string {
   return serialized
     ? `${url}${url.includes('?') ? '&' : '?'}${serialized}`
     : url;
+}
+
+/** The parsed JSON in `text`, or undefined when it is not JSON. */
+function parseJson(text: string): unknown {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return undefined;
+  }
 }
 
 /** Sends one JSON request with a timeout and returns the parsed body; throws ApiError on a non-OK status. */
@@ -99,9 +110,10 @@ async function request<T>(
       body,
       signal: controller.signal,
     });
-    if (!response.ok) throw new ApiError(response.status, response.statusText);
-
     const text = await response.text();
+    if (!response.ok) {
+      throw new ApiError(response.status, response.statusText, parseJson(text));
+    }
     try {
       return JSON.parse(text) as T;
     } catch {

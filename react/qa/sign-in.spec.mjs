@@ -1,6 +1,10 @@
 import { createHash } from 'node:crypto';
 const { test, expect } = await import(process.env.SPOTTER_TEST_MODULE);
-import { email, token, accountResponses } from '../src/test/fixtures/account.mjs';
+import {
+  email,
+  token,
+  accountResponses,
+} from '../src/test/fixtures/account.mjs';
 const tokenKey = 'rinkquest-auth-token';
 // These checks use the header's "Sign in" button.
 const headerSignIn = (page) =>
@@ -31,7 +35,6 @@ const signedInTest = test.extend({
 
 // Account responses are synthetic; ordinary hockey data still uses Spotter fixtures.
 test.beforeEach(async ({ context }) => {
-
   await context.route('http://api.spotter.test/api/**', (route) => {
     const response = accountResponses[new URL(route.request().url()).pathname];
     return response ? route.fulfill({ json: response }) : route.fallback();

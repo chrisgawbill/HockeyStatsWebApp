@@ -39,25 +39,33 @@ describe('supportsPrimaryTeam', () => {
 });
 
 describe('withPrimaryTeam', () => {
-  it('makes the chosen NHL team the only primary one', () => {
+  it("HOME-HUB-05: makes the chosen team its league's only primary and leaves other leagues' primaries", () => {
     const favorites = [
       favorite('TOR', { isPrimary: true }),
       favorite('MTL'),
+      favorite('LAV', { league: 'ahl', isPrimary: true }),
       favorite('MTL', { league: 'ahl' }),
     ];
 
-    const updated = withPrimaryTeam(favorites, 'MTL', true);
-
-    expect(listPrimaryCodes(updated)).toEqual(['nhl-MTL']);
-    expect(listPrimaryCodes(favorites)).toEqual(['nhl-TOR']);
+    expect(
+      listPrimaryCodes(withPrimaryTeam(favorites, 'nhl', 'MTL', true)),
+    ).toEqual(['nhl-MTL', 'ahl-LAV']);
+    expect(
+      listPrimaryCodes(withPrimaryTeam(favorites, 'ahl', 'MTL', true)),
+    ).toEqual(['nhl-TOR', 'ahl-MTL']);
+    expect(listPrimaryCodes(favorites)).toEqual(['nhl-TOR', 'ahl-LAV']);
   });
 
   it('clears only the chosen team', () => {
-    const favorites = [favorite('TOR', { isPrimary: true }), favorite('MTL')];
+    const favorites = [
+      favorite('TOR', { isPrimary: true }),
+      favorite('TOR', { league: 'ahl', isPrimary: true }),
+      favorite('MTL'),
+    ];
 
-    expect(listPrimaryCodes(withPrimaryTeam(favorites, 'TOR', false))).toEqual(
-      [],
-    );
+    expect(
+      listPrimaryCodes(withPrimaryTeam(favorites, 'nhl', 'TOR', false)),
+    ).toEqual(['ahl-TOR']);
   });
 });
 
