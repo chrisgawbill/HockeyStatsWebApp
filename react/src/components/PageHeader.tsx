@@ -38,7 +38,7 @@ const NON_NHL_NAV_ITEMS = NAV_ITEMS.filter(
 function HeaderBackButton({ onClick }: { onClick: () => void }) {
   return (
     <button
-      className={styles['nav-back-btn']}
+      className={`ds-icon-button ${styles['nav-back-btn']}`}
       onClick={onClick}
       aria-label="Go back"
     >

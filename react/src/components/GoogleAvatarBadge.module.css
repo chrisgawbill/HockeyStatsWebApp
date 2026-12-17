@@ -2,10 +2,10 @@
   position: relative;
 }
 
-/* .ds-icon-button at the 40px nav-back-btn size; clips the photo to the circle. */
+/* .ds-icon-button at the header's control size; clips the photo to the circle. */
 .badge {
-  width: 40px;
-  height: 40px;
+  inline-size: var(--header-control-size, 40px);
+  block-size: var(--header-control-size, 40px);
   overflow: hidden;
 }
 

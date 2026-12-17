@@ -301,6 +301,32 @@ const readAppBarBottom = (page) =>
   );
 
 /** Scrolls the page so the element's top sits `top` px from the viewport top. */
+/**
+ * Records the element's top on screen as it is pressed, so a late layout
+ * shift between reading it and clicking cannot skew the comparison.
+ */
+async function recordScreenTopOnPress(locator) {
+  await locator.evaluate((element) => {
+    element.addEventListener(
+      'pointerdown',
+      () => {
+        element.dataset.topOnPress = String(
+          element.getBoundingClientRect().top,
+        );
+      },
+      { once: true, capture: true },
+    );
+  });
+  return async () =>
+    Number(
+      await locator
+        .page()
+        .evaluate(
+          () =>
+            document.querySelector('[data-top-on-press]')?.dataset.topOnPress,
+        ),
+    );
+}
 async function scrollElementTo(locator, top) {
   await locator.evaluate((element, wantedTop) => {
     window.scrollBy({
@@ -649,10 +675,6 @@ test.describe('favorite team card', () => {
       const cardBox = await card.boundingBox();
       const upNextBox = await upNextHeading(page).boundingBox();
       expect(cardBox.y + cardBox.height).toBeLessThanOrEqual(upNextBox.y);
-      const introBox = await page
-        .getByRole('heading', { level: 1, name: 'My Hockey' })
-        .boundingBox();
-      expect(cardBox.y).toBeGreaterThan(introBox.y);
     },
   );
 
@@ -705,7 +727,7 @@ test.describe('favorite team card', () => {
       await openHome(page);
       await expect(
         page.getByRole('heading', { level: 1, name: 'My Hockey' }),
-      ).toBeVisible();
+      ).toBeAttached();
       await expect(teamCard(page)).toHaveCount(0);
       expect(api.requested).not.toContain('/standings/playoff-odds');
 
@@ -2315,8 +2337,9 @@ test.describe('young core', () => {
       const fewer = youngCore(page).getByRole('button', { name: 'Show fewer' });
       await expect(youngCore(page).getByRole('listitem')).toHaveCount(6);
       await scrollElementTo(fewer, 400);
-      const topBefore = (await fewer.boundingBox()).y;
+      const readTopBefore = await recordScreenTopOnPress(fewer);
       await fewer.click();
+      const topBefore = await readTopBefore();
       await expect(youngCore(page).getByRole('listitem')).toHaveCount(4);
       await page.waitForTimeout(300);
       const toggle = youngCore(page).getByRole('button', {

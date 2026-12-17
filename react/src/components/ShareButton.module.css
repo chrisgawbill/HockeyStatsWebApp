@@ -1,6 +1,9 @@
-/* .ds-icon-button supplies the glass circle shared with the bell. */
+/* .ds-icon-button supplies the glass circle shared with the bell; the header
+   sets the size every bar control shares. */
 .share {
   color: white;
+  inline-size: var(--header-control-size, 2rem);
+  block-size: var(--header-control-size, 2rem);
 }
 
 /* Just under the top bar, next to the button that was tapped and clear of

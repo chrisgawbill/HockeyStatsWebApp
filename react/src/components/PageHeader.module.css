@@ -15,6 +15,9 @@
   --ds-app-bar-min-height: 0;
   /* Inline search box width; it shrinks first when the row is tight. */
   --nav-search-width: 280px;
+  /* One size for every control in the bar: the nav pills, the theme toggle
+     and the round share, bell, sign-in and avatar buttons read it. */
+  --header-control-size: 36px;
   box-shadow: 0 1px 10px rgba(0, 0, 0, 0.15);
   margin-bottom: var(--ds-space-3);
   display: grid;
@@ -171,6 +174,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  box-sizing: border-box;
+  min-height: var(--header-control-size);
   padding: 6px 16px;
   font-weight: 500;
   width: auto;
@@ -246,7 +251,7 @@
   }
 
   .nav-btn {
-    min-height: 36px;
+    min-width: var(--header-control-size);
     padding: var(--ds-space-1) !important;
   }
 
@@ -307,7 +312,7 @@
 }
 
 .theme-toggle {
-  min-height: 32px;
+  min-height: var(--header-control-size);
   padding: 4px 10px;
   border: 1px solid rgba(255, 255, 255, 0.35);
   border-radius: var(--ds-radius-full);
@@ -361,15 +366,21 @@
     display: none;
   }
 
-  /* Back button, share, bell, and avatar share the row with even
-     space between and around them. */
+  /* The back button on the left; the share, bell and avatar grouped on the
+     right at one size (MD3 icon buttons, 40px). */
+  .nav-bar {
+    --header-control-size: 40px;
+  }
+
   .nav-secondary-row {
     display: flex;
     align-items: center;
-    justify-content: space-evenly;
-    gap: 2px;
+    justify-content: flex-end;
+    gap: var(--ds-space-2);
     width: 100%;
     min-height: 64px;
+    padding-inline: var(--ds-space-3);
+    box-sizing: border-box;
   }
 
   .nav-mobile-back {
@@ -377,66 +388,34 @@
     align-items: center;
     flex: 0 0 auto;
     gap: var(--ds-space-1);
+    margin-inline-end: auto;
   }
 
   .nav-mobile-back:empty {
     display: none;
   }
 
-  /* Flattened so each account control is its own evenly spaced item. */
+  /* Flattened so each account control is its own item in the group. */
   .nav-secondary-utility,
   .nav-secondary-row .nav-corner {
     display: contents;
   }
 
-  /* MD3 icon button: 40px visual, 48px-tall touch target (40px wide so the
-     crowded game-page app bar still fits a 360px phone). */
+  /* .ds-icon-button supplies the glass circle shared with share and the
+     bell, so the back arrow matches them in size and look. */
   .nav-back-btn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    width: 40px;
-    height: 48px;
-    padding: 0;
-    border: 0;
-    border-radius: 50%;
-    background: transparent;
     color: white;
-    cursor: pointer;
-    position: relative;
-    transition: transform var(--ds-motion-duration-short)
-      var(--ds-motion-easing-standard);
-  }
-
-  .nav-back-btn::before {
-    content: '';
-    position: absolute;
-    inset: 4px 0;
-    border-radius: inherit;
-    background: white;
-    opacity: 0;
-    transition: opacity var(--ds-motion-duration-short)
-      var(--ds-motion-easing-standard);
-  }
-
-  .nav-back-btn:hover::before {
-    opacity: var(--ds-state-hover-opacity);
-  }
-
-  .nav-back-btn:focus-visible::before,
-  .nav-back-btn:active::before {
-    opacity: 0.16;
-  }
-
-  .nav-back-btn:focus-visible {
-    outline: 3px solid rgba(255, 255, 255, 0.7);
-    outline-offset: -2px;
+    inline-size: var(--header-control-size);
+    block-size: var(--header-control-size);
+    transition:
+      background-color var(--ds-motion-duration-short)
+        var(--ds-motion-easing-standard),
+      transform var(--ds-motion-duration-short) var(--ds-motion-easing-standard);
   }
 
   .nav-back-btn svg {
-    width: 24px;
-    height: 24px;
+    width: 20px;
+    height: 20px;
   }
 
   .nav-corner {
@@ -579,7 +558,6 @@
 @media (prefers-reduced-motion: reduce) {
   .nav-btn,
   .nav-back-btn,
-  .nav-back-btn::before,
   .mobile-search-fab {
     transition: none;
   }

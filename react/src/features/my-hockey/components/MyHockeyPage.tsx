@@ -1,11 +1,10 @@
 import type { ReactNode } from 'react';
 import PageHeader from '@/components/PageHeader';
-import PageIntro from '@/components/PageIntro';
 import InvitePanel, { type InvitePanelProps } from '@/components/InvitePanel';
 import LoadingState from '@/components/LoadingState';
-import SeasonSelector from '@/components/SeasonSelector';
 import { APP_PATHS } from '@/lib/appRoutes';
 import { useAuth } from '@/lib/auth/AuthContext';
+import { CurrentSeasonScope } from '@/features/season/hooks/SeasonContext';
 import { useAfterActionReports } from '@/features/after-action-reports/hooks/AfterActionReportsContext';
 import { useFavoritePlayers } from '@/features/favorite-players/hooks/FavoritePlayersContext';
 import FavoritePlayersRow from '@/features/favorite-players/components/FavoritePlayersRow';
@@ -148,11 +147,12 @@ function HomeFavorites() {
 }
 
 /**
- * Home (`/`, HOME-HUB-04): "My Hockey" with the season as a faint dropdown
- * flush with the title (the season the Leagues pages share), then the fan's
- * favorites. Signed out, or signed in with no favorites, an invitation and a
- * "Go to Leagues" button stand in for them; nothing shows while a saved
- * session or the favorites load. Signed out it makes no private calls.
+ * Home (`/`, HOME-HUB-04): the fan's favorites, starting with the cards,
+ * always for the current season (no visible title or season picker; the
+ * "My Hockey" heading is for screen readers). Signed out, or signed in with
+ * no favorites, an invitation and a "Go to Leagues" button stand in for
+ * them; nothing shows while a saved session or the favorites load. Signed
+ * out it makes no private calls.
  */
 export default function MyHockeyPage() {
   const content = useHomeContent();
@@ -162,12 +162,11 @@ export default function MyHockeyPage() {
     <div className="ds-page-shell">
       <PageHeader />
       <main className={`${styles.page} ds-container`}>
-        <PageIntro
-          title="My Hockey"
-          titleAside={<SeasonSelector variant="title" />}
-        />
-        {content === 'favorites' && <HomeFavorites />}
-        {invite && <InvitePanel {...invite} />}
+        <h1 className="ds-visually-hidden">My Hockey</h1>
+        <CurrentSeasonScope>
+          {content === 'favorites' && <HomeFavorites />}
+          {invite && <InvitePanel {...invite} />}
+        </CurrentSeasonScope>
       </main>
     </div>
   );
