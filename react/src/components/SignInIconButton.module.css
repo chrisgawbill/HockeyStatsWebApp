@@ -2,4 +2,6 @@
 .button {
   composes: ds-icon-button from global;
   color: white;
+  inline-size: var(--header-control-size, 2rem);
+  block-size: var(--header-control-size, 2rem);
 }

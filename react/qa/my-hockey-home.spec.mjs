@@ -143,9 +143,10 @@ async function routeHockeyApi(page) {
 async function openHome(page, path = './') {
   await page.clock.setFixedTime(new Date(NOW));
   await page.goto(path);
+  // The heading is for screen readers only; home shows no title.
   await expect(
     page.getByRole('heading', { level: 1, name: 'My Hockey' }),
-  ).toBeVisible();
+  ).toBeAttached();
 }
 
 const main = (page) => page.getByRole('main');
@@ -190,7 +191,7 @@ test.describe('My Hockey home', () => {
   test.use({ viewport: { width: 1280, height: 900 } });
 
   signedInTest(
-    'HOME-HUB-04 Verify: signed in with favorites, home shows the title and season, the NHL card, Your players, Up next and Last results, and nothing else @critical',
+    'HOME-HUB-04 Verify: signed in with favorites, home starts with the NHL card, then Your players, Up next and Last results, with no title, season picker or anything else @critical',
     async ({ page, context }) => {
       await routeAccountApi(context, [
         favoriteTeam('TOR', { isPrimary: true }),
@@ -199,7 +200,10 @@ test.describe('My Hockey home', () => {
       await routeHockeyApi(page);
       await openHome(page);
 
-      await expect(seasonButton(page)).toHaveText('2026–27');
+      await expect(seasonButton(page)).toHaveCount(0);
+      await expect(
+        page.getByRole('heading', { level: 1, name: 'My Hockey' }),
+      ).toHaveClass(/ds-visually-hidden/);
       const card = teamCard(page);
       await expect(
         card.getByRole('heading', { name: 'Toronto Maple Leafs' }),
@@ -211,14 +215,12 @@ test.describe('My Hockey home', () => {
       await expect(players).toBeVisible();
       await expect(lastResults).toBeVisible();
 
-      const [title, cardTop, playersTop, upNextTop, lastTop] = await readTops([
-        page.getByRole('heading', { level: 1, name: 'My Hockey' }),
+      const [cardTop, playersTop, upNextTop, lastTop] = await readTops([
         card,
         players,
         upNext,
         lastResults,
       ]);
-      expect(title).toBeLessThan(cardTop);
       expect(cardTop).toBeLessThan(playersTop);
       expect(playersTop).toBeLessThan(upNextTop);
       expect(upNextTop).toBeLessThanOrEqual(lastTop);
@@ -270,42 +272,38 @@ test.describe('My Hockey home', () => {
     },
   );
 
-  test('HOME-HUB-04 Verify: the season in the title is a listbox, and home and the Leagues page share one season both ways', async ({
-    page,
-  }) => {
-    await routeHockeyApi(page);
-    await openHome(page);
+  signedInTest(
+    'HOME-HUB-04 Verify: home follows the current season, even after a past season is picked on the Leagues page',
+    async ({ page, context }) => {
+      await routeAccountApi(context, [
+        favoriteTeam('TOR', { isPrimary: true }),
+      ]);
+      await routeHockeyApi(page);
+      await page.clock.setFixedTime(new Date(NOW));
+      await page.goto('./#/leagues');
+      await pickSeason(page, '2024–25');
 
-    const button = seasonButton(page);
-    await expect(button).toHaveAttribute('aria-haspopup', 'listbox');
-    await button.focus();
-    await page.keyboard.press('Enter');
-    const listbox = page.getByRole('listbox', { name: 'Select season' });
-    await expect(listbox).toBeVisible();
-    await page.keyboard.press('Escape');
-    await expect(listbox).toHaveCount(0);
-    await expect(button).toBeFocused();
+      await page
+        .getByRole('link', { name: 'Home', exact: true })
+        .filter({ visible: true })
+        .first()
+        .click();
+      const card = teamCard(page);
+      await expect(
+        card.getByRole('heading', { name: 'Toronto Maple Leafs' }),
+      ).toBeVisible();
+      await expect(card).toContainText('12-8-3 · 27 pts · 5th in NHL');
+      await expect(seasonButton(page)).toHaveCount(0);
 
-    await pickSeason(page, '2025–26');
-    await page
-      .getByRole('link', { name: 'Leagues', exact: true })
-      .filter({ visible: true })
-      .first()
-      .click();
-    await expect(page).toHaveURL(/#\/leagues\?.*season=20252026/);
-    await expect(seasonButton(page)).toHaveText('2025–26');
-
-    await pickSeason(page, '2024–25');
-    await page
-      .getByRole('link', { name: 'Home', exact: true })
-      .filter({ visible: true })
-      .first()
-      .click();
-    await expect(
-      page.getByRole('heading', { level: 1, name: 'My Hockey' }),
-    ).toBeVisible();
-    await expect(seasonButton(page)).toHaveText('2024–25');
-  });
+      // The Leagues pages keep the season picked there.
+      await page
+        .getByRole('link', { name: 'Leagues', exact: true })
+        .filter({ visible: true })
+        .first()
+        .click();
+      await expect(seasonButton(page)).toHaveText('2024–25');
+    },
+  );
 
   test('HOME-HUB-04 Verify: #/my-hockey opens home with no extra history entry', async ({
     page,
@@ -321,7 +319,7 @@ test.describe('My Hockey home', () => {
     });
     await expect(
       page.getByRole('heading', { level: 1, name: 'My Hockey' }),
-    ).toBeVisible();
+    ).toBeAttached();
     await expect(page).toHaveURL(/#\/(\?|$)/);
     expect(await page.evaluate(() => window.history.length)).toBe(
       historyLength + 1,
@@ -357,7 +355,7 @@ for (const view of VIEWS) {
     test.use({ viewport: { width, height }, colorScheme });
 
     signedInTest(
-      `HOME-HUB-04 Verify: home with favorites and the open title dropdown fit at ${width} ${colorScheme}`,
+      `HOME-HUB-04 Verify: home with favorites fits at ${width} ${colorScheme}`,
       async ({ page, context }, testInfo) => {
         await routeAccountApi(context, [
           favoriteTeam('TOR', { isPrimary: true }),
@@ -373,16 +371,6 @@ for (const view of VIEWS) {
           page,
           testInfo,
           `favorites-${width}-${colorScheme}`,
-        );
-
-        await seasonButton(page).click();
-        await expect(
-          page.getByRole('listbox', { name: 'Select season' }),
-        ).toBeVisible();
-        await attachScreenshot(
-          page,
-          testInfo,
-          `dropdown-${width}-${colorScheme}`,
         );
       },
     );

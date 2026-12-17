@@ -2,9 +2,12 @@
   position: relative;
 }
 
-/* Glass circle comes from .ds-icon-button; .ds-badge-anchor anchors the count. */
+/* Glass circle comes from .ds-icon-button; .ds-badge-anchor anchors the
+   count; the header sets the size every bar control shares. */
 .bell {
   color: white;
+  inline-size: var(--header-control-size, 2rem);
+  block-size: var(--header-control-size, 2rem);
 }
 
 /* .ds-badge supplies the pill; the ring lifts it off the team-tinted bar. */

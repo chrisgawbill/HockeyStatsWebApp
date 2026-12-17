@@ -25,19 +25,6 @@ interface ListboxOption<T extends string> {
   value: T;
 }
 
-/**
- * How the control looks: `pill`, the bordered pill with its caption shown;
- * `title`, a faint borderless dropdown sized by the heading beside it, its
- * caption kept for screen readers only. Both behave the same.
- */
-export type ListboxSelectVariant = 'pill' | 'title';
-
-/** The host class for each look. */
-const VARIANT_CLASSES: Record<ListboxSelectVariant, string> = {
-  pill: styles['season-bar'],
-  title: `${styles['season-bar']} ${styles['season-bar--title']}`,
-};
-
 interface ListboxSelectProps<T extends string> {
   /** Visible caption and accessible name of the control, such as "Season". */
   label: string;
@@ -46,8 +33,6 @@ interface ListboxSelectProps<T extends string> {
   onChange: (value: T) => void;
   /** Optional class for host-page spacing and theme overrides. */
   className?: string;
-  /** The control's look; `pill` by default. */
-  variant?: ListboxSelectVariant;
 }
 
 /**
@@ -68,7 +53,6 @@ export default function ListboxSelect<T extends string>({
   value,
   onChange,
   className,
-  variant = 'pill',
 }: ListboxSelectProps<T>) {
   const selectedIndex = options.findIndex((option) => option.value === value);
   const [open, setOpen] = useState(false);
@@ -165,8 +149,8 @@ export default function ListboxSelect<T extends string>({
     <div
       className={
         className
-          ? `${VARIANT_CLASSES[variant]} ${className}`
-          : VARIANT_CLASSES[variant]
+          ? `${styles['season-bar']} ${className}`
+          : styles['season-bar']
       }
       ref={containerRef}
     >

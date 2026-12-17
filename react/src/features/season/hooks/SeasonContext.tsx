@@ -13,10 +13,17 @@ import {
   isValidSeasonId,
 } from '@/features/season/utils/seasonHelper';
 
-const SeasonContext = createContext<{
+interface SeasonState {
   season: string;
   setSeason: (seasonId: string) => void;
-} | null>(null);
+  /**
+   * True inside a `CurrentSeasonScope` that differs from the app-wide season:
+   * the app-wide season data providers then hold another season's data.
+   */
+  isScoped: boolean;
+}
+
+const SeasonContext = createContext<SeasonState | null>(null);
 
 /**
  * Deep links, back/forward, and manual URL edits update the season the app
@@ -101,7 +108,25 @@ function SeasonProvider({ children }: { children: ReactNode }) {
   );
 
   return (
-    <SeasonContext.Provider value={{ season, setSeason }}>
+    <SeasonContext.Provider value={{ season, setSeason, isScoped: false }}>
+      {children}
+    </SeasonContext.Provider>
+  );
+}
+
+/**
+ * Gives its children the current season whatever season the Leagues pages
+ * have selected (home follows the current season, HOME-HUB-04). When the
+ * app-wide season already is the current one it adds nothing.
+ */
+function CurrentSeasonScope({ children }: { children: ReactNode }) {
+  const outer = useSeason();
+  const currentSeason = getCurrentSeasonId();
+  if (outer.season === currentSeason) return children;
+  return (
+    <SeasonContext.Provider
+      value={{ ...outer, season: currentSeason, isScoped: true }}
+    >
       {children}
     </SeasonContext.Provider>
   );
@@ -116,4 +141,4 @@ function useSeason() {
   return context;
 }
 
-export { SeasonProvider, useSeason };
+export { CurrentSeasonScope, SeasonProvider, useSeason };
