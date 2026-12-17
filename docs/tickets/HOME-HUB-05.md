@@ -2,8 +2,9 @@
 
 Delivery rules: [development workflow](../agent-development.md).
 
-**Status:** IDEA (the web side of [API-HUB-01](API-HUB-01.md); split approved
-in [HOME-HUB-01](HOME-HUB-01.md)).
+**Status:** ACTIVE (the web side of [API-HUB-01](API-HUB-01.md); split approved
+in [HOME-HUB-01](HOME-HUB-01.md); started by the Product Owner 2026-12-17:
+"Start limit message"). Built on main after #176 merged.
 
 **How the work is built (Product Owner, 2026-12-16):**
 
@@ -46,6 +47,21 @@ notice, from screenshots before merge.
   `{ error: "favorite_team_limit", league, limit, message }`, and
   `GET /api/favorites` returns `trimNotices` as a list, one per league.
   Confirm the exact response shape when this ticket starts.
+- 2026-12-17, confirmed against HockeyStatsAPI main 8535d39 (read-only
+  clone): the 409 body is exactly `{ error: "favorite_team_limit", league,
+  limit, message }`; `GET /api/favorites` returns `{ favorites, trimNotices:
+  [{ league, kept, removed, trimmedAt }] }` (`kept` and `removed` are
+  tri-codes, kept in keep order); `DELETE /api/favorites/trim-notice?league=`
+  (default nhl) dismisses and returns `{ trimNotices }`, 404 when none; the
+  primary routes take `?league=` and the API rules give NHL and AHL a
+  primary.
+- 2026-12-17, implementation (for Product Owner review): the notice reads
+  "You can follow 3 teams per league; we kept A, B and C in the NHL. To swap
+  one, use the star on a team's page." with a "Got it" button; the star's
+  message reads "You can follow up to 3 NHL teams. Unfavorite one first."
+  The limits live in `lib/favoriteTeamRules.ts`, which the card config reads.
+- 2026-12-17, implementation: Make primary now shows for AHL favorites too
+  (one primary per league, as the API allows); no AHL card uses it yet.
 
 **Scope:**
 
@@ -75,6 +91,27 @@ player limits.
 **Verify:** unit tests for parsing the 409 body and `trimNotices`; spec
 "HOME-HUB-05 Verify:" tests with the API answered by the spec.
 
-**Evidence:** none yet.
+**Evidence:**
+
+- Branch `claude/favorite-team-limit` on main adf1031 (#176 merged); API
+  shapes checked against HockeyStatsAPI main 8535d39.
+- Repo checks (`react/`): `pnpm tsc` PASS; `pnpm test` PASS (100 files, 609
+  tests, including the 409 body and `trimNotices` parsing, the per-league
+  primary, the notice wording and `ApiError` keeping the error body);
+  `pnpm format:check` PASS; `pnpm build` PASS; coverage 90.8% statements.
+- Browser specs in a local Playwright stand-in for Spotter (synthetic routes
+  only, no recorded fixtures): `favorite-team-limit` 9 of 9 PASS (with
+  screenshot attachments at 375 and 1280, light and dark); with
+  `favorite-team-card`, `my-hockey-home` and `ahl-favorites`, 138 of 140
+  PASS. The two failures need what the stand-in lacks: TEAMCARD-10's Game 1
+  countdown (fails the same way on main) and the AHL-02 step that opens the
+  NHL Maple Leafs page (recorded NHL fixtures). Re-run the same way after
+  moving onto main: the same two failures only. The AHL limit check now
+  waits for the save to reach the API mock (it read the writes too early
+  under load; 12 of 12 PASS in parallel).
+- Screenshots of the trim notices on home and the limit message on a team
+  page, at 375 and 1280, light and dark, sent to the Product Owner.
+- Spotter: NOT RUN (skipped by the Product Owner).
+- Product Owner acceptance: pending.
 
 **Release follow-ups:** none yet.

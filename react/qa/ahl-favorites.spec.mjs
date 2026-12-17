@@ -4,7 +4,7 @@ import { SEASON, routeAhlApi } from '../src/test/fixtures/ahlLeague.mjs';
 
 // AHL favorites in the shared favorites list. AHL pages come from the
 // synthetic AHL league; the favorites API below is a small stateful fake with
-// the API-AHL-03 shared 5-team limit. Toronto is on purpose: the Marlies and
+// the API-HUB-01 limit of 3 teams per league. Toronto is on purpose: the Marlies and
 // the Maple Leafs share `TOR`.
 test.use({ spotterSession: 'anonymous' });
 
@@ -59,8 +59,17 @@ async function routeAccountApi(page, initialTeams) {
       );
       if (method === 'DELETE' && index >= 0) teams.splice(index, 1);
       if (method === 'PUT' && index < 0) {
-        if (teams.length >= 5) {
-          return route.fulfill({ status: 409, json: { error: 'Limit' } });
+        const inLeague = teams.filter((favorite) => favorite.league === league);
+        if (inLeague.length >= 3) {
+          return route.fulfill({
+            status: 409,
+            json: {
+              error: 'favorite_team_limit',
+              league,
+              limit: 3,
+              message: `You can favorite at most 3 ${league.toUpperCase()} teams.`,
+            },
+          });
         }
         teams.push(favoriteTeam(team[1], league));
       }
@@ -129,31 +138,51 @@ signedInTest(
 );
 
 signedInTest(
-  'AHL-02 Verify: at 5 teams across both leagues, a sixth from either league shows the limit message',
+  'HOME-HUB-05 Verify: at 3 AHL teams a fourth shows the AHL limit, and 3 NHL teams do not block it',
   async ({ page }) => {
     await routeAhlApi(page);
-    await routeAccountApi(page, [
+    const writes = await routeAccountApi(page, [
       favoriteTeam('EDM'),
       favoriteTeam('MTL'),
       favoriteTeam('BOS'),
       favoriteTeam('LAV', 'ahl'),
       favoriteTeam('HER', 'ahl'),
     ]);
-    const limitMessage = /up to 5 teams across the NHL and AHL/;
 
+    // Three NHL teams leave room for a third AHL team.
     await page.goto(marliesPage);
-    await page
-      .getByRole('button', { name: 'Favorite Toronto Marlies', exact: true })
-      .click();
-    await expect(page.getByRole('alert')).toHaveText(limitMessage);
+    const favoriteMarlies = page.getByRole('button', {
+      name: 'Favorite Toronto Marlies',
+      exact: true,
+    });
+    await favoriteMarlies.click();
+    await expect(
+      page.getByRole('button', {
+        name: 'Fan category and options for Toronto Marlies',
+      }),
+    ).toBeVisible();
+    await expect
+      .poll(() => writes)
+      .toEqual(['PUT /api/favorites/TOR?league=ahl']);
 
-    // The device now remembers the AHL, so the NHL page names its league.
-    await page.goto('./#/team/TOR?league=nhl');
+    // A fourth AHL team is refused with the AHL limit, and the star stays off.
     await page
       .getByRole('button', {
-        name: 'Favorite Toronto Maple Leafs for After Action Reports',
+        name: 'Fan category and options for Toronto Marlies',
       })
       .click();
-    await expect(page.getByRole('alert')).toHaveText(limitMessage);
+    await page.getByRole('button', { name: 'Unfavorite' }).click();
+    await expect(favoriteMarlies).toBeVisible();
+    await routeAccountApi(page, [
+      favoriteTeam('LAV', 'ahl'),
+      favoriteTeam('HER', 'ahl'),
+      favoriteTeam('BEL', 'ahl'),
+    ]);
+    await page.reload();
+    await favoriteMarlies.click();
+    await expect(page.getByRole('alert')).toHaveText(
+      'You can follow up to 3 AHL teams. Unfavorite one first.',
+    );
+    await expect(favoriteMarlies).toHaveAttribute('aria-pressed', 'false');
   },
 );

@@ -3,9 +3,9 @@ import FavoriteCategoryMenu from '@/components/FavoriteCategoryMenu';
 import { DEFAULT_FAN_TIER } from '@/lib/favoriteCategory';
 import {
   FavoriteTeamLimitError,
-  MAX_FAVORITE_TEAMS,
   useAfterActionReports,
 } from '@/features/after-action-reports/hooks/AfterActionReportsContext';
+import { describeFavoriteTeamLimit } from '@/features/after-action-reports/utils/favoriteTeamLimit';
 import { usePrimaryTeamOption } from '@/features/after-action-reports/hooks/usePrimaryTeamOption';
 import type { League } from '@/lib/league';
 import styles from '@/features/after-action-reports/components/FavoriteTeamButton.module.css';
@@ -97,7 +97,7 @@ export default function FavoriteTeamButton({
       // The provider already restored the star.
       setSaveError(
         error instanceof FavoriteTeamLimitError
-          ? `You can favorite up to ${MAX_FAVORITE_TEAMS} teams across the NHL and AHL. Unfavorite one first.`
+          ? describeFavoriteTeamLimit(error.limit)
           : "Couldn't save your favorite. Try again in a moment.",
       );
     } finally {

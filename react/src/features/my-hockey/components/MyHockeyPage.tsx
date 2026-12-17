@@ -17,13 +17,17 @@ import {
   chooseHomeContent,
   type HomeContent,
 } from '@/features/my-hockey/utils/homeContent';
-import { listHomeLeagueCards } from '@/features/my-hockey/config/leagueCardConfig';
+import {
+  HOME_LEAGUE_ORDER,
+  listHomeLeagueCards,
+} from '@/features/my-hockey/config/leagueCardConfig';
 import type { MyHockeyFeed } from '@/features/my-hockey/types/myHockey';
 import FeedSection from '@/features/my-hockey/components/FeedSection';
 import UpNextRow from '@/features/my-hockey/components/UpNextRow';
 import LastResultRow from '@/features/my-hockey/components/LastResultRow';
 import FeedPlayerLines from '@/features/my-hockey/components/FeedPlayerLines';
 import FavoriteTeamCard from '@/features/my-hockey/components/FavoriteTeamCard';
+import TrimNotices from '@/features/my-hockey/components/TrimNotices';
 import styles from '@/features/my-hockey/components/MyHockey.module.css';
 
 /** Up next and Last results for the favorite teams, from the loaded feed. */
@@ -91,8 +95,8 @@ function useHomeContent(): HomeContent {
 }
 
 /**
- * The fan's favorites on home: each switched-on league's favorite team
- * cards (NHL first), then Your players with their season and last game once
+ * The fan's favorites on home: any one-time trim notes, each switched-on
+ * league's favorite team cards (NHL first), then Your players with their season and last game once
  * loaded, then the NHL teams' Up next and Last results.
  */
 function HomeFavorites() {
@@ -131,6 +135,7 @@ function HomeFavorites() {
 
   return (
     <>
+      <TrimNotices leagueOrder={HOME_LEAGUE_ORDER} />
       <div className={styles.cards}>
         {listHomeLeagueCards().map((config) => (
           <FavoriteTeamCard key={config.league} config={config} />

@@ -14,6 +14,7 @@ import { useAuth } from '@/lib/auth/AuthContext';
 import {
   addFavorite,
   clearPrimaryTeam,
+  dismissTrimNotice as dismissTrimNoticeRequest,
   fetchAfterActionReports,
   fetchFavorites,
   markAfterActionReportRead,
@@ -26,7 +27,12 @@ import {
 import type {
   AfterActionReport,
   FavoriteTeam,
+  TrimNotice,
 } from '@/features/after-action-reports/types/afterActionReport';
+import {
+  readFavoriteTeamLimit,
+  type FavoriteTeamLimit,
+} from '@/features/after-action-reports/utils/favoriteTeamLimit';
 import {
   DEFAULT_FAN_TIER,
   type FavoriteCategory,
@@ -55,12 +61,12 @@ const POLL_INTERVAL_MS = 5 * 60 * 1000;
 /** Returning to the tab refreshes at most this often. */
 const FOCUS_REFRESH_MIN_MS = 60 * 1000;
 
-/** The API refuses a sixth favorite team across both leagues (accounts already over keep theirs). */
-export const MAX_FAVORITE_TEAMS = 5;
-
-/** Thrown by `toggleFavorite` when the API refused a team past the cap. */
+/**
+ * Thrown by `toggleFavorite` when the API refused a team past its league's
+ * limit; `limit` names the league and the limit.
+ */
 export class FavoriteTeamLimitError extends Error {
-  constructor() {
+  constructor(public readonly limit: FavoriteTeamLimit) {
     super('Favorite team limit reached');
     this.name = 'FavoriteTeamLimitError';
   }
@@ -71,13 +77,17 @@ export interface AfterActionReportsState {
   favorites: FavoriteTeam[];
   /** True once this session's favorites request has answered (or failed). */
   hasLoadedFavorites: boolean;
+  /** One-time notes of leagues whose favorites were trimmed, not yet dismissed. */
+  trimNotices: TrimNotice[];
+  /** Dismisses a league's trim notice for good (on every device). */
+  dismissTrimNotice: (league: League) => Promise<void>;
   reports: AfterActionReport[];
   unreadCount: number;
   alertPermission: AlertPermission;
   isFavorite: (triCode: string, league: League) => boolean;
   /**
    * Rejects after restoring the previous favorites when the save fails
-   * (FavoriteTeamLimitError on the cap).
+   * (FavoriteTeamLimitError past the league's limit).
    */
   toggleFavorite: (triCode: string, league: League) => Promise<void>;
   /** Rejects after restoring the previous favorites when the save fails. */
@@ -89,10 +99,14 @@ export interface AfterActionReportsState {
   /** False while the favorites API predates the primary flag. */
   canChoosePrimaryTeam: boolean;
   /**
-   * Makes an NHL favorite the only primary team, or clears its flag. Rejects
-   * after restoring the previous favorites when the save fails.
+   * Makes a favorite its league's only primary team, or clears its flag.
+   * Rejects after restoring the previous favorites when the save fails.
    */
-  setTeamPrimary: (triCode: string, isPrimary: boolean) => Promise<void>;
+  setTeamPrimary: (
+    triCode: string,
+    league: League,
+    isPrimary: boolean,
+  ) => Promise<void>;
   /** Marks a report read; the caller navigates to the game. */
   markRead: (gameId: number) => void;
   markAllRead: () => void;
@@ -135,6 +149,7 @@ export function AfterActionReportsProvider({
 }) {
   const { token } = useAuth();
   const [favorites, setFavorites] = useState<FavoriteTeam[]>([]);
+  const [trimNotices, setTrimNotices] = useState<TrimNotice[]>([]);
   const [favoritesLoadedFor, setFavoritesLoadedFor] = useState<string | null>(
     null,
   );
@@ -208,6 +223,7 @@ export function AfterActionReportsProvider({
     previousTokenRef.current = token;
     if (!token) {
       setFavorites([]);
+      setTrimNotices([]);
       setReports([]);
       if (previous) storeRememberedAlerts(null);
       return;
@@ -216,7 +232,9 @@ export function AfterActionReportsProvider({
     let cancelled = false;
     fetchFavorites(token)
       .then((next) => {
-        if (!cancelled) setFavorites(next);
+        if (cancelled) return;
+        setFavorites(next.favorites);
+        setTrimNotices(next.trimNotices);
       })
       .catch((error) => console.error('Failed to load favorites:', error))
       .finally(() => {
@@ -295,7 +313,9 @@ export function AfterActionReportsProvider({
       } catch (error) {
         setFavorites(previous);
         if (error instanceof ApiError && error.status === 409) {
-          throw new FavoriteTeamLimitError();
+          throw new FavoriteTeamLimitError(
+            readFavoriteTeamLimit(error.body, league),
+          );
         }
         console.error('Failed to update favorite team:', error);
         throw error;
@@ -338,20 +358,43 @@ export function AfterActionReportsProvider({
   );
 
   const setTeamPrimary = useCallback(
-    async (triCode: string, isPrimary: boolean) => {
+    async (triCode: string, league: League, isPrimary: boolean) => {
       if (!token) return;
       await saveFavoritesWithRollback({
         previousFavorites: favorites,
-        optimisticFavorites: withPrimaryTeam(favorites, triCode, isPrimary),
+        optimisticFavorites: withPrimaryTeam(
+          favorites,
+          league,
+          triCode,
+          isPrimary,
+        ),
         save: () =>
           isPrimary
-            ? setPrimaryTeam(token, triCode)
-            : clearPrimaryTeam(token, triCode),
+            ? setPrimaryTeam(token, triCode, league)
+            : clearPrimaryTeam(token, triCode, league),
         showFavorites: setFavorites,
         failureDescription: 'update primary team',
       });
     },
     [token, favorites],
+  );
+
+  const dismissTrimNotice = useCallback(
+    async (league: League) => {
+      if (!token) return;
+      const previous = trimNotices;
+      setTrimNotices(previous.filter((notice) => notice.league !== league));
+      try {
+        setTrimNotices(await dismissTrimNoticeRequest(token, league));
+      } catch (error) {
+        // A 404 means it was already dismissed, from another device.
+        if (error instanceof ApiError && error.status === 404) return;
+        console.error('Failed to dismiss trim notice:', error);
+        setTrimNotices(previous);
+        throw error;
+      }
+    },
+    [token, trimNotices],
   );
 
   const markRead = useCallback(
@@ -396,6 +439,8 @@ export function AfterActionReportsProvider({
       isSignedIn: token !== null,
       favorites,
       hasLoadedFavorites: token !== null && favoritesLoadedFor === token,
+      trimNotices,
+      dismissTrimNotice,
       reports,
       unreadCount: reports.filter((report) => !report.read).length,
       alertPermission: permission,
@@ -414,6 +459,8 @@ export function AfterActionReportsProvider({
       token,
       favorites,
       favoritesLoadedFor,
+      trimNotices,
+      dismissTrimNotice,
       reports,
       permission,
       isFavorite,

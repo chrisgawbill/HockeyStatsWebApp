@@ -68,6 +68,28 @@ describe('apiClient', () => {
     );
   });
 
+  it("keeps an error response's JSON body on the error, and none for a non-JSON body", async () => {
+    const limitBody = {
+      error: 'favorite_team_limit',
+      league: 'nhl',
+      limit: 3,
+      message: 'You can favorite at most 3 NHL teams.',
+    };
+    fetchMock.mockResolvedValueOnce(
+      new Response(JSON.stringify(limitBody), { status: 409 }),
+    );
+    await expect(put('/api/favorites/OTT')).rejects.toMatchObject({
+      status: 409,
+      body: limitBody,
+    });
+
+    fetchMock.mockResolvedValueOnce(new Response('nope', { status: 409 }));
+    await expect(put('/api/favorites/OTT')).rejects.toMatchObject({
+      status: 409,
+      body: undefined,
+    });
+  });
+
   it('throws a status-bearing error without retrying 4xx responses or writes', async () => {
     fetchMock.mockResolvedValue(
       new Response('nope', { status: 404, statusText: 'Not Found' }),

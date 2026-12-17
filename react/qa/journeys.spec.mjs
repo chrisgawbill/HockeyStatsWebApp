@@ -3,7 +3,9 @@ const { test, expect } = await import(process.env.SPOTTER_TEST_MODULE);
 // Interaction journeys run against Spotter's recorded API fixtures.
 // Team switches stay within recorded matchups (TOR, MTL, UTA).
 
-test('Journey: matchup teams survive reload and back/forward @critical', async ({ page }) => {
+test('Journey: matchup teams survive reload and back/forward @critical', async ({
+  page,
+}) => {
   await page.goto('./#/matchup?teamA=TOR&teamB=MTL');
   const teamA = page.getByRole('combobox', { name: 'Team A' });
   await expect(teamA).toHaveValue('TOR');
@@ -19,7 +21,9 @@ test('Journey: matchup teams survive reload and back/forward @critical', async (
   await expect(teamA).toHaveValue('UTA');
 });
 
-test('Journey: stat leader dialog works by keyboard and restores focus', async ({ page }) => {
+test('Journey: stat leader dialog works by keyboard and restores focus', async ({
+  page,
+}) => {
   await page.goto('./');
   const opener = page
     .getByRole('region', { name: /leaders$/ })

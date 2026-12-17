@@ -61,20 +61,26 @@ async function routeAccountApi(context, favorites) {
   const account = { favorites, failPrimary: false, primaryRequests: [] };
   await context.route(`${API}/api/**`, (route) => {
     const method = route.request().method();
-    const path = new URL(route.request().url()).pathname;
+    const url = new URL(route.request().url());
+    const path = url.pathname;
     const primary = path.match(/^\/api\/favorites\/([A-Z]{3})\/primary$/);
     if (primary) {
-      account.primaryRequests.push(`${method} ${primary[1]}`);
+      account.primaryRequests.push(`${method} ${primary[1]}${url.search}`);
       if (account.failPrimary) {
         return route.fulfill({ status: 404, json: { error: 'Not found' } });
       }
-      account.favorites = account.favorites.map((team) => ({
-        ...team,
-        isPrimary:
-          method === 'PUT'
-            ? team.triCode === primary[1]
-            : team.isPrimary && team.triCode !== primary[1],
-      }));
+      // One primary per league (API-HUB-01).
+      const league = url.searchParams.get('league') ?? 'nhl';
+      account.favorites = account.favorites.map((team) => {
+        if (team.league !== league) return team;
+        return {
+          ...team,
+          isPrimary:
+            method === 'PUT'
+              ? team.triCode === primary[1]
+              : team.isPrimary && team.triCode !== primary[1],
+        };
+      });
       return route.fulfill({ json: { favorites: account.favorites } });
     }
     const favorite = path.match(/^\/api\/favorites\/([A-Z]{3})$/);
@@ -232,7 +238,10 @@ async function routeHockeyApi(
     requested: [],
   };
   await page.route(`${API}/**`, (route) => {
-    const path = new URL(route.request().url()).pathname;
+    const url = new URL(route.request().url());
+    // AHL calls are the synthetic AHL league's, whichever routes came first.
+    if (url.searchParams.get('league') === 'ahl') return route.fallback();
+    const path = url.pathname;
     api.requested.push(path);
     if (api.failing.has(path)) {
       return route.fulfill({ status: 500, json: { error: 'down' } });
@@ -1239,8 +1248,12 @@ test.describe('choosing the primary team', () => {
     });
   }
 
+  /**
+   * The account on the page, so it answers before AHL routes registered
+   * earlier (`?league=ahl` primary calls).
+   */
   async function routePrimaryTeams(page, context, favorites) {
-    const account = await routeAccountApi(context, favorites);
+    const account = await routeAccountApi(page, favorites);
     const schedules = { TOR: MID_SEASON_GAMES, MTL: MONTREAL_GAMES };
     await routeHockeyApi(page, { schedules });
     await routeTeamPages(page, schedules);
@@ -1393,23 +1406,27 @@ test.describe('choosing the primary team', () => {
   );
 
   signedInTest(
-    'TEAMCARD-02 Verify: no Make primary for an AHL favorite or while the API predates the flag',
+    'HOME-HUB-05 Verify: Make primary in the AHL keeps the NHL primary, and no Make primary while the API predates the flag',
     async ({ page, context }) => {
+      await routeAhlApi(page);
       const account = await routePrimaryTeams(page, context, [
-        favoriteTeam('TOR', { isPrimary: false }),
+        favoriteTeam('TOR', { isPrimary: true }),
+        favoriteTeam('MTL', { tier: 'diehard', isPrimary: false }),
         favoriteTeam('TOR', { league: 'ahl', isPrimary: false }),
       ]);
-      await routeAhlApi(page);
-      await openTeamPage(page, 'TOR', 'Toronto Maple Leafs');
-      await star(page, 'Toronto Maple Leafs').click();
-      await expect(primaryButton(page)).toBeVisible();
-      await page.keyboard.press('Escape');
+      await openTeamPage(
+        page,
+        `TOR?league=ahl&season=${AHL_SEASON}`,
+        'Toronto Marlies',
+      );
+      await makePrimary(page, 'Toronto Marlies');
+      await expectPrimaryState(page, 'Toronto Marlies', true);
+      expect(account.primaryRequests).toEqual(['PUT TOR?league=ahl']);
 
-      await goWithoutReload(page, `#/team/TOR?league=ahl&season=${AHL_SEASON}`);
-      await star(page, 'Toronto Marlies').click();
-      await expect(menu(page)).toBeVisible();
-      await expect(primaryButton(page)).toHaveCount(0);
-      await page.keyboard.press('Escape');
+      await goHomeWithoutReload(page);
+      await expect(
+        teamCard(page).getByRole('heading', { name: 'Toronto Maple Leafs' }),
+      ).toBeVisible();
 
       account.favorites = [favoriteTeam('TOR')];
       await page.goto('./#/team/TOR?league=nhl');

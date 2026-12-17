@@ -1,3 +1,4 @@
+import type { League } from '@/lib/league';
 import type { FavoriteTeam } from '@/features/after-action-reports/types/afterActionReport';
 
 /** True when the favorites API reports the primary flag (API-TEAMCARD-01). */
@@ -6,17 +7,19 @@ export function supportsPrimaryTeam(favorites: FavoriteTeam[]): boolean {
 }
 
 /**
- * The favorites after making an NHL team the only primary one, or after
- * clearing its flag; other teams keep theirs when clearing.
+ * The favorites after making a team its league's only primary one, or after
+ * clearing its flag. Other leagues' primaries stay; other teams keep theirs
+ * when clearing.
  */
 export function withPrimaryTeam(
   favorites: FavoriteTeam[],
+  league: League,
   triCode: string,
   isPrimary: boolean,
 ): FavoriteTeam[] {
   return favorites.map((team) => {
-    const isTarget = team.league === 'nhl' && team.triCode === triCode;
-    if (isTarget) return { ...team, isPrimary };
+    if (team.league !== league) return team;
+    if (team.triCode === triCode) return { ...team, isPrimary };
     return isPrimary ? { ...team, isPrimary: false } : team;
   });
 }

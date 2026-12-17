@@ -170,7 +170,9 @@ async function routeAccountApi(context, { accountEnabled = true } = {}) {
       if (method === 'PUT') account.weekly = request.postDataJSON().enabled;
       return route.fulfill({ json: { enabled: account.weekly } });
     }
-    const playerMute = path.match(/^\/api\/favorite-players\/(\d+)\/push-mute$/);
+    const playerMute = path.match(
+      /^\/api\/favorite-players\/(\d+)\/push-mute$/,
+    );
     if (playerMute) {
       const { muted } = request.postDataJSON();
       calls.playerWrites.push([Number(playerMute[1]), muted]);
@@ -191,7 +193,10 @@ async function routeAccountApi(context, { accountEnabled = true } = {}) {
 
 /** Opens the header's reports bell and returns its panel. */
 async function openBell(page) {
-  await page.getByRole('button', { name: /^Reports/ }).first().click();
+  await page
+    .getByRole('button', { name: /^Reports/ })
+    .first()
+    .click();
   const panel = page.getByRole('menu');
   await expect(panel).toBeVisible();
   return panel;
