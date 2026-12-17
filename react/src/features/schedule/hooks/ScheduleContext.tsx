@@ -35,9 +35,16 @@ const ListOfGamesContext = createContext<ListOfGamesData | null>(null);
  * Loads the selected season's full schedule once and shares it. Every schedule
  * view (day/week/month) is a client-side projection of this one array, so only a
  * season or league change triggers a re-fetch. Also exposes the games for a chosen day and
- * a setter to change that day.
+ * a setter to change that day. `league` pins it to one league (a favorite
+ * card's own) instead of the selected one.
  */
-function ListOfGamesProvider({ children }: { children: ReactNode }) {
+function ListOfGamesProvider({
+  league: pinnedLeague,
+  children,
+}: {
+  league?: League;
+  children: ReactNode;
+}) {
   const [listOfGamesData, setListOfGamesData] = useState<ScheduledGame[]>([]);
   const [loadingListOfGamesData, setLoadingListOfGamesData] =
     useState<boolean>(true);
@@ -48,7 +55,8 @@ function ListOfGamesProvider({ children }: { children: ReactNode }) {
     [],
   );
   const { season } = useSeason();
-  const { league } = useLeague();
+  const { league: selectedLeague } = useLeague();
+  const league = pinnedLeague ?? selectedLeague;
   const latestRequest = useRef(0);
   // Games whose scores were already backfilled (or attempted) for the loaded
   // season, so updatePastGames requests each game detail at most once.

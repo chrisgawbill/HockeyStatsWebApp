@@ -3,6 +3,11 @@
   padding-bottom: 48px;
 }
 
+/* Each league's favorite cards, above Your players. */
+.cards {
+  margin-bottom: var(--ds-space-4);
+}
+
 .hint {
   margin: 0;
   color: var(--color-text-secondary);
@@ -197,23 +202,4 @@
 .latestGame:hover,
 .latestGame:focus-visible {
   text-decoration: underline;
-}
-
-.strip {
-  width: min(100% - (2 * var(--page-gutter)), var(--page-content-width));
-  margin: var(--ds-space-3) auto 0;
-  min-width: 0;
-}
-
-/* Signed out: the hint and the sign-in button on one line when they fit. */
-.signInPrompt {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--ds-space-2) var(--ds-space-3);
-}
-
-/* Keeps the heading's link above the end of the narrow list. */
-.strip > * {
-  max-width: 560px;
 }

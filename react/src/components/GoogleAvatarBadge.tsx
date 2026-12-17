@@ -8,6 +8,7 @@ import {
   type RefObject,
 } from 'react';
 import { Link } from 'react-router-dom';
+import { APP_PATHS } from '@/lib/appRoutes';
 import styles from '@/components/GoogleAvatarBadge.module.css';
 
 /**
@@ -102,7 +103,7 @@ export default function GoogleAvatarBadge({
         <div className={`ds-menu ds-aero-glass ${styles.dropdown}`} role="menu">
           <p className={`ds-menu-label ${styles.dropdownEmail}`}>{email}</p>
           <Link
-            to="/my-hockey"
+            to={APP_PATHS.home}
             role="menuitem"
             className="ds-menu-item"
             onClick={() => setOpen(false)}

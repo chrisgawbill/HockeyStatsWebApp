@@ -23,7 +23,9 @@ function RouteLoadingFallback() {
   );
 }
 
-const LandingPage = lazy(() => import('@/app/LandingPage'));
+const MyHockeyPage = lazy(
+  () => import('@/features/my-hockey/components/MyHockeyPage'),
+);
 const LeaguesPage = lazy(() => import('@/app/LeaguesPage'));
 const StandingsPage = lazy(
   () => import('@/features/standings/components/StandingsPage'),
@@ -44,9 +46,6 @@ const DiagnosticsPage = lazy(
 );
 const WeeklyReportPage = lazy(
   () => import('@/features/favorite-players/components/WeeklyReportPage'),
-);
-const MyHockeyPage = lazy(
-  () => import('@/features/my-hockey/components/MyHockeyPage'),
 );
 const PlayerComparePage = lazy(
   () => import('@/features/player-compare/components/PlayerComparePage'),
@@ -88,7 +87,10 @@ export default function App() {
                         )}
                       >
                         <Routes>
-                          <Route path="/" element={<LandingPage />} />
+                          <Route
+                            path={APP_PATHS.home}
+                            element={<MyHockeyPage />}
+                          />
                           <Route
                             path={APP_PATHS.leagues}
                             element={<LeaguesPage />}
@@ -127,7 +129,6 @@ export default function App() {
                             path="board-game"
                             element={<BoardGamePage />}
                           />
-                          <Route path="my-hockey" element={<MyHockeyPage />} />
                           <Route
                             path="weekly-report"
                             element={<WeeklyReportPage />}

@@ -69,6 +69,8 @@ export class FavoriteTeamLimitError extends Error {
 export interface AfterActionReportsState {
   isSignedIn: boolean;
   favorites: FavoriteTeam[];
+  /** True once this session's favorites request has answered (or failed). */
+  hasLoadedFavorites: boolean;
   reports: AfterActionReport[];
   unreadCount: number;
   alertPermission: AlertPermission;
@@ -133,6 +135,9 @@ export function AfterActionReportsProvider({
 }) {
   const { token } = useAuth();
   const [favorites, setFavorites] = useState<FavoriteTeam[]>([]);
+  const [favoritesLoadedFor, setFavoritesLoadedFor] = useState<string | null>(
+    null,
+  );
   const [reports, setReports] = useState<AfterActionReport[]>([]);
   const [permission, setPermission] = useState<AlertPermission>(() =>
     alertPermission(),
@@ -213,7 +218,10 @@ export function AfterActionReportsProvider({
       .then((next) => {
         if (!cancelled) setFavorites(next);
       })
-      .catch((error) => console.error('Failed to load favorites:', error));
+      .catch((error) => console.error('Failed to load favorites:', error))
+      .finally(() => {
+        if (!cancelled) setFavoritesLoadedFor(token);
+      });
     refreshReports(token);
 
     const interval = window.setInterval(() => {
@@ -387,6 +395,7 @@ export function AfterActionReportsProvider({
     () => ({
       isSignedIn: token !== null,
       favorites,
+      hasLoadedFavorites: token !== null && favoritesLoadedFor === token,
       reports,
       unreadCount: reports.filter((report) => !report.read).length,
       alertPermission: permission,
@@ -404,6 +413,7 @@ export function AfterActionReportsProvider({
     [
       token,
       favorites,
+      favoritesLoadedFor,
       reports,
       permission,
       isFavorite,

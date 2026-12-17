@@ -100,23 +100,27 @@ signedInTest(
     ).toBeVisible();
     expect(writes).toEqual(['PUT /api/favorites/TOR?league=ahl']);
 
-    await page.goto('./#/my-hockey');
-    const yourTeams = page.getByRole('region', { name: 'Your teams' });
-    const leafs = yourTeams.getByRole('link', { name: /Toronto Maple Leafs/ });
-    const marlies = yourTeams.getByRole('link', { name: /Toronto Marlies/ });
-    await expect(leafs).toHaveAttribute('href', /team\/TOR\?league=nhl/);
-    await expect(leafs).not.toContainText('AHL');
-    await expect(marlies).toHaveAttribute('href', /team\/TOR\?league=ahl/);
-    await expect(marlies).toContainText('AHL');
-
-    await yourTeams
+    // HOME-HUB-04 took the "Your teams" row off home; each team page's star
+    // shows its own league's favorite.
+    await page
       .getByRole('button', {
         name: 'Fan category and options for Toronto Marlies',
       })
       .click();
     await page.getByRole('button', { name: 'Unfavorite' }).click();
-    await expect(marlies).toHaveCount(0);
-    await expect(leafs).toBeVisible();
+    await expect(
+      page.getByRole('button', {
+        name: 'Favorite Toronto Marlies',
+        exact: true,
+      }),
+    ).toBeVisible();
+
+    await page.goto('./#/team/TOR?league=nhl');
+    await expect(
+      page.getByRole('button', {
+        name: 'Fan category and options for Toronto Maple Leafs',
+      }),
+    ).toBeVisible();
     expect(writes).toEqual([
       'PUT /api/favorites/TOR?league=ahl',
       'DELETE /api/favorites/TOR?league=ahl',

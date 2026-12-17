@@ -39,10 +39,12 @@ export const LEAGUE_PAGE_LINKS: readonly PageLink[] = [
 ];
 
 /**
- * Old page paths and where they live now (HOME-HUB-02). Each old path
- * redirects there, keeping its query, so shared links keep working.
+ * Old page paths and where they live now (HOME-HUB-02; My Hockey became
+ * home in HOME-HUB-04). Each old path redirects there, keeping its query,
+ * so shared links keep working.
  */
 export const LEGACY_PATH_REDIRECTS: Readonly<Record<string, string>> = {
+  '/my-hockey': APP_PATHS.home,
   '/schedule': APP_PATHS.schedule,
   '/standings': APP_PATHS.standings,
   '/teamList': APP_PATHS.teamList,

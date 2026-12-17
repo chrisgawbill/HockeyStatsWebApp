@@ -1,8 +1,11 @@
 const { test, expect } = await import(process.env.SPOTTER_TEST_MODULE);
 
-// One home endpoint at a time is failed or held back; every other call falls
-// through to Spotter's recorded fixtures. Draft lottery and standings share
-// the one standings call, so they fail and recover together.
+// One Leagues page endpoint at a time is failed or held back; every other
+// call falls through to Spotter's recorded fixtures. Since HOME-HUB-04 the
+// stat leaders and the draft lottery live on the Leagues page, not home; the
+// lottery reads the standings call.
+
+const LEAGUES_PAGE = './#/leagues';
 test.use({ spotterSession: 'anonymous' });
 
 const ENDPOINTS = {
@@ -19,7 +22,7 @@ const ENDPOINTS = {
   standings: {
     pattern: /\/standings(\?|$)/,
     errorText: "Couldn't load standings.",
-    loadingText: 'Loading standings',
+    loadingText: 'Loading draft lottery',
   },
 };
 
@@ -82,33 +85,32 @@ const sectionLoading = (page, text) =>
   page.getByRole('status').filter({ hasText: text });
 const lotteryBoard = (page) =>
   page.getByRole('button', { name: 'Simulate the draft lottery' });
-const standingsTables = (page) =>
-  page.getByRole('button', { name: 'Conference', exact: true });
 
-/** The intro and the Up next strip, which never wait on any section. */
-async function expectIntroAndUpNext(page) {
+/** The pill row and the pickers, which never wait on any section. */
+async function expectPageTop(page) {
   await expect(
-    page.getByRole('heading', { level: 1, name: /at a glance/ }),
-  ).toBeVisible();
+    page
+      .getByRole('navigation', { name: 'League pages' })
+      .getByRole('link', { name: 'Overview' }),
+  ).toHaveAttribute('aria-current', 'page');
   await expect(
-    page.getByRole('heading', { name: 'Up next', exact: true }),
+    page.getByRole('button', { name: /^\d{4}–\d{2}$/ }),
   ).toBeVisible();
 }
 
-test.describe('Home sections load and fail on their own', () => {
-  test('HOME-LOAD-01 Verify: failed skater leaders retry alone while the rest of home shows @critical', async ({
+test.describe('Leagues page sections load and fail on their own', () => {
+  test('HOME-LOAD-01 Verify: failed skater leaders retry alone while the rest of the Leagues page shows @critical', async ({
     page,
   }) => {
     const pageErrors = [];
     page.on('pageerror', (error) => pageErrors.push(error.message));
     const skaters = await failEndpoint(page, ENDPOINTS.skaters.pattern);
-    await page.goto('./');
+    await page.goto(LEAGUES_PAGE);
 
     const error = sectionError(page, ENDPOINTS.skaters.errorText);
     await expect(error).toBeVisible(ERROR_TIMEOUT);
-    await expectIntroAndUpNext(page);
+    await expectPageTop(page);
     await expect(lotteryBoard(page)).toBeVisible();
-    await expect(standingsTables(page)).toBeVisible();
     await showGoalies(page);
     await expect(
       leaderList(page, 'goalies').getByRole('listitem').first(),
@@ -136,14 +138,13 @@ test.describe('Home sections load and fail on their own', () => {
     page,
   }) => {
     const goalies = await failEndpoint(page, ENDPOINTS.goalies.pattern);
-    await page.goto('./');
+    await page.goto(LEAGUES_PAGE);
 
     await expect(
       leaderList(page, 'skaters').getByRole('listitem').first(),
     ).toBeVisible();
-    await expectIntroAndUpNext(page);
+    await expectPageTop(page);
     await expect(lotteryBoard(page)).toBeVisible();
-    await expect(standingsTables(page)).toBeVisible();
     await showGoalies(page);
     const error = sectionError(page, ENDPOINTS.goalies.errorText);
     await expect(error).toBeVisible(ERROR_TIMEOUT);
@@ -156,15 +157,15 @@ test.describe('Home sections load and fail on their own', () => {
     await expect(error).toHaveCount(0);
   });
 
-  test('HOME-LOAD-01 Verify: failed standings show an error in the lottery and standings, and one retry restores both', async ({
+  test('HOME-LOAD-01 Verify: failed standings show an error in the lottery, and a retry restores it', async ({
     page,
   }) => {
     const standings = await failEndpoint(page, ENDPOINTS.standings.pattern);
-    await page.goto('./');
+    await page.goto(LEAGUES_PAGE);
 
     const errors = sectionError(page, ENDPOINTS.standings.errorText);
-    await expect(errors).toHaveCount(2, ERROR_TIMEOUT);
-    await expectIntroAndUpNext(page);
+    await expect(errors).toHaveCount(1, ERROR_TIMEOUT);
+    await expectPageTop(page);
     await expect(
       leaderList(page, 'skaters').getByRole('listitem').first(),
     ).toBeVisible();
@@ -173,7 +174,6 @@ test.describe('Home sections load and fail on their own', () => {
     standings.recover();
     await errors.last().getByRole('button', { name: 'Try again' }).click();
     await expect(lotteryBoard(page)).toBeVisible();
-    await expect(standingsTables(page)).toBeVisible();
     await expect(errors).toHaveCount(0);
   });
 
@@ -182,21 +182,17 @@ test.describe('Home sections load and fail on their own', () => {
       page,
     }) => {
       const slowCall = await delayEndpoint(page, endpoint.pattern);
-      await page.goto('./');
+      await page.goto(LEAGUES_PAGE);
 
       if (group === 'goalies') await showGoalies(page);
       await expect(sectionLoading(page, endpoint.loadingText)).toBeVisible();
-      await expectIntroAndUpNext(page);
+      await expectPageTop(page);
       if (group === 'standings') {
-        await expect(
-          sectionLoading(page, 'Loading draft lottery'),
-        ).toBeVisible();
         await expect(
           leaderList(page, 'skaters').getByRole('listitem').first(),
         ).toBeVisible();
       } else {
         await expect(lotteryBoard(page)).toBeVisible();
-        await expect(standingsTables(page)).toBeVisible();
       }
       if (group === 'skaters' && !isPhone(page)) {
         await expect(
@@ -207,7 +203,7 @@ test.describe('Home sections load and fail on their own', () => {
       slowCall.release();
       await expect(sectionLoading(page, endpoint.loadingText)).toHaveCount(0);
       if (group === 'standings') {
-        await expect(standingsTables(page)).toBeVisible();
+        await expect(lotteryBoard(page)).toBeVisible();
       } else {
         await expect(
           leaderList(page, group).getByRole('listitem').first(),

@@ -9,8 +9,9 @@ import {
 } from '@/lib/appRoutes';
 
 describe('appRoutes', () => {
-  it('HOME-HUB-02: sends each old page path to its page under /leagues', () => {
+  it('HOME-HUB-02/04: sends each old page path to its current page', () => {
     expect(LEGACY_PATH_REDIRECTS).toEqual({
+      '/my-hockey': '/',
       '/schedule': '/leagues/schedule',
       '/standings': '/leagues/standings',
       '/teamList': '/leagues/teams',
@@ -51,6 +52,8 @@ describe('appRoutes', () => {
     expect(getRedirectPath('/teamList/')).toBe('/leagues/teams');
     expect(getRedirectPath('/TEAMLIST')).toBe('/leagues/teams');
     expect(getRedirectPath('/leagues/nothing-here')).toBe('/leagues');
+    expect(getRedirectPath('/my-hockey')).toBe('/');
+    expect(getRedirectPath('/My-Hockey/')).toBe('/');
     for (const path of [
       '/',
       '/leagues',
