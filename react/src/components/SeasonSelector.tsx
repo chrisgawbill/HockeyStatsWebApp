@@ -3,13 +3,17 @@ import {
   getRecentSeasonIds,
   formatSeasonLabel,
 } from '@/features/season/utils/seasonHelper';
-import ListboxSelect from '@/components/ListboxSelect';
+import ListboxSelect, {
+  type ListboxSelectVariant,
+} from '@/components/ListboxSelect';
 
 interface SeasonSelectorProps {
   /** Number of recent seasons to offer by default. */
   count?: number;
   /** Optional class for host-page spacing overrides. */
   className?: string;
+  /** The picker's look: the Leagues page pill, or flush with a page title. */
+  variant?: ListboxSelectVariant;
 }
 
 /**
@@ -20,6 +24,7 @@ interface SeasonSelectorProps {
 export default function SeasonSelector({
   count = 10,
   className,
+  variant,
 }: SeasonSelectorProps) {
   const { season, setSeason } = useSeason();
   const recent = getRecentSeasonIds(count);
@@ -41,6 +46,7 @@ export default function SeasonSelector({
       value={season}
       onChange={setSeason}
       className={className}
+      variant={variant}
     />
   );
 }

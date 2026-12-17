@@ -52,6 +52,8 @@ export interface FavoritePlayersState {
    */
   available: boolean;
   favorites: FavoritePlayer[];
+  /** True once this session's favorites request has answered (or failed). */
+  hasLoadedFavorites: boolean;
   reports: WeeklyPlayerReport[];
   unreadCount: number;
   isFavorite: (playerId: number, league: League) => boolean;
@@ -101,6 +103,9 @@ export function FavoritePlayersProvider({ children }: { children: ReactNode }) {
   const { token } = useAuth();
   const [available, setAvailable] = useState(true);
   const [favorites, setFavorites] = useState<FavoritePlayer[]>([]);
+  const [favoritesLoadedFor, setFavoritesLoadedFor] = useState<string | null>(
+    null,
+  );
   const [reports, setReports] = useState<WeeklyPlayerReport[]>([]);
   const [weeklyPush, setWeeklyPushState] = useState<boolean | null>(null);
   const lastFetchRef = useRef(0);
@@ -138,6 +143,9 @@ export function FavoritePlayersProvider({ children }: { children: ReactNode }) {
           setAvailable(false);
         }
         console.error('Failed to load favorite players:', error);
+      })
+      .finally(() => {
+        if (!cancelled) setFavoritesLoadedFor(token);
       });
     fetchWeeklyReportPush(token)
       .then((enabled) => {
@@ -319,6 +327,7 @@ export function FavoritePlayersProvider({ children }: { children: ReactNode }) {
       isSignedIn: token !== null,
       available,
       favorites,
+      hasLoadedFavorites: token !== null && favoritesLoadedFor === token,
       reports,
       unreadCount: reports.filter((report) => !report.read).length,
       isFavorite,
@@ -334,6 +343,7 @@ export function FavoritePlayersProvider({ children }: { children: ReactNode }) {
       token,
       available,
       favorites,
+      favoritesLoadedFor,
       reports,
       isFavorite,
       toggleFavorite,

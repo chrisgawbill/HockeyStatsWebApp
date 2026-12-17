@@ -1,7 +1,6 @@
-/* One favorite team's region on home: its full card and collapsed strip. */
+/* One favorite team's region on home: its full card and collapsed strip,
+   as wide as the page container it sits in. */
 .slot {
-  width: min(100% - (2 * var(--page-gutter)), var(--page-content-width));
-  margin: 0 auto;
   min-width: 0;
 }
 

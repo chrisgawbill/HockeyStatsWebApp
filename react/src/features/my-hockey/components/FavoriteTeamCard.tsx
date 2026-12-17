@@ -3,6 +3,7 @@ import type { LeagueCardConfig } from '@/features/my-hockey/config/leagueCardCon
 import { useCardTeams } from '@/features/my-hockey/hooks/useCardTeams';
 import { usePlayoffOdds } from '@/features/my-hockey/hooks/usePlayoffOdds';
 import FavoriteTeamSlot from '@/features/my-hockey/components/FavoriteTeamSlot';
+import LeagueDataScope from '@/features/my-hockey/components/LeagueDataScope';
 
 /** Each team's region name, in accordion order. */
 const SLOT_LABELS = ['Your team', 'Your second team', 'Your third team'];
@@ -26,7 +27,8 @@ export interface FavoriteTeamCardProps {
  * cannot be collapsed by itself. Hidden when the league's card is switched
  * off, signed out, without a favorite in the league and for a past season;
  * a team in its off-season shows nothing, so the other teams' strips stand
- * on their own.
+ * on their own. Standings and the league schedule are always the card's own
+ * league's, whichever league the Leagues page has selected.
  */
 export default function FavoriteTeamCard({ config }: FavoriteTeamCardProps) {
   const teams = useCardTeams(config);
@@ -40,7 +42,7 @@ export default function FavoriteTeamCard({ config }: FavoriteTeamCardProps) {
     ? chosenTriCode
     : teams[0].triCode;
   return (
-    <>
+    <LeagueDataScope league={config.league}>
       {teams.map((team, index) => (
         <FavoriteTeamSlot
           key={team.triCode}
@@ -53,6 +55,6 @@ export default function FavoriteTeamCard({ config }: FavoriteTeamCardProps) {
           onExpand={() => setChosenTriCode(team.triCode)}
         />
       ))}
-    </>
+    </LeagueDataScope>
   );
 }

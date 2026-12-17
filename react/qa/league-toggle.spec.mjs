@@ -88,7 +88,7 @@ test('AHL-01 Verify: NHL-only features are hidden in the AHL view', async ({
   page,
 }) => {
   await routeAhlApi(page);
-  await page.goto('./#/?league=ahl');
+  await page.goto('./#/leagues?league=ahl');
 
   await expect(page.getByRole('link', { name: 'Rink Quest' })).toHaveCount(0);
   await expect(page.getByText('Draft lottery')).toHaveCount(0);

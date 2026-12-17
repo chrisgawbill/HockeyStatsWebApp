@@ -82,6 +82,16 @@ export const LEAGUE_CARD_CONFIGS: Record<League, LeagueCardConfig> = {
   },
 };
 
+/** The order of the leagues' cards on home: NHL first. */
+const HOME_LEAGUE_ORDER: readonly League[] = ['nhl', 'ahl', 'pwhl'];
+
+/** The switched-on leagues' card configs, in home order. */
+export function listHomeLeagueCards(): LeagueCardConfig[] {
+  return HOME_LEAGUE_ORDER.map((league) => LEAGUE_CARD_CONFIGS[league]).filter(
+    (config) => config.isEnabled,
+  );
+}
+
 /** The team's card mode, neutral when the league has that mode switched off. */
 export function findLeagueCardMode(
   config: LeagueCardConfig,

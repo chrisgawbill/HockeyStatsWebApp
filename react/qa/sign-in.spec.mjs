@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 const { test, expect } = await import(process.env.SPOTTER_TEST_MODULE);
 import { email, token, accountResponses } from '../src/test/fixtures/account.mjs';
 const tokenKey = 'rinkquest-auth-token';
-// The home Up next strip has its own "Sign in" button; these checks use the header's.
+// These checks use the header's "Sign in" button.
 const headerSignIn = (page) =>
   page
     .getByRole('navigation', { name: 'Site' })

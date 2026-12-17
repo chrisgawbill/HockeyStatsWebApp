@@ -6,9 +6,20 @@
   font-size: 0.8rem;
 }
 
-.title {
+/* The title and its aside share the heading's size, so an aside reads as part of it. */
+.titleLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.4em;
   margin: var(--ds-space-1) 0;
   font-size: var(--ds-font-size-headline, 1.75rem);
+  font-weight: 400;
+}
+
+.title {
+  margin: 0;
+  font-size: inherit;
   color: var(--color-text);
 }
 

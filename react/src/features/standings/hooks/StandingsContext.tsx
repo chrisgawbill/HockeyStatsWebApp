@@ -43,8 +43,16 @@ export const StandingsContext = createContext<StandingsData | null>(null);
  * Fetches the selected season's standings and pre-splits them into the slices the
  * UI needs — by conference, by division, and the draft-lottery odds list — each
  * sorted into standings order. Re-fetches whenever the season or league changes.
+ * `league` pins it to one league (a favorite card's own) instead of the
+ * selected one.
  */
-function StandingsDataProvider({ children }: { children: ReactNode }) {
+function StandingsDataProvider({
+  league: pinnedLeague,
+  children,
+}: {
+  league?: League;
+  children: ReactNode;
+}) {
   const [easternStandingsData, setEasternStandingsData] = useState<
     StandingsTeam[]
   >([]);
@@ -65,7 +73,8 @@ function StandingsDataProvider({ children }: { children: ReactNode }) {
     null,
   );
   const { season } = useSeason();
-  const { league } = useLeague();
+  const { league: selectedLeague } = useLeague();
+  const league = pinnedLeague ?? selectedLeague;
   const latestRequest = useRef(0);
 
   /**

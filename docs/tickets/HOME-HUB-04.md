@@ -2,7 +2,8 @@
 
 Delivery rules: [development workflow](../agent-development.md).
 
-**Status:** IDEA (split approved in [HOME-HUB-01](HOME-HUB-01.md), item 4).
+**Status:** ACTIVE (split approved in [HOME-HUB-01](HOME-HUB-01.md), item 4;
+started by the Product Owner 2026-12-16: "Start My Hockey home").
 
 **How the work is built (Product Owner, 2026-12-16):**
 
@@ -47,6 +48,22 @@ dropdown's look from screenshots).
   Last results, with no Your teams row; the season picker stays on home as a
   faint dropdown flush with the title that opens on click; home and the
   Leagues page share one season.
+- 2026-12-16, implementation (for Product Owner review): signed in with no
+  favorites, the message reads "Pick favorite teams and players, and they
+  will show up here." (the signed-out wording, adapted), with the same "Go
+  to Leagues" button.
+- 2026-12-16, implementation: with the "Your teams" row gone, a team's fan
+  category, Unfavorite and Make primary stay on its team page star (the
+  same menu); the unused `FavoriteTeamStar` and `FavoriteTeamsRow` are
+  removed.
+- 2026-12-16, implementation: home shows the NHL card whatever league the
+  Leagues page has selected, so the card now reads its own league's
+  standings and league schedule (`LeagueDataScope`, pinned providers); with
+  the NHL selected nothing extra is fetched. Before this the card read the
+  selected league's data.
+- 2026-12-16, implementation: a past season picked in the title hides the
+  card (current season only, as before) and the games feed stays the
+  current season's.
 
 **Scope:**
 
@@ -84,6 +101,25 @@ tests; existing `favorite-team-card` and `home-loading` specs updated for
 the new home (home-loading's leader and lottery checks move to the Leagues
 page).
 
-**Evidence:** none yet.
+**Evidence:**
+
+- Branch `claude/my-hockey-home` from main a022954.
+- Repo checks (`react/`): `pnpm tsc` PASS; `pnpm test` PASS (98 files, 599
+  tests, including `homeContent` and the `/my-hockey` redirect);
+  `pnpm format:check` PASS; `pnpm build` PASS; coverage 90.8% statements.
+- Browser specs in a local Playwright stand-in for Spotter (synthetic routes
+  only, no recorded fixtures): `my-hockey-home` 18 of 18 PASS (with
+  screenshot attachments at 375 and 1280, light and dark);
+  `favorite-team-card` 110 of 111 PASS, the one failure (TEAMCARD-10 Game 1
+  countdown) failing the same way on main. The other updated specs
+  (`home-loading`, `ahl-favorites`, `league-toggle`, `leagues-page`) and the
+  untouched `sign-in`, `share`, `push-settings`, `journeys` fail only where
+  they need recorded NHL fixtures (leaders, the lottery board, the NHL team
+  page), as on main in the same stand-in.
+- Screenshots of home signed in with favorites, signed out, with no
+  favorites and with the title dropdown open, at 375 and 1280, light and
+  dark, sent to the Product Owner.
+- Spotter: NOT RUN (skipped by the Product Owner).
+- Product Owner acceptance: pending.
 
 **Release follow-ups:** none yet.
