@@ -6,6 +6,7 @@ import {
   type AfterActionReport,
 } from '@/features/after-action-reports/types/afterActionReport';
 import { getGamePagePath } from '@/lib/gamePath';
+import type { League } from '@/lib/league';
 import {
   describeReport,
   formatReportDate,
@@ -15,6 +16,25 @@ import { useFavoritePlayers } from '@/features/favorite-players/hooks/FavoritePl
 import type { WeeklyPlayerReport } from '@/features/favorite-players/types/favoritePlayers';
 import { weeklyReportTitle } from '@/features/favorite-players/utils/weeklyReportFormat';
 import styles from '@/features/after-action-reports/components/NotificationBell.module.css';
+
+/** A followed team as the bell lists it: in its empty text and push mutes. */
+export interface BellTeam {
+  league: League;
+  triCode: string;
+  /** True when phone push is muted for this team (inbox still lists it). */
+  pushMuted: boolean;
+}
+
+export interface NotificationBellProps {
+  /** The teams the fan follows, in follow order. */
+  teams: BellTeam[];
+  /** Mutes or unmutes phone push for one team; rejects when the save fails. */
+  onTeamPushMutedChange: (
+    triCode: string,
+    league: League,
+    muted: boolean,
+  ) => Promise<void>;
+}
 
 function cx(...classes: (string | false | null | undefined)[]) {
   return classes.filter(Boolean).join(' ');
@@ -203,12 +223,12 @@ function WeeklyReportPushToggle() {
 }
 
 /** Phone notification opt-in and per-team mutes, shown above browser alerts. */
-function PushControls() {
-  const { favorites, push, setTeamPushMuted } = useAfterActionReports();
+function PushControls({ teams, onTeamPushMutedChange }: NotificationBellProps) {
+  const { push } = useAfterActionReports();
   const [muteError, setMuteError] = useState(false);
   // Game notifications cover NHL teams only (API-AHL-03).
-  const nhlFavorites = favorites.filter((team) => team.league === 'nhl');
-  const hasAhlFavorites = nhlFavorites.length < favorites.length;
+  const nhlFavorites = teams.filter((team) => team.league === 'nhl');
+  const hasAhlFavorites = nhlFavorites.length < teams.length;
 
   if (push.status === 'hidden') return null;
   if (push.status === 'ios-install') {
@@ -272,7 +292,7 @@ function PushControls() {
                     aria-pressed={favorite.pushMuted}
                     onClick={() => {
                       setMuteError(false);
-                      setTeamPushMuted(
+                      onTeamPushMutedChange(
                         favorite.triCode,
                         favorite.league,
                         !favorite.pushMuted,
@@ -326,9 +346,11 @@ function inboxItems(
  * badge counts both kinds of unread report; choosing one marks it read and
  * opens its game detail page or weekly report page.
  */
-export default function NotificationBell() {
+export default function NotificationBell({
+  teams,
+  onTeamPushMutedChange,
+}: NotificationBellProps) {
   const {
-    favorites,
     reports,
     unreadCount,
     alertPermission,
@@ -346,7 +368,7 @@ export default function NotificationBell() {
   } = useFavoritePlayers();
   const totalUnread = unreadCount + weeklyUnread;
   // After Action Reports cover NHL teams only (API-AHL-03).
-  const reportTeams = favorites.filter((team) => team.league === 'nhl');
+  const reportTeams = teams.filter((team) => team.league === 'nhl');
   const items = inboxItems(reports, weeklyReports);
   const [open, setOpen] = useState(false);
   const wrapperRef = useRef<HTMLDivElement>(null);
@@ -468,7 +490,10 @@ export default function NotificationBell() {
                 ' Star a player on their headshot for a Weekly Player Report every Monday.'}
             </p>
           )}
-          <PushControls />
+          <PushControls
+            teams={teams}
+            onTeamPushMutedChange={onTeamPushMutedChange}
+          />
           {push.status !== 'on' && alertPermission === 'default' && (
             <button
               type="button"

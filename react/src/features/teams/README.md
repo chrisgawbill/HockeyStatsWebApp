@@ -10,7 +10,7 @@ lines, player stats dialog, injuries) and the league team list context.
 
 **Uses:** `schedule` (games, API, model, helpers), `standings` (context,
 `StandingsTeam`), `favorite-players` (headshot, stats dialog),
-`after-action-reports` (`FavoriteTeamButton`), `my-hockey` (`useInjuryRows`),
+`favorite-teams` (`FavoriteTeamButton`), `my-hockey` (`useInjuryRows`),
 `season`.
 
 **Data:** `api/teamsApi.ts` (`/team/:teamId`, `/team/roster/:triCode`,

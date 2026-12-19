@@ -1,14 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import FavoriteCategoryMenu from '@/components/FavoriteCategoryMenu';
 import { DEFAULT_FAN_TIER } from '@/lib/favoriteCategory';
-import {
-  FavoriteTeamLimitError,
-  useAfterActionReports,
-} from '@/features/after-action-reports/hooks/AfterActionReportsContext';
-import { describeFavoriteTeamLimit } from '@/features/after-action-reports/utils/favoriteTeamLimit';
-import { usePrimaryTeamOption } from '@/features/after-action-reports/hooks/usePrimaryTeamOption';
+import { useFavoriteTeams } from '@/features/favorite-teams/hooks/FavoriteTeamsContext';
+import { FavoriteTeamLimitError } from '@/features/favorite-teams/types/favoriteTeam';
+import { describeFavoriteTeamLimit } from '@/features/favorite-teams/utils/favoriteTeamLimit';
+import { usePrimaryTeamOption } from '@/features/favorite-teams/hooks/usePrimaryTeamOption';
 import type { League } from '@/lib/league';
-import styles from '@/features/after-action-reports/components/FavoriteTeamButton.module.css';
+import styles from '@/features/favorite-teams/components/FavoriteTeamButton.module.css';
 
 function StarIcon({ filled }: { filled: boolean }) {
   return (
@@ -55,7 +53,7 @@ export default function FavoriteTeamButton({
     isFavorite,
     toggleFavorite,
     updateTeamCategory,
-  } = useAfterActionReports();
+  } = useFavoriteTeams();
   const starRef = useRef<HTMLButtonElement>(null);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [showHint, setShowHint] = useState(false);

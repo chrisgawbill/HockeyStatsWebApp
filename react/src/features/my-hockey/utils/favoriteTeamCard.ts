@@ -1,4 +1,4 @@
-import type { FavoriteTeam } from '@/features/after-action-reports/types/afterActionReport';
+import type { FavoriteTeam } from '@/features/favorite-teams/types/favoriteTeam';
 import type {
   PlayoffOdds,
   TeamPlayoffOdds,

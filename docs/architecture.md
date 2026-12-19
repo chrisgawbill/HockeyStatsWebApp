@@ -62,7 +62,7 @@ These imports break the rules today. They are recorded, not allowed: no new
 import may join this list, and each entry is removed by moving the shared piece
 into shared code or passing the other feature's component in from `app/`.
 
-Feature to feature (28 pairs, 111 imports):
+Feature to feature (29 pairs, 111 imports):
 
 | Importer | Imports from |
 | --- | --- |
@@ -71,12 +71,12 @@ Feature to feature (28 pairs, 111 imports):
 | `favorite-players` | `teams` (`PlayerStatsDialog`, API, player-stats helpers), `season` |
 | `game-detail` | `favorite-players` (`PlayerHeadshot`, `FavoritePlayerStar`, stats dialog, types), `season` |
 | `matchup` | `schedule` (games context, `ScheduledGame`), `teams` (`ListOfTeamsContext`), `season` |
-| `my-hockey` | `after-action-reports` (context, types), `favorite-players` (context, types, row, star), `standings` (context, `clinchStatus`), `schedule` (games context), `season` |
+| `my-hockey` | `favorite-teams` (context, types), `after-action-reports` (context), `favorite-players` (context, types, row, star), `standings` (context, `clinchStatus`), `schedule` (games context), `season` |
 | `player-compare` | `favorite-players` (`PlayerHeadshot`, `playerCardFormat`), `season` |
 | `schedule` | `game-detail` (box score API, broadcast type, helpers), `season` |
 | `standings` | `schedule` (games context), `season` |
 | `stat-leaders` | `favorite-players` (`PlayerHeadshot`, `playerCardFormat`), `season` |
-| `teams` | `schedule` (games, API, model, helpers), `standings` (context, `StandingsTeam`), `favorite-players` (headshot, stats dialog, types), `after-action-reports` (`FavoriteTeamButton`), `my-hockey` (`useInjuryRows`), `season` |
+| `teams` | `schedule` (games, API, model, helpers), `standings` (context, `StandingsTeam`), `favorite-players` (headshot, stats dialog, types), `favorite-teams` (`FavoriteTeamButton`), `my-hockey` (`useInjuryRows`), `season` |
 
 Shared code to feature: none (ARCH-03). `lib/pwhlMock.ts` and its test are
 the allowed exception above, not a temporary one.
@@ -135,8 +135,9 @@ react/src/
 ├── components/        # Shared UI primitives, each with its own CSS module
 ├── features/          # One folder per feature, each with a README
 │   ├── <feature>/     # after-action-reports, board-game, diagnostics, draft-lottery,
-│   │   │              # favorite-players, game-detail, install-prompt, matchup, my-hockey,
-│   │   │              # player-compare, schedule, season, standings, stat-leaders, teams
+│   │   │              # favorite-players, favorite-teams, game-detail, install-prompt,
+│   │   │              # matchup, my-hockey, player-compare, schedule, season, standings,
+│   │   │              # stat-leaders, teams
 │   │   ├── api/       # Typed endpoints over @/lib/apiClient
 │   │   ├── components/# Feature UI + colocated CSS modules
 │   │   ├── hooks/     # Contexts and domain hooks

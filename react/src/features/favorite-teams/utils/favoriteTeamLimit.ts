@@ -1,12 +1,9 @@
 import { getFavoriteTeamLimit } from '@/lib/favoriteTeamRules';
 import { LEAGUE_LABELS, parseLeague, type League } from '@/lib/league';
-import type { TrimNotice } from '@/features/after-action-reports/types/afterActionReport';
-
-/** The league and limit a refused favorite ran into. */
-export interface FavoriteTeamLimit {
-  league: League;
-  limit: number;
-}
+import type {
+  FavoriteTeamLimit,
+  TrimNotice,
+} from '@/features/favorite-teams/types/favoriteTeam';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;

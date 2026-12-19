@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { sortByFanTier } from '@/lib/favoriteCategory';
-import { useAfterActionReports } from '@/features/after-action-reports/hooks/AfterActionReportsContext';
+import { useFavoriteTeams } from '@/features/favorite-teams/hooks/FavoriteTeamsContext';
 import { useFavoritePlayers } from '@/features/favorite-players/hooks/FavoritePlayersContext';
 import type { FavoritePlayer } from '@/features/favorite-players/types/favoritePlayers';
 import type { FeedTeam } from '@/features/my-hockey/types/myHockey';
@@ -25,7 +25,7 @@ export interface FeedFavorites {
  * schedules to useMyHockeyData if users ask for them.
  */
 export function useFeedFavorites(): FeedFavorites {
-  const { isSignedIn, favorites: favoriteTeams } = useAfterActionReports();
+  const { isSignedIn, favorites: favoriteTeams } = useFavoriteTeams();
   const { available, favorites: favoritePlayers } = useFavoritePlayers();
   const teams = useMemo(
     () =>

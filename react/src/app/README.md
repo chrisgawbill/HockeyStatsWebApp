@@ -1,9 +1,12 @@
 # app
 
-**Owns:** the app shell: `index.tsx` (root providers: auth, favorites,
-After Action Reports, install prompt capture), `App.tsx` (HashRouter, league
+**Owns:** the app shell: `index.tsx` (root providers: auth, favorite teams,
+After Action Reports through `ReportsProvider`, favorite players, install
+prompt capture), `App.tsx` (HashRouter, league
 and season providers, data providers, routes), `RedirectGate` (old paths),
-`GamePreviewRedirect`, `AppHeaderSlots`, `LeaguesPage` and `DraftLotteryBoard`.
+`GamePreviewRedirect`, `ReportsProvider` (hands the reports provider the
+favorite teams' `teamListRevision`), `AppHeaderSlots`, `LeaguesPage` and
+`DraftLotteryBoard`.
 
 **Routes:** every route is declared in `App.tsx`; page paths live in
 `lib/appRoutes.ts` (`APP_PATHS`).
@@ -50,7 +53,7 @@ The Leagues page's skater leaders, goalie leaders, the draft lottery and standin
 
 ### Header slots (ARCH-03)
 
-The header is shared code and imports no feature: `app/AppHeaderSlots` (inside `ListOfGamesProvider` in `App`) fills `components/HeaderSlots` with the After Action Report `NotificationBell` and the loaded season's games, and `PageHeader`, wherever a page renders it, passes them on as props: the bell to `AccountCorner`'s `notifications` slot, the games to `useHeaderSearch(games)` (completed games only; teams come from `getTeamList(league)`). With no provider (unit tests) the corner has no bell and search lists teams only. `components/SeasonSelector` is props-driven (season, season ids, `onChange`, label format); `LeaguesPage` passes it the app-wide season and the last ten seasons.
+The header is shared code and imports no feature: `app/AppHeaderSlots` (inside `ListOfGamesProvider` in `App`) fills `components/HeaderSlots` with the After Action Report `NotificationBell` (given the favorite teams and `setTeamPushMuted` from `favorite-teams`) and the loaded season's games, and `PageHeader`, wherever a page renders it, passes them on as props: the bell to `AccountCorner`'s `notifications` slot, the games to `useHeaderSearch(games)` (completed games only; teams come from `getTeamList(league)`). With no provider (unit tests) the corner has no bell and search lists teams only. `components/SeasonSelector` is props-driven (season, season ids, `onChange`, label format); `LeaguesPage` passes it the app-wide season and the last ten seasons.
 
 ### Share the page (SHARE-01)
 

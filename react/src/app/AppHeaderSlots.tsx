@@ -1,22 +1,32 @@
-import { ReactNode } from 'react';
+import { ReactNode, useMemo } from 'react';
 import { HeaderSlotsProvider } from '@/components/HeaderSlots';
 import NotificationBell from '@/features/after-action-reports/components/NotificationBell';
+import { useFavoriteTeams } from '@/features/favorite-teams/hooks/FavoriteTeamsContext';
 import { useListOfGames } from '@/features/schedule/hooks/ScheduleContext';
-
-/** One element for the bell, so the slots stay equal between renders. */
-const NOTIFICATIONS = <NotificationBell />;
 
 /**
  * Fills the global header's slots from the features: the After Action Report
- * bell, and the loaded season's games for search. Mounted inside the
+ * bell with the fan's favorite teams and their push mutes, and the loaded
+ * season's games for search. Mounted inside the
  * schedule provider so search follows the shown league and season.
  */
 export default function AppHeaderSlots({ children }: { children: ReactNode }) {
   const { listOfGamesData } = useListOfGames();
+  const { favorites, setTeamPushMuted } = useFavoriteTeams();
+  // One element per favorites change, so the slots stay equal between renders.
+  const notifications = useMemo(
+    () => (
+      <NotificationBell
+        teams={favorites}
+        onTeamPushMutedChange={setTeamPushMuted}
+      />
+    ),
+    [favorites, setTeamPushMuted],
+  );
 
   return (
     <HeaderSlotsProvider
-      notifications={NOTIFICATIONS}
+      notifications={notifications}
       searchGames={listOfGamesData}
     >
       {children}

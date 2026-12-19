@@ -4,7 +4,7 @@ import { TeamOverview } from '@/features/teams/types/teamPageTypes';
 import { getTeamList } from '@/lib/teamListData';
 import { getTeamLogoUrl } from '@/lib/teamLogo';
 import { useLeague } from '@/lib/LeagueContext';
-import FavoriteTeamButton from '@/features/after-action-reports/components/FavoriteTeamButton';
+import FavoriteTeamButton from '@/features/favorite-teams/components/FavoriteTeamButton';
 import styles from '@/features/teams/components/TeamPage.module.css';
 import { joinClassNames } from '@/lib/joinClassNames';
 import { APP_PATHS } from '@/lib/appRoutes';

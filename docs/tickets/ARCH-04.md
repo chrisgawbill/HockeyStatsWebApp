@@ -2,7 +2,7 @@
 
 Delivery rules: [development workflow](../agent-development.md).
 
-**Status:** IDEA (Product Owner picked option A, 2026-12-19; not started)
+**Status:** ACTIVE (started 2026-12-19; implementation done, PR open for Spotter and Product Owner review and merge)
 
 **Origin:** Front end architecture review, Product Owner picks of 2026-12-19,
 gap 2 ("Favorite teams live inside the After Action Reports feature", option A).
@@ -36,6 +36,16 @@ is a field of `FavoriteTeam`) or with reports.
 **Decisions:**
 
 - 2026-12-19, Product Owner: option A, extract a favorite-teams feature.
+- 2026-12-19, Product Owner (checkpoint): per-team push mutes live with the
+  favorite. `pushMuted`, the push-mute API call and `setTeamPushMuted` are in
+  `favorite-teams`, as favorite players keep theirs.
+- 2026-12-19, PM: After Action Reports reads favorites through `app/`, not
+  by importing `useFavoriteTeams`, so no new feature-to-feature import joins
+  the exceptions list. `app/ReportsProvider` passes `teamListRevision`
+  (raised on each saved follow or unfollow) to `AfterActionReportsProvider`,
+  which refreshes the inbox when it changes. `app/AppHeaderSlots` passes the
+  favorites and `setTeamPushMuted` to `NotificationBell` as `teams` and
+  `onTeamPushMutedChange`.
 
 **Scope:**
 
@@ -75,6 +85,36 @@ task; the PR still lands as one commit):
 
 **Verify:** repo checks, `pnpm lint:imports`; `qa/` favorite-team-card, favorite-team-limit, ahl-favorites, my-hockey-home, push-settings and sign-in specs unchanged and passing.
 
-**Evidence:** none yet.
+**Evidence:** (branch `feature/favorite-teams-feature`, based on `7cfdc70`)
+
+- Repo checks from `react/`: `pnpm tsc` PASS, `pnpm test` PASS (102 files,
+  614 tests; main has 100 files and 612 tests: the favorites API tests moved
+  to `favorite-teams`, and the mixed teams-and-players league test became one
+  test file per feature with the same assertions), `pnpm format:check` PASS,
+  `pnpm build` PASS, `pnpm lint` PASS (0 errors, 111 warnings),
+  `pnpm lint:imports` PASS (111, baseline 111).
+- Baseline stays at 111. One bad import is gone: the favorites league test
+  imported `favorite-players`; each half now lives in its own feature. One is
+  added: `my-hockey` `MyHockeyPage` reads favorites from `favorite-teams` and
+  reports from `after-action-reports`, two features where there was one.
+  Every other favorite importer moved from `after-action-reports` to
+  `favorite-teams` one for one. Pairs: 28 → 29 (`my-hockey` →
+  `favorite-teams` added; `teams` → `after-action-reports` became
+  `teams` → `favorite-teams`).
+- Browser check on main `7cfdc70` and this branch, run here against the
+  built app with a faked API (signed in, TOR and LAV favorites, one report):
+  `GET /api/favorites` once per load on both; the open bell panel's text is the
+  same and its screenshots are byte-identical; following Ottawa on its team
+  page sends `PUT /api/favorites/OTT`, then `GET /api/after-action-reports`,
+  and the star becomes the category menu on both. Only difference: the
+  favorites and reports requests on load now go out in the other order, at
+  the same moment. PASS.
+- Known timing difference: the star stays disabled while its save runs. It
+  used to stay disabled through the reports refetch as well; it now turns
+  back on once the favorite is saved, and the inbox refetch follows at once.
+- `qa/` specs (favorite-team-card, favorite-team-limit, ahl-favorites,
+  my-hockey-home, push-settings, sign-in): NOT RUN here; they run under
+  Spotter on the pushed branch.
+- Spotter: pending on the pushed branch.
 
 **Release follow-ups:** none yet.

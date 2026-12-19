@@ -2,7 +2,7 @@ import { findGameOne } from '@/lib/gameOneCountdown';
 import { isRegularSeasonGameId } from '@/lib/nhlGameId';
 import { hasStartedPlayoffs } from '@/lib/playoffSeries';
 import { hasPlayoffGames } from '@/lib/teamOffSeason';
-import type { FavoriteTeam } from '@/features/after-action-reports/types/afterActionReport';
+import type { FavoriteTeam } from '@/features/favorite-teams/types/favoriteTeam';
 import { getClinchStatus } from '@/features/standings/utils/clinchStatus';
 import type { PlayoffOdds } from '@/features/my-hockey/api/playoffOddsApi';
 import {

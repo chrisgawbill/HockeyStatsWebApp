@@ -2,7 +2,7 @@ import DismissibleNotice from '@/components/DismissibleNotice';
 import { getFavoriteTeamLimit } from '@/lib/favoriteTeamRules';
 import { LEAGUE_LABELS, type League } from '@/lib/league';
 import { getTeamList } from '@/lib/teamListData';
-import { useAfterActionReports } from '@/features/after-action-reports/hooks/AfterActionReportsContext';
+import { useFavoriteTeams } from '@/features/favorite-teams/hooks/FavoriteTeamsContext';
 import { describeTrimNotice } from '@/features/my-hockey/utils/trimNoticeText';
 
 export interface TrimNoticesProps {
@@ -23,7 +23,7 @@ function findTeamName(league: League, triCode: string): string {
  * on every device; a failed dismiss leaves it showing.
  */
 export default function TrimNotices({ leagueOrder }: TrimNoticesProps) {
-  const { trimNotices, dismissTrimNotice } = useAfterActionReports();
+  const { trimNotices, dismissTrimNotice } = useFavoriteTeams();
   const ordered = leagueOrder.flatMap((league) =>
     trimNotices.filter((notice) => notice.league === league),
   );

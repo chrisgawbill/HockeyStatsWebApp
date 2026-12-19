@@ -1,7 +1,7 @@
 import SectionLoadState from '@/components/SectionLoadState';
 import { toTeamColorProperties } from '@/lib/teamScheme';
 import { isTeamInOffSeason } from '@/lib/teamOffSeason';
-import type { FavoriteTeam } from '@/features/after-action-reports/types/afterActionReport';
+import type { FavoriteTeam } from '@/features/favorite-teams/types/favoriteTeam';
 import { useStandingsData } from '@/features/standings/hooks/StandingsContext';
 import { useListOfGames } from '@/features/schedule/hooks/ScheduleContext';
 import type { PlayoffOdds } from '@/features/my-hockey/api/playoffOddsApi';

@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { FavoriteTeam } from '@/features/after-action-reports/types/afterActionReport';
+import type { FavoriteTeam } from '@/features/favorite-teams/types/favoriteTeam';
 import {
   saveFavoritesWithRollback,
   supportsPrimaryTeam,
   withPrimaryTeam,
-} from '@/features/after-action-reports/utils/favoriteTeamUpdates';
+} from '@/features/favorite-teams/utils/favoriteTeamUpdates';
 
 function favorite(
   triCode: string,
