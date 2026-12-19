@@ -37,6 +37,18 @@ below it.
   feature.
 - Imports use `@/*` (`react/src/*`); no relative climbing (`../../`).
 
+### How the rules are checked
+
+`react/eslint.config.js` turns the three layer rules above into
+`import/no-restricted-paths` zones; the feature list is read from
+`src/features/`, so a new feature is covered without editing the config.
+Breaking a rule shows a warning on the import line in the editor and in
+`pnpm lint`. `pnpm lint:imports` fails when the warning count differs from
+`react/lint-import-baseline.json`: a new bad import raises it, and a pull
+request that removes an exception lowers the baseline with
+`pnpm lint:imports --update`. The warnings are the temporary exceptions below
+and become errors once they are gone (ticket ARCH-07).
+
 ### Temporary exceptions
 
 These imports break the rules today. They are recorded, not allowed: no new
@@ -59,7 +71,7 @@ Feature to feature (28 pairs, 111 imports):
 | `stat-leaders` | `favorite-players` (`PlayerHeadshot`, `playerCardFormat`), `season` |
 | `teams` | `schedule` (games, API, model, helpers), `standings` (context, `StandingsTeam`), `favorite-players` (headshot, stats dialog, types), `after-action-reports` (`FavoriteTeamButton`), `my-hockey` (`useInjuryRows`), `season` |
 
-Shared code to feature:
+Shared code to feature (7 files, 17 imports):
 
 | File | Imports from |
 | --- | --- |
