@@ -5,8 +5,8 @@ season games context.
 
 **Routes:** `/leagues/schedule` (`/schedule` redirects there).
 
-**Used by other code:** `ScheduleContext` (`app/`, `components/useHeaderSearch`,
-`matchup`, `my-hockey`, `standings`, `teams`); `types/scheduledGame`
+**Used by other code:** `ScheduleContext` (`app/`, which also passes the games
+to the header search, `matchup`, `my-hockey`, `standings`, `teams`); `types/scheduledGame`
 (`matchup`, `teams`); `api/scheduleApi` and `utils/gameStatusHelper`,
 `utils/scheduleHelper` (`teams`).
 

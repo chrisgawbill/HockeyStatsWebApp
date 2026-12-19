@@ -1,14 +1,20 @@
+import { ReactNode } from 'react';
 import { useAuth } from '@/lib/auth/AuthContext';
 import GoogleAvatarBadge from '@/components/GoogleAvatarBadge';
 import SignInIconButton from '@/components/SignInIconButton';
-import NotificationBell from '@/features/after-action-reports/components/NotificationBell';
 import styles from '@/components/AccountCorner.module.css';
+
+interface AccountCornerProps {
+  /** Shown before the avatar when signed in; `app/` passes the AAR bell. */
+  notifications?: ReactNode;
+}
 
 /**
  * Site-wide account controls for the global header: the sign-in icon (Google
- * or Discord in a dialog) when signed out; the After Action Report bell and avatar menu when signed in.
+ * or Discord in a dialog) when signed out; the `notifications` slot and the
+ * avatar menu when signed in.
  */
-export default function AccountCorner() {
+export default function AccountCorner({ notifications }: AccountCornerProps) {
   const auth = useAuth();
 
   if (!auth.email) {
@@ -17,7 +23,7 @@ export default function AccountCorner() {
 
   return (
     <div className={styles.corner}>
-      <NotificationBell />
+      {notifications}
       <GoogleAvatarBadge
         email={auth.email}
         picture={auth.picture}

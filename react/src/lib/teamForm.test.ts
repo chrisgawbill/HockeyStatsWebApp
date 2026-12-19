@@ -1,10 +1,10 @@
-import { ScheduledGame } from '@/features/schedule/types/scheduledGame';
 import {
   cumulativeGoalDiff,
   getTeamResults,
   homeRoadSplits,
   lastN,
   rollingPointsPct,
+  TeamFormGame,
 } from '@/lib/teamForm';
 import { makeFormGame as game } from '@/test/fixtures/matchup';
 import { describe, expect, it } from 'vitest';
@@ -49,11 +49,11 @@ describe('teamFormHelper', () => {
     const incomplete = {
       ...game('2025-10-12', 'COL', 'ARI', 0, 0),
       gameState: 'FUT',
-    } as ScheduledGame;
+    } as TeamFormGame;
     const missingScore = {
       ...game('2025-10-13', 'COL', 'ARI', 0, 0),
       homeScore: null,
-    } as unknown as ScheduledGame;
+    } as unknown as TeamFormGame;
 
     expect(
       getTeamResults([...games, incomplete, missingScore], 'COL'),

@@ -35,7 +35,14 @@ below it.
   `useSeason()`; a helper keyed on bare values (a `gameState` string, a date
   string) goes in shared code, not copied and not reached for in another
   feature.
+- Shared code that shows a feature's piece takes it from `app/` as a prop or
+  slot (the header's bell and search games: `components/HeaderSlots`, filled
+  by `app/AppHeaderSlots`).
 - Imports use `@/*` (`react/src/*`); no relative climbing (`../../`).
+- One shared file is allowed to import features: `lib/pwhlMock.ts` and its
+  test fake the features' API DTOs (Product Owner, gap 8 left as is,
+  2026-12-19). `react/eslint.config.js` allows them by name; they still may
+  not import `app/`.
 
 ### How the rules are checked
 
@@ -71,15 +78,8 @@ Feature to feature (28 pairs, 111 imports):
 | `stat-leaders` | `favorite-players` (`PlayerHeadshot`, `playerCardFormat`), `season` |
 | `teams` | `schedule` (games, API, model, helpers), `standings` (context, `StandingsTeam`), `favorite-players` (headshot, stats dialog, types), `after-action-reports` (`FavoriteTeamButton`), `my-hockey` (`useInjuryRows`), `season` |
 
-Shared code to feature (7 files, 17 imports):
-
-| File | Imports from |
-| --- | --- |
-| `components/AccountCorner.tsx` | `after-action-reports` `NotificationBell` |
-| `components/useHeaderSearch.ts` | `schedule` `ScheduleContext` |
-| `components/SeasonSelector.tsx` | `season` (context, helpers) |
-| `lib/pwhlMock.ts`, `lib/pwhlMock.test.ts` | `game-detail`, `schedule`, `standings`, `stat-leaders`, `teams` (API and types) |
-| `lib/teamDna.test.ts`, `lib/teamForm.test.ts` | `teams` `team` type, `schedule` `ScheduledGame` |
+Shared code to feature: none (ARCH-03). `lib/pwhlMock.ts` and its test are
+the allowed exception above, not a temporary one.
 
 `features/board-game` is self-contained: it imports no other feature, and only
 its streak sync makes network calls. Its internal layering is in its

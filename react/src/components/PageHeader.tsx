@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useLeague } from '@/lib/LeagueContext';
 import ShareButton from '@/components/ShareButton';
 import AccountCorner from '@/components/AccountCorner';
+import { useHeaderSlots } from '@/components/HeaderSlots';
 import HeaderSearchBox from '@/components/HeaderSearchBox';
 import MobileSearchOverlay from '@/components/MobileSearchOverlay';
 import ThemeToggle from '@/components/ThemeToggle';
@@ -50,7 +51,7 @@ function HeaderBackButton({ onClick }: { onClick: () => void }) {
 export interface PageHeaderProps {
   /**
    * Content for the small slot after the nav items. Defaults to the
-   * site-wide account controls (Google sign-in, After Action Report bell,
+   * site-wide account controls (sign-in, the `notifications` header slot,
    * avatar menu); pass `null` to leave the corner empty.
    */
   corner?: ReactNode;
@@ -63,9 +64,14 @@ export interface PageHeaderProps {
  * bottom bar on phones), the account corner, and the phone search overlay.
  * The league and season are picked on the Leagues page (HOME-HUB-03).
  */
-export default function PageHeader({
-  corner = <AccountCorner />,
-}: PageHeaderProps = {}) {
+export default function PageHeader({ corner }: PageHeaderProps = {}) {
+  const { notifications, searchGames } = useHeaderSlots();
+  const cornerContent =
+    corner === undefined ? (
+      <AccountCorner notifications={notifications} />
+    ) : (
+      corner
+    );
   const location = useLocation();
   const { pathname } = location;
   const navigate = useNavigate();
@@ -75,7 +81,7 @@ export default function PageHeader({
   const mobileNavRef = useRef<HTMLElement>(null);
 
   useNavSystemBarColor(navRef);
-  const search = useHeaderSearch();
+  const search = useHeaderSearch(searchGames);
   const mobileSearch = useMobileSearchOverlay();
   useMobileChromeHeights(navRef, mobileNavRef);
 
@@ -129,7 +135,9 @@ export default function PageHeader({
             </div>
             <div className={styles['nav-secondary-utility']}>
               {isShareablePage && <ShareButton />}
-              {corner && <div className={styles['nav-corner']}>{corner}</div>}
+              {cornerContent && (
+                <div className={styles['nav-corner']}>{cornerContent}</div>
+              )}
             </div>
           </div>
           <div className={styles['nav-right']}>
@@ -151,7 +159,9 @@ export default function PageHeader({
                 </Link>
               </div>
             ))}
-            {corner && <div className={styles['nav-corner']}>{corner}</div>}
+            {cornerContent && (
+              <div className={styles['nav-corner']}>{cornerContent}</div>
+            )}
             <div className={styles['nav-theme-toggle']}>
               <ThemeToggle />
             </div>

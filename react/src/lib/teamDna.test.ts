@@ -1,9 +1,9 @@
-import { Team } from '@/features/teams/types/team';
 import {
   buildTeamDna,
   competitionRank,
   ordinal,
   scalePosition,
+  TeamDnaLeagueTeam,
   tierForRank,
 } from '@/lib/teamDna';
 import { league, SEASON, team } from '@/test/fixtures/teamDna';
@@ -12,7 +12,7 @@ import { describe, expect, it } from 'vitest';
 const row = (profile: ReturnType<typeof buildTeamDna>, key: string) =>
   profile.rows.find((r) => r.key === key)!;
 
-function build(teams: Team[], name: string, extra = {}) {
+function build(teams: TeamDnaLeagueTeam[], name: string, extra = {}) {
   return buildTeamDna({
     stats: { teamFullName: name, wins: 30, losses: 7, otLosses: 3 },
     league: teams,
