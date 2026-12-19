@@ -118,6 +118,19 @@ are historical notes, not a second status field.
 | [HOME-HUB-05](tickets/HOME-HUB-05.md) | Per-league favorites limit message and trim notice |
 | [HOME-HUB-06](tickets/HOME-HUB-06.md) | Leagues page tidy: pickers as the title, Overview pill back to Leagues |
 | [GAME-LINK-01](tickets/GAME-LINK-01.md) | Game links open the game in its own league |
+| [ARCH-01](tickets/ARCH-01.md) | Architecture doc becomes a short rules page, with feature READMEs and a decision log |
+| [ARCH-02](tickets/ARCH-02.md) | Import rules checked by ESLint |
+| [ARCH-03](tickets/ARCH-03.md) | Shared code takes features as slots from app/ |
+| [ARCH-04](tickets/ARCH-04.md) | Favorite teams become their own feature |
+| [ARCH-05](tickets/ARCH-05.md) | Shared code splits by kind: lib, hooks, config, domain |
+| [ARCH-06](tickets/ARCH-06.md) | One asset config builds every logo and headshot address |
+| [ARCH-07](tickets/ARCH-07.md) | Cross-feature imports resolved; import rules become errors |
+| [ARCH-08](tickets/ARCH-08.md) | TanStack Query foundation, schedule as the pilot |
+| [ARCH-09](tickets/ARCH-09.md) | Read-only league data moves to TanStack Query |
+| [ARCH-10](tickets/ARCH-10.md) | Live game data and My Hockey move to TanStack Query |
+| [ARCH-11](tickets/ARCH-11.md) | Favorites, reports and push move to TanStack Query with mutations |
+| [API-OPENAPI-01](tickets/API-OPENAPI-01.md) | OpenAPI spec for every route the web app calls (backend) |
+| [ARCH-12](tickets/ARCH-12.md) | API types generated from the OpenAPI spec |
 
 ## Dependency outline
 
@@ -172,11 +185,19 @@ HOME-HUB-04 -> GAME-LINK-01
 TEAMCARD-15/16 -> TEAMCARD-17 -> HOME-HUB-04
 API-HUB-01 -> HOME-HUB-05
 API-AHL-03 + API-TEAMCARD-01 -> API-HUB-01 -> AHL on home (HOME-HUB-01 split item 6)
+ARCH-01 -> ARCH-02 -> ARCH-03 -> ARCH-04 -> ARCH-05 -> ARCH-06
+ARCH-03 + ARCH-04 + ARCH-05 -> ARCH-07 -> ARCH-08 -> ARCH-09 -> ARCH-10
+ARCH-04 + ARCH-10 -> ARCH-11
+API-OPENAPI-01 (parallel, HockeyStatsAPI) + ARCH-11 -> ARCH-12
 ```
 
 ON2-09A may run early using the existing game; it gates production presentation
 work, not 2.0 rules or team-content delivery. Existing ticket IDs are preserved.
 Recording this direction does not start implementation tickets.
+
+The ARCH tickets come from the Product Owner's front end architecture review
+picks of 2026-12-19 (gaps 7 and 8 left as is). Each ships as its own PR in the
+order above; starting one authorizes only that ticket.
 
 `API-*` tickets are backend-owned dependencies for the independent
 HockeyStatsAPI repository. Copy/adapt them to that repository's workflow before
