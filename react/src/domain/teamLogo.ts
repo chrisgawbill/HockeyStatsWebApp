@@ -1,4 +1,5 @@
 import type { League } from '@/config/league';
+import { teamLogoUrl } from '@/config/assetUrls';
 import { getTeamList } from '@/config/teamListData';
 import type { Theme } from '@/lib/themeSchedule';
 
@@ -11,11 +12,12 @@ export function getTeamLogoUrl(
   theme: Theme,
   league: League = 'nhl',
 ): string {
-  if (league !== 'nhl') {
-    return (
-      getTeamList(league).find((team) => team.triCode === triCode)?.logo ?? ''
-    );
+  const scheme = theme === 'dark' ? 'dark' : 'light';
+  if (league === 'nhl') {
+    return teamLogoUrl(league, { triCode }, scheme);
   }
-  const logoVariant = theme === 'dark' ? 'dark' : 'light';
-  return `https://assets.nhle.com/logos/nhl/svg/${triCode}_${logoVariant}.svg`;
+  const listedTeam = getTeamList(league).find(
+    (team) => team.triCode === triCode,
+  );
+  return listedTeam ? teamLogoUrl(league, listedTeam, scheme) : '';
 }

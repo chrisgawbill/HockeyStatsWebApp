@@ -2,14 +2,15 @@ import type { League } from '@/config/league';
 import { ahlTeamList } from '@/config/ahlTeamListData';
 import { pwhlTeamList } from '@/config/pwhlTeamListData';
 
-/** One club in a league's local team list; AHL and PWHL clubs have a logo but no colors. */
+/** One club in a league's local team list; AHL and PWHL clubs have a logo file but no colors. */
 export interface ClubListEntry {
   id: number;
   fullName: string;
   triCode: string;
   primary?: string;
   secondary?: string;
-  logo?: string;
+  /** The logo's file name on the HockeyTech host; the address comes from `config/assetUrls`. */
+  logoFile?: string;
 }
 
 export const localTeamList = [

@@ -1,5 +1,6 @@
 import { ApiError } from '@/lib/apiClient';
 import { pwhlTeamList } from '@/config/pwhlTeamListData';
+import { teamLogoUrl } from '@/config/assetUrls';
 import type { StandingsTeamDto } from '@/features/standings/api/standingsApi';
 import type { ScheduleGameDto } from '@/features/schedule/api/scheduleApi';
 import type { TeamHistoryDto } from '@/features/teams/api/teamsApi';
@@ -14,6 +15,8 @@ const league = 'pwhl' as const;
 const club = (triCode: string) =>
   pwhlTeamList.find((team) => team.triCode === triCode)!;
 const nickname = (triCode: string) => club(triCode).fullName.split(' ').pop()!;
+const clubLogo = (triCode: string) =>
+  teamLogoUrl(league, club(triCode), 'light');
 
 /** A standings row with no games played; PWHL divisions carry the conference name. */
 export function makeStanding(
@@ -21,10 +24,9 @@ export function makeStanding(
   conferenceName: string,
   overrides: Partial<StandingsTeamDto> = {},
 ): StandingsTeamDto {
-  const { logo } = club(triCode);
   return {
     teamId: triCode,
-    teamLogo: logo,
+    teamLogo: clubLogo(triCode),
     name: nickname(triCode),
     conferenceName,
     divisionName: conferenceName,
@@ -58,10 +60,10 @@ function makeGame(
     dayOfWeek: 'Sat',
     venue: 'Mock Arena',
     awayTeam,
-    awayLogo: club(awayTeam).logo,
+    awayLogo: clubLogo(awayTeam),
     awayScore,
     homeTeam,
-    homeLogo: club(homeTeam).logo,
+    homeLogo: clubLogo(homeTeam),
     homeScore,
     ticketLink: '',
     gameCenter: '',
@@ -171,7 +173,7 @@ function makeShootoutBoxscore(game: ScheduleGameDto): GameDetailBoxscore {
     score: score ?? 0,
     sog: 20,
     darkLogo: null,
-    logo: club(triCode).logo,
+    logo: clubLogo(triCode),
     commonName: { default: nickname(triCode) },
   });
   return {
@@ -191,7 +193,7 @@ type LeaderStat = 'goals' | 'assists' | 'points';
 
 /** The mock skaters as stat leaders, best first. */
 function listLeaders(stat: LeaderStat): StatLeaderDto[] {
-  const { logo, fullName } = club('TOR');
+  const { fullName } = club('TOR');
   return [...skaters]
     .sort((a, b) => b[stat] - a[stat])
     .map((skater) => ({
@@ -203,7 +205,7 @@ function listLeaders(stat: LeaderStat): StatLeaderDto[] {
       headshot: '',
       teamAbbrev: 'TOR',
       teamName: fullName,
-      teamLogo: logo,
+      teamLogo: clubLogo('TOR'),
       value: skater[stat],
     }));
 }

@@ -111,6 +111,13 @@ typed `ApiError`). API modules take a `league` argument and send it only for a
 league other than the NHL, so NHL requests are unchanged. The design library
 has no API or network dependency.
 
+Logo and headshot addresses are built only by `config/assetUrls.ts`
+(`teamLogoUrl`, `playerHeadshotUrl`, `defaultHeadshotUrl`), from hosts set by
+`VITE_NHL_ASSET_HOST` and `VITE_LEAGUESTAT_ASSET_HOST` (defaults in
+`react/.env.example`). Team tables hold a logo file name, not an address; no
+component or helper writes an image host. Addresses the API sends are used as
+they are.
+
 ## Data flow
 
 - **Fetching** lives in a feature's `api/`, one function per endpoint.

@@ -1,11 +1,12 @@
 import { StandingsTeam } from '@/features/standings/types/standingsTeam';
 import { StandingsTeamDto } from '@/features/standings/api/standingsApi';
 import { localTeamList } from '@/config/teamListData';
+import { teamLogoUrl } from '@/config/assetUrls';
 
 const fallbackLogosByTeamName = Object.fromEntries(
-  localTeamList.map(({ fullName, triCode }) => [
-    fullName,
-    `https://assets.nhle.com/logos/nhl/svg/${triCode}_light.svg`,
+  localTeamList.map((team) => [
+    team.fullName,
+    teamLogoUrl('nhl', team, 'light'),
   ]),
 );
 
