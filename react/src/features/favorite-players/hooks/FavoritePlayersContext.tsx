@@ -25,12 +25,12 @@ import {
 import {
   DEFAULT_FAN_TIER,
   type FavoriteCategory,
-} from '@/lib/favoriteCategory';
+} from '@/domain/favoriteCategory';
 import type {
   FavoritePlayer,
   WeeklyPlayerReport,
 } from '@/features/favorite-players/types/favoritePlayers';
-import type { League } from '@/lib/league';
+import type { League } from '@/config/league';
 
 /** Reports arrive weekly; refreshing on focus plus this cadence is plenty. */
 const POLL_INTERVAL_MS = 15 * 60 * 1000;

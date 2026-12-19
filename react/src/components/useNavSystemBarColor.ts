@@ -1,9 +1,9 @@
 import { RefObject, useLayoutEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 
-import { useTheme } from '@/lib/ThemeContext';
+import { useTheme } from '@/hooks/ThemeContext';
 import { navTopEdgeColor } from '@/lib/systemBarColor';
-import { useThemeColor } from '@/lib/useThemeColor';
+import { useThemeColor } from '@/hooks/useThemeColor';
 
 /**
  * Tints the system status bar (`theme-color`: Android installed app, Safari)

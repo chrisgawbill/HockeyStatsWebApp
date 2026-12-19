@@ -1,6 +1,6 @@
 import { ReactNode, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { useLeague } from '@/lib/LeagueContext';
+import { useLeague } from '@/hooks/LeagueContext';
 import ShareButton from '@/components/ShareButton';
 import AccountCorner from '@/components/AccountCorner';
 import { useHeaderSlots } from '@/components/HeaderSlots';
@@ -23,7 +23,7 @@ import { useMobileSearchOverlay } from '@/components/useMobileSearchOverlay';
 import { useNavSystemBarColor } from '@/components/useNavSystemBarColor';
 import styles from '@/components/PageHeader.module.css';
 import { joinClassNames } from '@/lib/joinClassNames';
-import { APP_PATHS, isPathInSection } from '@/lib/appRoutes';
+import { APP_PATHS, isPathInSection } from '@/config/appRoutes';
 
 const NAV_ITEMS = [
   { label: 'Home', path: APP_PATHS.home, icon: <HomeIcon /> },

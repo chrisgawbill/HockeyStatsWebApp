@@ -12,9 +12,9 @@ import type { StatsDialogPlayer } from '@/features/favorite-players/types/favori
 import shared from '@/styles/shared.module.css';
 import styles from '@/features/teams/components/TeamPage.module.css';
 import { joinClassNames } from '@/lib/joinClassNames';
-import { DEFAULT_HEADSHOT_URL } from '@/lib/playerHeadshot';
-import { useLeague } from '@/lib/LeagueContext';
-import { formatPercentOneDecimal, STAT_DASH } from '@/lib/statFormat';
+import { DEFAULT_HEADSHOT_URL } from '@/domain/playerHeadshot';
+import { useLeague } from '@/hooks/LeagueContext';
+import { formatPercentOneDecimal, STAT_DASH } from '@/domain/statFormat';
 
 /**
  * Common leaderboard row shape for skaters and goalies. Goalies have no

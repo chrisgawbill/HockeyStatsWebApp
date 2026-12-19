@@ -7,13 +7,13 @@ import {
   useRef,
   useState,
 } from 'react';
-import { getTeamList } from '@/lib/teamListData';
+import { getTeamList } from '@/config/teamListData';
 import { GetTeamStatsById } from '@/features/teams/api/teamsApi';
 import { ConvertToListOfTeams } from '@/features/teams/utils/teamHelpers';
 import { Team } from '@/features/teams/types/team';
 import { useSeason } from '@/features/season/hooks/SeasonContext';
-import { useLeague } from '@/lib/LeagueContext';
-import { useRefreshOnStatsChange } from '@/lib/statsVersion';
+import { useLeague } from '@/hooks/LeagueContext';
+import { useRefreshOnStatsChange } from '@/hooks/statsVersion';
 
 interface ListOfTeamsData {
   listOfTeamsData: Team[];

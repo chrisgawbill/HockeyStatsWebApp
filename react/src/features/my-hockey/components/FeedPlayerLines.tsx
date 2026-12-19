@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
-import { getGamePagePath } from '@/lib/gamePath';
-import { isInProgressGameState } from '@/lib/gameStatus';
-import type { League } from '@/lib/league';
+import { getGamePagePath } from '@/domain/gamePath';
+import { isInProgressGameState } from '@/domain/gameStatus';
+import type { League } from '@/config/league';
 import type { FeedPlayerItem } from '@/features/my-hockey/types/myHockey';
 import {
   formatLatestGameLine,

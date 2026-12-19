@@ -1,4 +1,4 @@
-import type { InjuryIconKind } from '@/lib/injuryIcon';
+import type { InjuryIconKind } from '@/domain/injuryIcon';
 
 /** Stroke drawings on a 24px grid, in the style of the app's other icons. */
 const ICON_SHAPES: Record<InjuryIconKind, JSX.Element> = {

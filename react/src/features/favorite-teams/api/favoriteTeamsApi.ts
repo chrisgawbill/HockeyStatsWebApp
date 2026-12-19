@@ -4,14 +4,14 @@ import {
   readCategoryLabel,
   readFanTier,
   type FavoriteCategory,
-} from '@/lib/favoriteCategory';
+} from '@/domain/favoriteCategory';
 import type {
   FavoriteTeam,
   FavoriteTeamsSnapshot,
   TrimNotice,
 } from '@/features/favorite-teams/types/favoriteTeam';
 import { readTrimNotices } from '@/features/favorite-teams/utils/favoriteTeamLimit';
-import { withLeagueQuery, type League } from '@/lib/league';
+import { withLeagueQuery, type League } from '@/config/league';
 
 type FavoriteTeamDto = Omit<
   FavoriteTeam,

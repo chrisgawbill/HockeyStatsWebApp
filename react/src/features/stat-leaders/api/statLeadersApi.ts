@@ -1,5 +1,5 @@
 import { get } from '@/lib/apiClient';
-import { League, getLeagueQueryValue } from '@/lib/league';
+import { League, getLeagueQueryValue } from '@/config/league';
 
 export interface StatLeaderDto {
   id: number;

@@ -7,8 +7,8 @@ import {
   StatEntry,
   StatLeaderType,
 } from '@/features/stat-leaders/utils/statLeaderTypes';
-import { useRefreshOnStatsChange } from '@/lib/statsVersion';
-import { League } from '@/lib/league';
+import { useRefreshOnStatsChange } from '@/hooks/statsVersion';
+import { League } from '@/config/league';
 
 /**
  * Loads the stat-leader categories for one player type (skater or goalie),

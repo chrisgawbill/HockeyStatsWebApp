@@ -1,7 +1,7 @@
 import DismissibleNotice from '@/components/DismissibleNotice';
-import { getFavoriteTeamLimit } from '@/lib/favoriteTeamRules';
-import { LEAGUE_LABELS, type League } from '@/lib/league';
-import { getTeamList } from '@/lib/teamListData';
+import { getFavoriteTeamLimit } from '@/config/favoriteTeamRules';
+import { LEAGUE_LABELS, type League } from '@/config/league';
+import { getTeamList } from '@/config/teamListData';
 import { useFavoriteTeams } from '@/features/favorite-teams/hooks/FavoriteTeamsContext';
 import { describeTrimNotice } from '@/features/my-hockey/utils/trimNoticeText';
 

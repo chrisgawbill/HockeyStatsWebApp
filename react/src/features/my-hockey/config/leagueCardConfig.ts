@@ -1,10 +1,10 @@
-import type { League } from '@/lib/league';
-import { FAVORITE_TEAM_RULES } from '@/lib/favoriteTeamRules';
+import type { League } from '@/config/league';
+import { FAVORITE_TEAM_RULES } from '@/config/favoriteTeamRules';
 import {
   getTeamCardMode,
   type TeamCardMode,
   type TeamCardModeFacts,
-} from '@/lib/teamCardMode';
+} from '@/domain/teamCardMode';
 
 /** A card mode a league can switch on; null (the neutral card) always applies. */
 export type LeagueCardMode = Exclude<TeamCardMode, null>;
@@ -47,7 +47,7 @@ const NO_SECTIONS: LeagueCardSections = {
 
 /**
  * Every league's card. The team limit and primary come from the favorite
- * team rules (`lib/favoriteTeamRules.ts`). AHL and PWHL use the same card
+ * team rules (`config/favoriteTeamRules.ts`). AHL and PWHL use the same card
  * but are not switched on yet, and the NHL-only modes and sections stay off
  * for them.
  */

@@ -1,5 +1,5 @@
-import type { ClinchScenario } from '@/lib/clinchScenario';
-import { describeClinchScenario } from '@/lib/clinchScenarioText';
+import type { ClinchScenario } from '@/domain/clinchScenario';
+import { describeClinchScenario } from '@/domain/clinchScenarioText';
 import styles from '@/features/my-hockey/components/ClinchScenarioStrip.module.css';
 
 export interface ClinchScenarioStripProps {

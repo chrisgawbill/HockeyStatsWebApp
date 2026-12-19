@@ -7,7 +7,7 @@ import ErrorState from '@/components/ErrorState';
 import LoadingState from '@/components/LoadingState';
 import { ApiError } from '@/lib/apiClient';
 import { useAuth } from '@/lib/auth/AuthContext';
-import { getGamePagePath } from '@/lib/gamePath';
+import { getGamePagePath } from '@/domain/gamePath';
 import { fetchWeeklyReport } from '@/features/favorite-players/api/favoritePlayersApi';
 import { useFavoritePlayers } from '@/features/favorite-players/hooks/FavoritePlayersContext';
 import PlayerHeadshot from '@/features/favorite-players/components/PlayerHeadshot';

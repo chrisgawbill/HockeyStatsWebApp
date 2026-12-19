@@ -1,5 +1,5 @@
-import { formatPositionCode } from '@/lib/positionName';
-import { formatSavePct } from '@/lib/statFormat';
+import { formatPositionCode } from '@/domain/positionName';
+import { formatSavePct } from '@/domain/statFormat';
 import type {
   TeamProspect,
   ProspectSeason,

@@ -1,7 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { HashRouter, Routes, Route } from 'react-router-dom';
 import { ListOfGamesProvider } from '@/features/schedule/hooks/ScheduleContext';
-import { LeagueProvider } from '@/lib/LeagueContext';
+import { LeagueProvider } from '@/hooks/LeagueContext';
 import { SeasonProvider } from '@/features/season/hooks/SeasonContext';
 import { StandingsDataProvider } from '@/features/standings/hooks/StandingsContext';
 import { StatLeadersProvider } from '@/features/stat-leaders/hooks/StatLeadersContext';
@@ -14,7 +14,7 @@ import GamePreviewRedirect from '@/app/GamePreviewRedirect';
 import GameLeagueScope from '@/features/game-detail/components/GameLeagueScope';
 import RedirectGate from '@/app/RedirectGate';
 import AppHeaderSlots from '@/app/AppHeaderSlots';
-import { APP_PATHS } from '@/lib/appRoutes';
+import { APP_PATHS } from '@/config/appRoutes';
 
 /** Placeholder shown while a lazily loaded route downloads. */
 function RouteLoadingFallback() {

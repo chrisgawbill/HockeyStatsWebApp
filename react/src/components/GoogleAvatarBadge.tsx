@@ -8,7 +8,7 @@ import {
   type RefObject,
 } from 'react';
 import { Link } from 'react-router-dom';
-import { APP_PATHS } from '@/lib/appRoutes';
+import { APP_PATHS } from '@/config/appRoutes';
 import styles from '@/components/GoogleAvatarBadge.module.css';
 
 /**

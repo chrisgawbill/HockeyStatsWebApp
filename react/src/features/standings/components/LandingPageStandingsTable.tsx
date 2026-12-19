@@ -9,7 +9,7 @@ import {
   ClinchStatus,
   getClinchStatus,
 } from '@/features/standings/utils/clinchStatus';
-import { APP_PATHS } from '@/lib/appRoutes';
+import { APP_PATHS } from '@/config/appRoutes';
 
 type SortKey = 'PLACE' | 'TEAM' | 'RECORD' | 'POINTS' | 'POINTSPERCENTAGE';
 type SortState = { key: SortKey; direction: 'ascending' | 'descending' };

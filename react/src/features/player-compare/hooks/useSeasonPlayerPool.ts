@@ -7,7 +7,7 @@ import type {
   ComparePlayer,
   SeasonPlayerPool,
 } from '@/features/player-compare/types/playerCompare';
-import { useRefreshOnStatsChange } from '@/lib/statsVersion';
+import { useRefreshOnStatsChange } from '@/hooks/statsVersion';
 
 export type SeasonPlayerPoolLoad =
   | { status: 'loading' }

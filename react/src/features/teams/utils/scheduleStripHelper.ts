@@ -1,5 +1,5 @@
 import { ScheduledGame } from '@/features/schedule/types/scheduledGame';
-import { isCompletedGameState } from '@/lib/gameStatus';
+import { isCompletedGameState } from '@/domain/gameStatus';
 
 /** Games shown per page of the desktop schedule strip. */
 export const SCHEDULE_STRIP_PAGE_SIZE = 7;

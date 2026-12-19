@@ -3,9 +3,9 @@ import type {
   WeeklyReportTeam,
   WeeklyReportTeamGame,
 } from '@/features/favorite-players/types/favoritePlayers';
-import { readFanTier, sortByFanTier } from '@/lib/favoriteCategory';
+import { readFanTier, sortByFanTier } from '@/domain/favoriteCategory';
 import { parseLocalDate } from '@/lib/dateFormat';
-import { buildTeamForm, TeamForm } from '@/lib/teamForm';
+import { buildTeamForm, TeamForm } from '@/domain/teamForm';
 
 /** The report's favorite teams, Diehard first; none on reports that predate teams. */
 export function listReportTeams(

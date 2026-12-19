@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { DEFAULT_HEADSHOT_URL } from '@/lib/playerHeadshot';
+import { DEFAULT_HEADSHOT_URL } from '@/domain/playerHeadshot';
 import styles from '@/features/my-hockey/components/PlayerPhoto.module.css';
 
 /** A card row's player photo, or the NHL's default mug when it is missing or fails. */

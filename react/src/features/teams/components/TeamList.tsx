@@ -12,7 +12,7 @@ import {
 } from '@/features/teams/utils/teamListHelper';
 import LoadingState from '@/components/LoadingState';
 import ErrorState from '@/components/ErrorState';
-import { useLeague } from '@/lib/LeagueContext';
+import { useLeague } from '@/hooks/LeagueContext';
 import LeaguePagesNav from '@/components/LeaguePagesNav';
 
 /**

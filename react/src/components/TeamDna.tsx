@@ -4,7 +4,7 @@ import {
   TeamDnaRow,
   describeRow,
   ordinal,
-} from '@/lib/teamDna';
+} from '@/domain/teamDna';
 import styles from '@/components/TeamDna.module.css';
 import shared from '@/styles/shared.module.css';
 

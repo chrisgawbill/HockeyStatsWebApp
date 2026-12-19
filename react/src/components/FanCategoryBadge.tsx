@@ -1,7 +1,7 @@
 import {
   getCategoryBadgeText,
   type FavoriteCategory,
-} from '@/lib/favoriteCategory';
+} from '@/domain/favoriteCategory';
 import styles from '@/components/FanCategoryBadge.module.css';
 
 export interface FanCategoryBadgeProps {

@@ -1,6 +1,6 @@
 import React from 'react';
-import { getTeamPrimaryColor } from '@/lib/teamColor';
-import { useLeague } from '@/lib/LeagueContext';
+import { getTeamPrimaryColor } from '@/domain/teamColor';
+import { useLeague } from '@/hooks/LeagueContext';
 import shared from '@/styles/shared.module.css';
 import styles from '@/features/game-detail/components/GameDetailPage.module.css';
 import { joinClassNames } from '@/lib/joinClassNames';

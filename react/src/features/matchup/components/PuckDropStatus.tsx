@@ -1,9 +1,13 @@
 import { Link, useLocation } from 'react-router-dom';
 import { ScheduledGame } from '@/features/schedule/types/scheduledGame';
-import { useHasTimePassed } from '@/lib/useHasTimePassed';
+import { useHasTimePassed } from '@/hooks/useHasTimePassed';
 import { formatLocalTime } from '@/lib/dateFormat';
-import { MATCHUP_LEAGUE, getGamePagePath, isPreviewGame } from '@/lib/gamePath';
-import { isCompletedGameState } from '@/lib/gameStatus';
+import {
+  MATCHUP_LEAGUE,
+  getGamePagePath,
+  isPreviewGame,
+} from '@/domain/gamePath';
+import { isCompletedGameState } from '@/domain/gameStatus';
 import styles from '@/features/matchup/components/MatchupPage.module.css';
 
 /**

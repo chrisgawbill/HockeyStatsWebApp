@@ -11,13 +11,13 @@ import {
   getLocalPuckDropTime,
   getStateLabel,
 } from '@/features/game-detail/utils/gameDetailHelper';
-import { useTheme } from '@/lib/ThemeContext';
+import { useTheme } from '@/hooks/ThemeContext';
 import { useSeason } from '@/features/season/hooks/SeasonContext';
-import { getTeamPrimaryColor } from '@/lib/teamColor';
-import { useLeague } from '@/lib/LeagueContext';
+import { getTeamPrimaryColor } from '@/domain/teamColor';
+import { useLeague } from '@/hooks/LeagueContext';
 import styles from '@/features/game-detail/components/GameDetailPage.module.css';
 import { joinClassNames } from '@/lib/joinClassNames';
-import { APP_PATHS } from '@/lib/appRoutes';
+import { APP_PATHS } from '@/config/appRoutes';
 
 interface Props {
   boxscore: GameDetailBoxscore;

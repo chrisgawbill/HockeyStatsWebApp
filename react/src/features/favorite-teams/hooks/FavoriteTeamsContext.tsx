@@ -12,8 +12,8 @@ import { useAuth } from '@/lib/auth/AuthContext';
 import {
   DEFAULT_FAN_TIER,
   type FavoriteCategory,
-} from '@/lib/favoriteCategory';
-import type { League } from '@/lib/league';
+} from '@/domain/favoriteCategory';
+import type { League } from '@/config/league';
 import {
   addFavorite,
   clearPrimaryTeam,

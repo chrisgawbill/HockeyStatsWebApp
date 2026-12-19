@@ -12,8 +12,8 @@ reports provider), `useFavoriteTeams` (`app/ReportsProvider`,
 `app/AppHeaderSlots`, `my-hockey`), the `favoriteTeam` types (`my-hockey`),
 `FavoriteTeamButton` (`teams` `TeamHero`).
 
-**Uses:** shared `lib/` (`apiClient`, `auth`, `favoriteCategory`,
-`favoriteTeamRules`, `league`) and `components/FavoriteCategoryMenu`.
+**Uses:** shared `lib/` (`apiClient`, `auth`), `config/` (`favoriteTeamRules`,
+`league`), `domain/favoriteCategory` and `components/FavoriteCategoryMenu`.
 
 **Data:** `api/favoriteTeamsApi.ts`: `GET /api/favorites` (favorites and trim
 notices), `PUT`/`DELETE`/`PATCH /api/favorites/:triCode`,
@@ -47,7 +47,7 @@ per-team mute buttons get the favorites and `setTeamPushMuted` as props from
 ### Favorite team limit (HOME-HUB-05)
 
 Favorite teams are capped per league (API-HUB-01: 3 each,
-`lib/favoriteTeamRules.ts`, which the card config also reads). `lib/apiClient`
+`config/favoriteTeamRules.ts`, which the card config also reads). `lib/apiClient`
 keeps an error response's JSON `body` on `ApiError`; the API's 409
 `{ error: "favorite_team_limit", league, limit, message }` becomes
 `FavoriteTeamLimitError` (`types/favoriteTeam.ts`) through

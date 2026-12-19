@@ -9,6 +9,6 @@ panel, the clinch legend and the standings context.
 `StandingsTeam` (`draft-lottery`, `teams`); `utils/clinchStatus` (`my-hockey`).
 
 **Uses:** `schedule` (games context, for the playoff race; race math in
-`lib/playoffRace.ts`), `season`.
+`domain/playoffRace.ts`), `season`.
 
 **Data:** `api/standingsApi.ts` (`/standings`).

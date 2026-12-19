@@ -1,4 +1,4 @@
-import { useTheme } from '@/lib/ThemeContext';
+import { useTheme } from '@/hooks/ThemeContext';
 import styles from '@/components/PageHeader.module.css';
 
 /** Button that switches the site between the light and dark themes. */

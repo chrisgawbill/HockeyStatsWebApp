@@ -5,7 +5,7 @@ import {
   PlayoffRaceGame,
   PlayoffRaceStatus,
   PlayoffRaceTeam,
-} from '@/lib/playoffRace';
+} from '@/domain/playoffRace';
 
 interface PlayoffRacePanelProps {
   conference: string;

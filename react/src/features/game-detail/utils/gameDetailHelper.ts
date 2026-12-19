@@ -8,7 +8,7 @@ import {
   TeamTotalsViewModel,
 } from '@/features/game-detail/types/gameDetail';
 import { formatLocalTime, formatLongDate } from '@/lib/dateFormat';
-import { isCompletedGameState } from '@/lib/gameStatus';
+import { isCompletedGameState } from '@/domain/gameStatus';
 
 /**
  * Anti-corruption layer for the game-detail feature. All raw NHL property

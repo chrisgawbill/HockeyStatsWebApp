@@ -1,8 +1,8 @@
 import { StandingsTeam } from '@/features/standings/types/standingsTeam';
 import { Team } from '@/features/teams/types/team';
 import { TeamStats } from '@/features/teams/types/teamStats';
-import { getTeamList } from '@/lib/teamListData';
-import { League } from '@/lib/league';
+import { getTeamList } from '@/config/teamListData';
+import { League } from '@/config/league';
 
 export type TeamFilter = 'all' | 'playoff' | 'lottery';
 export type TeamSort = 'name' | 'points' | 'winPct' | 'goals' | 'draftOdds';

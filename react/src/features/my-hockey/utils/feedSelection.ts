@@ -1,4 +1,7 @@
-import { isCompletedGameState, isInProgressGameState } from '@/lib/gameStatus';
+import {
+  isCompletedGameState,
+  isInProgressGameState,
+} from '@/domain/gameStatus';
 import type { FavoritePlayer } from '@/features/favorite-players/types/favoritePlayers';
 import type {
   FeedGame,

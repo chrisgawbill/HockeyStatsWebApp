@@ -3,10 +3,10 @@ import { Link } from 'react-router-dom';
 import TeamFormPanel from '@/components/TeamFormPanel';
 import TeamLogo from '@/components/TeamLogo';
 import { joinClassNames } from '@/lib/joinClassNames';
-import { getGamePagePath } from '@/lib/gamePath';
-import type { League } from '@/lib/league';
-import { getTeamAccentColor } from '@/lib/teamColor';
-import { useTheme } from '@/lib/ThemeContext';
+import { getGamePagePath } from '@/domain/gamePath';
+import type { League } from '@/config/league';
+import { getTeamAccentColor } from '@/domain/teamColor';
+import { useTheme } from '@/hooks/ThemeContext';
 import type {
   WeeklyReportTeam,
   WeeklyReportTeamGame,

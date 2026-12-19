@@ -9,7 +9,7 @@ import {
 } from '@/features/game-detail/utils/gameDetailHelper';
 import { getGameStoryFacts } from '@/features/game-detail/utils/gameStoryHelper';
 import { Navigate, useLocation, useParams } from 'react-router-dom';
-import { getMatchupPreviewPath, isPreviewGame } from '@/lib/gamePath';
+import { getMatchupPreviewPath, isPreviewGame } from '@/domain/gamePath';
 import PageHeader from '@/components/PageHeader';
 import HeroScoreboard from '@/features/game-detail/components/HeroScoreboard';
 import PeriodGoalsBreakdownTable from '@/features/game-detail/components/PeriodScoresTable';
@@ -23,7 +23,7 @@ import LoadingState from '@/components/LoadingState';
 import ErrorState from '@/components/ErrorState';
 import GameStory from '@/features/game-detail/components/GameStory';
 import GameShots from '@/features/game-detail/components/GameShots';
-import { useLeague } from '@/lib/LeagueContext';
+import { useLeague } from '@/hooks/LeagueContext';
 
 /** Header plus page-width main wrapper shared by every state of the game page. */
 function GameDetailShell({ children }: { children: ReactNode }) {

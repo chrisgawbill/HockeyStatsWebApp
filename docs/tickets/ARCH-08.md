@@ -27,7 +27,7 @@ and moves the schedule over as the pattern the next three tickets copy.
 
 **Dependencies:** [ARCH-07](ARCH-07.md) (feature boundaries settled, so query modules land in their final homes).
 
-**Read:** `lib/apiClient.ts` (retry and timeout), `features/schedule/` (`ScheduleContext`, `scheduleApi`), `app/index.tsx`, `lib/statsVersion.ts`, `docs/code-conventions.md`.
+**Read:** `lib/apiClient.ts` (retry and timeout), `features/schedule/` (`ScheduleContext`, `scheduleApi`), `app/index.tsx`, `hooks/statsVersion.ts`, `docs/code-conventions.md`.
 
 **Product Owner checkpoint:** confirm the retry owner: Query retries reads (with the current backoff
 budget, about 70 seconds for the API to wake) and `apiClient` makes a single

@@ -12,7 +12,7 @@ import ScheduleTab from '@/features/teams/components/tabs/ScheduleTab';
 import TeamDna from '@/components/TeamDna';
 import TeamFormPanel from '@/components/TeamFormPanel';
 import TeamInjuriesSection from '@/features/teams/components/TeamInjuriesSection';
-import { getTeamList } from '@/lib/teamListData';
+import { getTeamList } from '@/config/teamListData';
 import {
   TeamOverview,
   TEAM_SECTIONS,
@@ -21,19 +21,19 @@ import { buildTeamOverview } from '@/features/teams/utils/teamPageHelper';
 import { useStandingsContext } from '@/features/standings/hooks/StandingsContext';
 import { useSeason } from '@/features/season/hooks/SeasonContext';
 import { getCurrentSeasonId } from '@/features/season/utils/seasonHelper';
-import { useLeague } from '@/lib/LeagueContext';
-import { useTheme } from '@/lib/ThemeContext';
-import { toDarkModeAccentColor } from '@/lib/teamColor';
+import { useLeague } from '@/hooks/LeagueContext';
+import { useTheme } from '@/hooks/ThemeContext';
+import { toDarkModeAccentColor } from '@/domain/teamColor';
 import styles from '@/features/teams/components/TeamPage.module.css';
 import { useListOfTeamsData } from '@/features/teams/hooks/ListOfTeamsContext';
 import { useListOfGames } from '@/features/schedule/hooks/ScheduleContext';
 import { useStickyOffsets } from '@/features/teams/hooks/useStickyOffsets';
 import { useTeamPageData } from '@/features/teams/hooks/useTeamPageData';
 import { useTeamSectionNav } from '@/features/teams/hooks/useTeamSectionNav';
-import { buildTeamForm } from '@/lib/teamForm';
-import { buildTeamDna } from '@/lib/teamDna';
+import { buildTeamForm } from '@/domain/teamForm';
+import { buildTeamDna } from '@/domain/teamDna';
 import { joinClassNames } from '@/lib/joinClassNames';
-import { APP_PATHS } from '@/lib/appRoutes';
+import { APP_PATHS } from '@/config/appRoutes';
 
 const FALLBACK_PRIMARY_COLOR = '#1B4F8A';
 

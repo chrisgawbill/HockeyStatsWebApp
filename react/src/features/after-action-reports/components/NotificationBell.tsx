@@ -5,8 +5,8 @@ import {
   AFTER_ACTION_REPORT_LEAGUE,
   type AfterActionReport,
 } from '@/features/after-action-reports/types/afterActionReport';
-import { getGamePagePath } from '@/lib/gamePath';
-import type { League } from '@/lib/league';
+import { getGamePagePath } from '@/domain/gamePath';
+import type { League } from '@/config/league';
 import {
   describeReport,
   formatReportDate,

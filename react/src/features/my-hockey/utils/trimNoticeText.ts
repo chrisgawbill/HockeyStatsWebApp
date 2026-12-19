@@ -1,5 +1,5 @@
 import type { TrimNotice } from '@/features/favorite-teams/types/favoriteTeam';
-import { LEAGUE_LABELS } from '@/lib/league';
+import { LEAGUE_LABELS } from '@/config/league';
 
 /** Joins names as "A", "A and B" or "A, B and C". */
 export function joinNames(names: string[]): string {

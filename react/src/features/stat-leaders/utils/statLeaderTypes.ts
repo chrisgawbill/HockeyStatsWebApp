@@ -3,7 +3,7 @@ import {
   GetGoalieStatLeaders,
   StatLeaderDto,
 } from '@/features/stat-leaders/api/statLeadersApi';
-import { League } from '@/lib/league';
+import { League } from '@/config/league';
 
 export const STAT_LEADER_TYPES = {
   SKATER: 'skater',

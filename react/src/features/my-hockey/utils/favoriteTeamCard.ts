@@ -3,12 +3,12 @@ import type {
   PlayoffOdds,
   TeamPlayoffOdds,
 } from '@/features/my-hockey/api/playoffOddsApi';
-import { sortByFanTier } from '@/lib/favoriteCategory';
+import { sortByFanTier } from '@/domain/favoriteCategory';
 import {
   describeSeriesScore,
   type PlayoffSeriesScore,
-} from '@/lib/playoffSeries';
-import type { TeamCardMode } from '@/lib/teamCardMode';
+} from '@/domain/playoffSeries';
+import type { TeamCardMode } from '@/domain/teamCardMode';
 import type { LeagueCardConfig } from '@/features/my-hockey/config/leagueCardConfig';
 import { getClinchStatus } from '@/features/standings/utils/clinchStatus';
 import {
@@ -19,7 +19,7 @@ import {
   buildClinchScenario,
   type ClinchRaceTeam,
   type ClinchScenario,
-} from '@/lib/clinchScenario';
+} from '@/domain/clinchScenario';
 
 function compareSince(first: FavoriteTeam, second: FavoriteTeam): number {
   return Date.parse(first.since) - Date.parse(second.since);

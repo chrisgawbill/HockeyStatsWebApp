@@ -1,4 +1,4 @@
-import type { League } from '@/lib/league';
+import type { League } from '@/config/league';
 
 /** The one league reports and their pushes cover (the API's NHL favorites). */
 export const AFTER_ACTION_REPORT_LEAGUE: League = 'nhl';

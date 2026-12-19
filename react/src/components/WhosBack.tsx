@@ -1,5 +1,5 @@
 import InjuryIcon from '@/components/InjuryIcon';
-import type { InjuryIconKind } from '@/lib/injuryIcon';
+import type { InjuryIconKind } from '@/domain/injuryIcon';
 import styles from '@/components/WhosBack.module.css';
 
 /** One injured player, already worded by the caller. */

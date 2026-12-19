@@ -33,8 +33,8 @@ import {
 import { ScheduleResponseDto } from '@/features/schedule/api/scheduleApi';
 import { ScheduledGame } from '@/features/schedule/types/scheduledGame';
 import { ConvertContractsToGames } from '@/features/schedule/utils/scheduleHelper';
-import { useRefreshOnStatsChange } from '@/lib/statsVersion';
-import { League } from '@/lib/league';
+import { useRefreshOnStatsChange } from '@/hooks/statsVersion';
+import { League } from '@/config/league';
 
 interface FetchSeasonDataOptions {
   /** Background refresh: keeps the shown data and error state if it fails. */

@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import TeamLogo from '@/components/TeamLogo';
-import { getMatchupPath } from '@/lib/gamePath';
-import { localTeamList } from '@/lib/teamListData';
+import { getMatchupPath } from '@/domain/gamePath';
+import { localTeamList } from '@/config/teamListData';
 import type { TeamPlayoffOdds } from '@/features/my-hockey/api/playoffOddsApi';
 import {
   describeOddsUpdate,

@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom';
-import type { PageLink } from '@/lib/appRoutes';
+import type { PageLink } from '@/config/appRoutes';
 import styles from '@/components/PillNav.module.css';
 
 export interface PillNavProps {

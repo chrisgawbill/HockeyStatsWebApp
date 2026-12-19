@@ -1,7 +1,7 @@
 import CardSection from '@/features/my-hockey/components/CardSection';
 import UpNextRow from '@/features/my-hockey/components/UpNextRow';
 import type { FeedGame, FeedTeam } from '@/features/my-hockey/types/myHockey';
-import type { League } from '@/lib/league';
+import type { League } from '@/config/league';
 import feedStyles from '@/features/my-hockey/components/MyHockey.module.css';
 import styles from '@/features/my-hockey/components/FavoriteTeamNextGame.module.css';
 

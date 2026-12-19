@@ -1,7 +1,7 @@
 import { ScheduledGame } from '@/features/schedule/types/scheduledGame';
-import { useTheme } from '@/lib/ThemeContext';
+import { useTheme } from '@/hooks/ThemeContext';
 import { formatLocalTime } from '@/lib/dateFormat';
-import { isInProgressGameState } from '@/lib/gameStatus';
+import { isInProgressGameState } from '@/domain/gameStatus';
 import {
   hasScore,
   getGameStatusLabel,

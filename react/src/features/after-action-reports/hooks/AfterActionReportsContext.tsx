@@ -19,7 +19,7 @@ import {
   AFTER_ACTION_REPORT_LEAGUE,
   type AfterActionReport,
 } from '@/features/after-action-reports/types/afterActionReport';
-import { getGamePagePath } from '@/lib/gamePath';
+import { getGamePagePath } from '@/domain/gamePath';
 import {
   usePushNotifications,
   type PushNotificationsState,

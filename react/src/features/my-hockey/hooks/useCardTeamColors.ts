@@ -1,8 +1,8 @@
 import { useMemo } from 'react';
-import type { League } from '@/lib/league';
-import { getTeamList, type ClubListEntry } from '@/lib/teamListData';
-import { buildTeamScheme, type TeamScheme } from '@/lib/teamScheme';
-import { useTheme } from '@/lib/ThemeContext';
+import type { League } from '@/config/league';
+import { getTeamList, type ClubListEntry } from '@/config/teamListData';
+import { buildTeamScheme, type TeamScheme } from '@/domain/teamScheme';
+import { useTheme } from '@/hooks/ThemeContext';
 
 /** A favorite team as its card draws it: its club entry and colors. */
 export interface CardTeamColors {

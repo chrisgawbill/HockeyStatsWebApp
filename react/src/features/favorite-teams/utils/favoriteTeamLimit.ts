@@ -1,5 +1,5 @@
-import { getFavoriteTeamLimit } from '@/lib/favoriteTeamRules';
-import { LEAGUE_LABELS, parseLeague, type League } from '@/lib/league';
+import { getFavoriteTeamLimit } from '@/config/favoriteTeamRules';
+import { LEAGUE_LABELS, parseLeague, type League } from '@/config/league';
 import type {
   FavoriteTeamLimit,
   TrimNotice,

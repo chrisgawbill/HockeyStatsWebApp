@@ -1,6 +1,6 @@
 import styles from '@/components/QuickLinks.module.css';
 import { Link } from 'react-router-dom';
-import { APP_PATHS } from '@/lib/appRoutes';
+import { APP_PATHS } from '@/config/appRoutes';
 
 /** Home-page shortcut buttons to the main sections. */
 export default function QuickLinks() {

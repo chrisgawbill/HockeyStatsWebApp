@@ -10,8 +10,8 @@ import {
   formatSeasonLabel,
   getRecentSeasonIds,
 } from '@/features/season/utils/seasonHelper';
-import { useLeague } from '@/lib/LeagueContext';
-import { useLandOnHashSection } from '@/lib/useLandOnHashSection';
+import { useLeague } from '@/hooks/LeagueContext';
+import { useLandOnHashSection } from '@/hooks/useLandOnHashSection';
 import styles from '@/app/LeaguesPage.module.css';
 
 /** How many recent seasons the season picker offers. */

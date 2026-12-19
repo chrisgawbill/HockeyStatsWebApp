@@ -1,6 +1,6 @@
 import { StandingsTeamDto } from '@/features/standings/api/standingsApi';
 import { StandingsTeam } from '@/features/standings/types/standingsTeam';
-import { PlayoffRaceGame } from '@/lib/playoffRace';
+import { PlayoffRaceGame } from '@/domain/playoffRace';
 
 export const standingsTeam: StandingsTeamDto = {
   teamId: '7',

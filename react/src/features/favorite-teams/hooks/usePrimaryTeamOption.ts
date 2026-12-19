@@ -1,5 +1,5 @@
 import type { PrimaryTeamOption } from '@/components/FavoriteCategoryMenu';
-import { allowsPrimaryTeam } from '@/lib/favoriteTeamRules';
+import { allowsPrimaryTeam } from '@/config/favoriteTeamRules';
 import { useFavoriteTeams } from '@/features/favorite-teams/hooks/FavoriteTeamsContext';
 import type { FavoriteTeam } from '@/features/favorite-teams/types/favoriteTeam';
 
