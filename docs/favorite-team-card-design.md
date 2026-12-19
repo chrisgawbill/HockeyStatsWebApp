@@ -2,8 +2,8 @@
 
 Intended behavior for the favorite-team card at the top of the home page. The
 tickets listed at the end own scope, state and evidence; this document owns
-what the card should do. Current behavior lives in
-[architecture](architecture.md) once each ticket ships.
+what the card should do. Current behavior lives in the
+[my-hockey README](../react/src/features/my-hockey/README.md) once each ticket ships.
 
 **Status:** IDEA. Requested by the Product Owner 2026-12-12; open questions
 decided 2026-12-12 in three rounds (see

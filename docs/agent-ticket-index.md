@@ -8,6 +8,8 @@ Follow the [development workflow](agent-development.md) for the shared delivery
 contract. New tickets use the [ticket template](tickets/TEMPLATE.md).
 Opening Night 2.0 direction lives in [the design](opening-night-2-design.md).
 The favorite team card lives in [its design](favorite-team-card-design.md).
+Shipped behavior lives in each feature's README; the
+[rules page](architecture.md) says where new facts go.
 
 Historical closure decisions are preserved. DONE is not evidence that a pending
 check ran; consult each ticket's recorded checks and release follow-ups.

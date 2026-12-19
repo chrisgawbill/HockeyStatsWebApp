@@ -8,7 +8,8 @@ Delivery rules: [development workflow](../agent-development.md).
 
 **Dependencies:** Ticket IDs, owning repository, and required release ordering.
 
-**Read:** Minimum source files and linked design/architecture headings.
+**Read:** The [rules page](../architecture.md), the README of each feature
+touched, minimum source files, and linked design headings.
 
 **Product Owner checkpoint:** Unresolved product choices requiring a decision
 before affected work, plus required experiential review. Use “none” when settled.
@@ -23,6 +24,9 @@ before affected work, plus required experiential review. Use “none” when set
 
 **Verify:** Ticket-specific checks and browser criteria. Standard checks are in
 the workflow; do not copy them here.
+
+**Docs updated:** Feature READMEs changed, new [decision](../decisions/README.md)
+files, and any rules page change (Product Owner approved).
 
 **Evidence:** Tested commit; PASS / FAIL / NOT RUN for required checks; artifact
 links where available. Record Product Owner acceptance separately with its date.
