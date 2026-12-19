@@ -7,7 +7,7 @@ limit), the After Action Report inbox and bell, browser alerts, and phone push
 **Routes:** none of its own; opening a report goes to `/game/:gameId`.
 
 **Used by other code:** `AfterActionReportsContext` and the `afterActionReport`
-types (`app/`, `my-hockey`), `NotificationBell` (`components/AccountCorner`),
+types (`app/`, `my-hockey`), `NotificationBell` (`app/AppHeaderSlots`, the header's notifications slot),
 `FavoriteTeamButton` (`teams` `TeamHero`), `utils/pushNotifications` (`app/`).
 
 **Uses:** `favorite-players` (its context, API, types and weekly report format,

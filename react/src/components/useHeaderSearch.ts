@@ -1,7 +1,6 @@
 import { KeyboardEvent, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 
-import { useListOfGames } from '@/features/schedule/hooks/ScheduleContext';
 import { isCompletedGameState } from '@/lib/gameStatus';
 import { getTeamList } from '@/lib/teamListData';
 import { getGamePagePath } from '@/lib/gamePath';
@@ -17,6 +16,15 @@ export type SearchResult =
   | { type: 'team'; id: string; label: string; triCode: string }
   | { type: 'game'; id: string; label: string; gameId: number };
 
+/** The game fields the search index reads; the schedule's games satisfy it. */
+export interface HeaderSearchGame {
+  gameId: number;
+  gameState: string;
+  awayTeam: string;
+  homeTeam: string;
+  dayOfWeek: string;
+}
+
 const MAX_SEARCH_RESULTS = 8;
 
 /** Strips the query string from a route so it can be compared to a nav path. */
@@ -25,8 +33,8 @@ export function normalizeNavPath(path: string): string {
 }
 
 /**
- * Global header search over the shown league's teams and the loaded season's
- * completed games.
+ * Global header search over the shown league's teams and the completed games
+ * in `games` (the loaded season's, passed in by the header).
  * The index is rebuilt only when the game list changes; searching itself is a
  * cheap `includes()` filter over it, so no debouncing is needed.
  *
@@ -34,10 +42,9 @@ export function normalizeNavPath(path: string): string {
  * mobile overlay, the matching `results`, `goToResult` to navigate to one, and
  * `handleKeyDown` for the desktop input's arrow/Enter/Escape handling.
  */
-export function useHeaderSearch() {
+export function useHeaderSearch(games?: readonly HeaderSearchGame[]) {
   const location = useLocation();
   const navigate = useNavigate();
-  const { listOfGamesData } = useListOfGames();
   const { league } = useLeague();
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(-1);
@@ -52,7 +59,7 @@ export function useHeaderSearch() {
       triCode: team.triCode,
     }));
 
-    const gameResults: SearchResult[] = (listOfGamesData ?? [])
+    const gameResults: SearchResult[] = (games ?? [])
       .filter((game) => isCompletedGameState(game.gameState))
       .map((game) => ({
         type: 'game',
@@ -62,7 +69,7 @@ export function useHeaderSearch() {
       }));
 
     return [...teamResults, ...gameResults];
-  }, [listOfGamesData, league]);
+  }, [games, league]);
 
   const results = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();

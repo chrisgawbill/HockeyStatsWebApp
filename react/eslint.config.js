@@ -15,6 +15,16 @@ const SHARED = ['components', 'lib', 'styles', 'hooks', 'config', 'domain'].map(
   (folder) => `${SRC}/${folder}`,
 );
 
+/**
+ * The only shared files allowed to import features: the PWHL mock fakes the
+ * features' API DTOs, and its test checks it against them. The Product Owner
+ * left it as is (gap 8, 2026-12-19; ticket ARCH-03).
+ */
+const SHARED_FEATURE_IMPORT_ALLOWED = [
+  `${SRC}/lib/pwhlMock.ts`,
+  `${SRC}/lib/pwhlMock.test.ts`,
+];
+
 /** Every folder under src/features, read when the config loads. */
 function listFeatures() {
   const featuresDir = fileURLToPath(new URL(FEATURES, import.meta.url));
@@ -34,7 +44,8 @@ function featureZone(feature) {
   };
 }
 
-function importZones(features) {
+/** Zones every file follows: features stay apart and never import app/. */
+function featureZones(features) {
   return [
     ...features.map(featureZone),
     {
@@ -43,14 +54,25 @@ function importZones(features) {
       message:
         'Features never import app/ (docs/architecture.md#import-rules).',
     },
-    {
-      target: SHARED,
-      from: [FEATURES, APP],
-      message:
-        'Shared code imports no feature and nothing from app/ (docs/architecture.md#import-rules).',
-    },
   ];
 }
+
+const SHARED_ZONE = {
+  target: SHARED,
+  from: [FEATURES, APP],
+  message:
+    'Shared code imports no feature and nothing from app/ (docs/architecture.md#import-rules).',
+};
+
+/** The import rule over the given zones, as a warning. */
+function restrictedPaths(zones) {
+  return [
+    'warn',
+    { basePath: fileURLToPath(new URL('.', import.meta.url)), zones },
+  ];
+}
+
+const FEATURE_ZONES = featureZones(listFeatures());
 
 export default [
   {
@@ -69,13 +91,20 @@ export default [
     },
     linterOptions: { reportUnusedDisableDirectives: 'off' },
     rules: {
-      'import/no-restricted-paths': [
-        'warn',
-        {
-          basePath: fileURLToPath(new URL('.', import.meta.url)),
-          zones: importZones(listFeatures()),
-        },
-      ],
+      'import/no-restricted-paths': restrictedPaths([
+        ...FEATURE_ZONES,
+        SHARED_ZONE,
+      ]),
+    },
+  },
+  {
+    files: SHARED_FEATURE_IMPORT_ALLOWED,
+    rules: {
+      // Allowed to import features only: app/ stays off limits.
+      'import/no-restricted-paths': restrictedPaths([
+        ...FEATURE_ZONES,
+        { ...SHARED_ZONE, from: APP },
+      ]),
     },
   },
 ];

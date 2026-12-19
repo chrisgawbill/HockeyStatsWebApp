@@ -5,9 +5,17 @@ import SeasonSelector from '@/components/SeasonSelector';
 import LeaguePagesNav from '@/components/LeaguePagesNav';
 import LeagueStatLeaders from '@/features/stat-leaders/components/LeagueStatLeaders';
 import DraftLotteryBoard from '@/app/DraftLotteryBoard';
+import { useSeason } from '@/features/season/hooks/SeasonContext';
+import {
+  formatSeasonLabel,
+  getRecentSeasonIds,
+} from '@/features/season/utils/seasonHelper';
 import { useLeague } from '@/lib/LeagueContext';
 import { useLandOnHashSection } from '@/lib/useLandOnHashSection';
 import styles from '@/app/LeaguesPage.module.css';
+
+/** How many recent seasons the season picker offers. */
+const RECENT_SEASON_COUNT = 10;
 
 /**
  * Leagues route (`/leagues`, HOME-HUB-02): league-wide content in one place.
@@ -19,6 +27,7 @@ import styles from '@/app/LeaguesPage.module.css';
  */
 export default function LeaguesPage() {
   const { league } = useLeague();
+  const { season, setSeason } = useSeason();
   useLandOnHashSection();
 
   return (
@@ -31,7 +40,13 @@ export default function LeaguesPage() {
           <div className={styles.control}>
             <LeagueToggle className={styles.control} />
           </div>
-          <SeasonSelector className={styles.control} />
+          <SeasonSelector
+            season={season}
+            seasonIds={getRecentSeasonIds(RECENT_SEASON_COUNT)}
+            onChange={setSeason}
+            formatLabel={formatSeasonLabel}
+            className={styles.control}
+          />
         </div>
         <section
           className={`ds-enter ${styles.sections}`}

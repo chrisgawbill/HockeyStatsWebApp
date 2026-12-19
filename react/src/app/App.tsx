@@ -13,6 +13,7 @@ import ErrorState from '@/components/ErrorState';
 import GamePreviewRedirect from '@/app/GamePreviewRedirect';
 import GameLeagueScope from '@/features/game-detail/components/GameLeagueScope';
 import RedirectGate from '@/app/RedirectGate';
+import AppHeaderSlots from '@/app/AppHeaderSlots';
 import { APP_PATHS } from '@/lib/appRoutes';
 
 /** Placeholder shown while a lazily loaded route downloads. */
@@ -60,7 +61,8 @@ const BoardGamePage = lazy(
  * and season. The nesting is deliberate: LeagueProvider and SeasonProvider read
  * `?league=` and `?season=` so they must sit inside HashRouter, and the
  * data providers (standings, schedule, skater/goalie leaders, team list) nest
- * inside them so they re-fetch when the league or season changes. RedirectGate
+ * inside them so they re-fetch when the league or season changes. AppHeaderSlots
+ * hands the header its feature pieces (bell, search games). RedirectGate
  * sends old addresses on before any of them mounts. Routing-agnostic providers live higher up in index.tsx.
  */
 export default function App() {
@@ -72,79 +74,81 @@ export default function App() {
           <SeasonProvider>
             <StandingsDataProvider>
               <ListOfGamesProvider>
-                <StatLeadersProvider>
-                  <ListOfTeamsDataProvider>
-                    <Suspense fallback={<RouteLoadingFallback />}>
-                      <ErrorBoundary
-                        fallbackRender={({ error, resetErrorBoundary }) => (
-                          <div className="ds-page-shell">
-                            <ErrorState
-                              fullPage
-                              title="Something went wrong"
-                              message={getErrorMessage(error)}
-                              onRetry={resetErrorBoundary}
+                <AppHeaderSlots>
+                  <StatLeadersProvider>
+                    <ListOfTeamsDataProvider>
+                      <Suspense fallback={<RouteLoadingFallback />}>
+                        <ErrorBoundary
+                          fallbackRender={({ error, resetErrorBoundary }) => (
+                            <div className="ds-page-shell">
+                              <ErrorState
+                                fullPage
+                                title="Something went wrong"
+                                message={getErrorMessage(error)}
+                                onRetry={resetErrorBoundary}
+                              />
+                            </div>
+                          )}
+                        >
+                          <Routes>
+                            <Route
+                              path={APP_PATHS.home}
+                              element={<MyHockeyPage />}
                             />
-                          </div>
-                        )}
-                      >
-                        <Routes>
-                          <Route
-                            path={APP_PATHS.home}
-                            element={<MyHockeyPage />}
-                          />
-                          <Route
-                            path={APP_PATHS.leagues}
-                            element={<LeaguesPage />}
-                          />
-                          <Route
-                            path={APP_PATHS.schedule}
-                            element={<SchedulePage />}
-                          />
-                          <Route
-                            path={APP_PATHS.standings}
-                            element={<StandingsPage />}
-                          />
-                          <Route
-                            path={APP_PATHS.teamList}
-                            element={<TeamList />}
-                          />
-                          <Route path="team/:teamId" element={<TeamPage />} />
-                          <Route
-                            path="game/:gameId"
-                            element={
-                              <GamePreviewRedirect>
-                                <GameLeagueScope>
-                                  <GameDetailPage />
-                                </GameLeagueScope>
-                              </GamePreviewRedirect>
-                            }
-                          />
-                          <Route path="matchup" element={<MatchupPage />} />
-                          <Route
-                            path="compare"
-                            element={<PlayerComparePage />}
-                          />
-                          <Route
-                            path="diagnostics"
-                            element={<DiagnosticsPage />}
-                          />
-                          <Route
-                            path="board-game"
-                            element={<BoardGamePage />}
-                          />
-                          <Route
-                            path="weekly-report"
-                            element={<WeeklyReportPage />}
-                          />
-                          <Route
-                            path="weekly-report/:weekStart"
-                            element={<WeeklyReportPage />}
-                          />
-                        </Routes>
-                      </ErrorBoundary>
-                    </Suspense>
-                  </ListOfTeamsDataProvider>
-                </StatLeadersProvider>
+                            <Route
+                              path={APP_PATHS.leagues}
+                              element={<LeaguesPage />}
+                            />
+                            <Route
+                              path={APP_PATHS.schedule}
+                              element={<SchedulePage />}
+                            />
+                            <Route
+                              path={APP_PATHS.standings}
+                              element={<StandingsPage />}
+                            />
+                            <Route
+                              path={APP_PATHS.teamList}
+                              element={<TeamList />}
+                            />
+                            <Route path="team/:teamId" element={<TeamPage />} />
+                            <Route
+                              path="game/:gameId"
+                              element={
+                                <GamePreviewRedirect>
+                                  <GameLeagueScope>
+                                    <GameDetailPage />
+                                  </GameLeagueScope>
+                                </GamePreviewRedirect>
+                              }
+                            />
+                            <Route path="matchup" element={<MatchupPage />} />
+                            <Route
+                              path="compare"
+                              element={<PlayerComparePage />}
+                            />
+                            <Route
+                              path="diagnostics"
+                              element={<DiagnosticsPage />}
+                            />
+                            <Route
+                              path="board-game"
+                              element={<BoardGamePage />}
+                            />
+                            <Route
+                              path="weekly-report"
+                              element={<WeeklyReportPage />}
+                            />
+                            <Route
+                              path="weekly-report/:weekStart"
+                              element={<WeeklyReportPage />}
+                            />
+                          </Routes>
+                        </ErrorBoundary>
+                      </Suspense>
+                    </ListOfTeamsDataProvider>
+                  </StatLeadersProvider>
+                </AppHeaderSlots>
               </ListOfGamesProvider>
             </StandingsDataProvider>
           </SeasonProvider>
