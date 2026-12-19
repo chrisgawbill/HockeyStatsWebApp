@@ -1,4 +1,4 @@
-import { StandingsTeam } from '@/features/standings/types/standingsTeam';
+import { StandingsTeam } from '@/domain/standingsTeam';
 import {
   GoalieStatLine,
   GoalieSummaryContract,

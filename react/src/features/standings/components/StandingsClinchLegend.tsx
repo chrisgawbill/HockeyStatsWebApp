@@ -1,7 +1,4 @@
-import {
-  CLINCH_STATUS_META,
-  ClinchStatus,
-} from '@/features/standings/utils/clinchStatus';
+import { CLINCH_STATUS_META, ClinchStatus } from '@/domain/clinchStatus';
 import { joinClassNames } from '@/lib/joinClassNames';
 import { useLeague } from '@/hooks/LeagueContext';
 import styles from '@/features/standings/components/LandingPageStandings.module.css';

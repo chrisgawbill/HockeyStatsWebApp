@@ -1,8 +1,8 @@
+import { PlayerStatsDialogSlot } from '@/components/PlayerSlots';
 import React, { useState } from 'react';
 import { LandingThreeStar } from '@/features/game-detail/types/gameDetail';
 import { getTeamPrimaryColor } from '@/domain/teamColor';
-import PlayerHeadshot from '@/features/favorite-players/components/PlayerHeadshot';
-import FavoritePlayerStatsDialog from '@/features/favorite-players/components/FavoritePlayerStatsDialog';
+import PlayerHeadshot from '@/components/PlayerHeadshot';
 import { useLeague } from '@/hooks/LeagueContext';
 import shared from '@/styles/shared.module.css';
 import styles from '@/features/game-detail/components/GameDetailPage.module.css';
@@ -76,7 +76,7 @@ function ThreeStars({ stars }: ThreeStarsProps) {
         ))}
       </div>
       {selectedStar && (
-        <FavoritePlayerStatsDialog
+        <PlayerStatsDialogSlot
           player={{
             league,
             playerId: selectedStar.playerId,

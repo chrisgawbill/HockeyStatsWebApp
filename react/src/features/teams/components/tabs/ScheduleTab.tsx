@@ -1,5 +1,5 @@
 import ScheduleStrip from '@/features/teams/components/ScheduleStrip';
-import { ScheduledGame } from '@/features/schedule/types/scheduledGame';
+import { ScheduledGame } from '@/domain/scheduledGame';
 
 interface Props {
   games: ScheduledGame[];

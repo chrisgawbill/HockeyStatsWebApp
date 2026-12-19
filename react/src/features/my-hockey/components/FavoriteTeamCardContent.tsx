@@ -2,8 +2,8 @@ import { findGameOne } from '@/domain/gameOneCountdown';
 import { isRegularSeasonGameId } from '@/domain/nhlGameId';
 import { hasStartedPlayoffs } from '@/domain/playoffSeries';
 import { hasPlayoffGames } from '@/domain/teamOffSeason';
-import type { FavoriteTeam } from '@/features/favorite-teams/types/favoriteTeam';
-import { getClinchStatus } from '@/features/standings/utils/clinchStatus';
+import type { FavoriteTeam } from '@/domain/favoriteTeam';
+import { getClinchStatus } from '@/domain/clinchStatus';
 import type { PlayoffOdds } from '@/features/my-hockey/api/playoffOddsApi';
 import {
   findLeagueCardMode,
@@ -27,7 +27,7 @@ import FavoriteTeamNextGame from '@/features/my-hockey/components/FavoriteTeamNe
 import PlayoffModeBody from '@/features/my-hockey/components/PlayoffModeBody';
 import PlayoffSeriesBody from '@/features/my-hockey/components/PlayoffSeriesBody';
 import TankingModeBody from '@/features/my-hockey/components/TankingModeBody';
-import TeamInjuries from '@/features/my-hockey/components/TeamInjuries';
+import { useMyHockeySlots } from '@/features/my-hockey/hooks/MyHockeySlots';
 
 /** A team's standings row; `id` is the team's tri-code. */
 interface StandingsRow {
@@ -100,6 +100,7 @@ export default function FavoriteTeamCardContent({
   playoffOdds,
   lotterySpot,
 }: FavoriteTeamCardContentProps) {
+  const { renderTeamInjuries } = useMyHockeySlots();
   const teamOdds = findTeamOddsEntry(playoffOdds, team.triCode);
   const mode = findLeagueCardMode(config, {
     playoffOdds: teamOdds?.playoffOdds ?? null,
@@ -168,7 +169,7 @@ export default function FavoriteTeamCardContent({
           now={new Date(loadedAt)}
         />
       )}
-      <TeamInjuries triCode={team.triCode} />
+      {renderTeamInjuries?.(team.triCode)}
       {/* In series mode the series shows its own next game. */}
       {!series && (
         <FavoriteTeamNextGame

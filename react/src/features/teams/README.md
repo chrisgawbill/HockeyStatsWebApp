@@ -5,13 +5,15 @@ lines, player stats dialog, injuries) and the league team list context.
 
 **Routes:** `/leagues/teams` (`/teamList` redirects there), `/team/:teamId`.
 
-**Used by other code:** `ListOfTeamsContext` (`app/`, `matchup`);
-`PlayerStatsDialog`, `api/teamsApi` and player-stats helpers (`favorite-players`).
+**Used by other code:** `ListOfTeamsContext` (`app/`; `matchup` as a named
+exception); `TeamPage` (`app/TeamRoute`, which passes the follow star);
+`PlayerSeasonStatsDialog` (`app/AppPlayerSlots`, the stats dialog slot);
+`hooks/useInjuryRows` (`app/MyHockeyRoute`, home's card injuries).
 
-**Uses:** `schedule` (games, API, model, helpers), `standings` (context,
-`StandingsTeam`), `favorite-players` (headshot, stats dialog),
-`favorite-teams` (`FavoriteTeamButton`), `my-hockey` (`useInjuryRows`),
-`season`.
+**Uses:** `schedule` and `standings` context files (named exceptions); shared
+`domain/scheduledGame`, `domain/scheduleContract`, `domain/standingsTeam`,
+`components/PlayerHeadshot` and `components/PlayerStatsDialog`; the follow star
+from `app/`.
 
 **Data:** `api/teamsApi.ts` (`/team/:teamId`, `/team/roster/:triCode`,
 `/team/lines/:triCode`, `/team/schedule/:triCode`, player summaries, Corsi

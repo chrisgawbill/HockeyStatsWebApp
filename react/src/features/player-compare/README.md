@@ -7,7 +7,8 @@
 
 **Used by other code:** `PlayerComparePage` (`app/App.tsx` route only).
 
-**Uses:** `favorite-players` (`PlayerHeadshot`, `playerCardFormat`), `season`.
+**Uses:** no other feature; `components/PlayerHeadshot`,
+`domain/playerCardFormat`.
 
 **Data:** `api/playerCompareApi.ts` (`/player/skater/summary`,
 `/player/goalie/summary`).

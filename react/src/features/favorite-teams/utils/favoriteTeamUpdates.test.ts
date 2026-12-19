@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { FavoriteTeam } from '@/features/favorite-teams/types/favoriteTeam';
+import type { FavoriteTeam } from '@/domain/favoriteTeam';
 import {
   saveFavoritesWithRollback,
   supportsPrimaryTeam,

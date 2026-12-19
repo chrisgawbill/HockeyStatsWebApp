@@ -4,7 +4,7 @@ import { describeTimeUntil } from '@/domain/gameOneCountdown';
 import { isCompletedGameState } from '@/domain/gameStatus';
 import { useHasTimePassed } from '@/hooks/useHasTimePassed';
 import { useMinuteClock } from '@/hooks/useMinuteClock';
-import type { ClinchStatus } from '@/features/standings/utils/clinchStatus';
+import type { ClinchStatus } from '@/domain/clinchStatus';
 import {
   formatGameDay,
   formatStartTime,

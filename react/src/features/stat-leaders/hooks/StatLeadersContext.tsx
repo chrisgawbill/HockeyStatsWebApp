@@ -2,7 +2,7 @@ import { createContext, ReactNode, useContext } from 'react';
 import { TopStatLeader } from '@/features/stat-leaders/types/topStatLeader';
 import { useStatLeaders } from '@/features/stat-leaders/hooks/useStatLeaders';
 import { STAT_LEADER_TYPES } from '@/features/stat-leaders/utils/statLeaderTypes';
-import { useSeason } from '@/features/season/hooks/SeasonContext';
+import { useSeason } from '@/hooks/SeasonContext';
 import { useLeague } from '@/hooks/LeagueContext';
 
 interface SkaterLeaderContextValue {

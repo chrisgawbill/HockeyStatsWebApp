@@ -4,17 +4,17 @@ import InvitePanel, { type InvitePanelProps } from '@/components/InvitePanel';
 import LoadingState from '@/components/LoadingState';
 import { APP_PATHS } from '@/config/appRoutes';
 import { useAuth } from '@/lib/auth/AuthContext';
-import { CurrentSeasonScope } from '@/features/season/hooks/SeasonContext';
+import { CurrentSeasonScope } from '@/hooks/SeasonContext';
 import { useAfterActionReports } from '@/features/after-action-reports/hooks/AfterActionReportsContext';
 import { useFavoriteTeams } from '@/features/favorite-teams/hooks/FavoriteTeamsContext';
 import { useFavoritePlayers } from '@/features/favorite-players/hooks/FavoritePlayersContext';
-import FavoritePlayersRow from '@/features/favorite-players/components/FavoritePlayersRow';
-import type { FavoritePlayer } from '@/features/favorite-players/types/favoritePlayers';
+import type { FavoritePlayer } from '@/domain/favoritePlayer';
 import {
   FEED_LEAGUE,
   useFeedFavorites,
 } from '@/features/my-hockey/hooks/useFeedFavorites';
 import { useMyHockeyData } from '@/features/my-hockey/hooks/useMyHockeyData';
+import { useMyHockeySlots } from '@/features/my-hockey/hooks/MyHockeySlots';
 import { buildMyHockeyFeed } from '@/features/my-hockey/utils/feedSelection';
 import {
   chooseHomeContent,
@@ -109,6 +109,7 @@ function useHomeContent(): HomeContent {
  * loaded, then the NHL teams' Up next and Last results.
  */
 function HomeFavorites() {
+  const { renderFavoritePlayersRow } = useMyHockeySlots();
   const { teams, players } = useFeedFavorites();
   const dataLoad = useMyHockeyData(
     teams.length > 0 || players.length > 0,
@@ -150,7 +151,7 @@ function HomeFavorites() {
           <FavoriteTeamCard key={config.league} config={config} />
         ))}
       </div>
-      <FavoritePlayersRow renderCardFooter={renderPlayerLines} />
+      {renderFavoritePlayersRow?.({ renderCardFooter: renderPlayerLines })}
       {gameContent}
     </>
   );

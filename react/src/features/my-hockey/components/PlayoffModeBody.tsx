@@ -1,5 +1,5 @@
 import type { ClinchScenario } from '@/domain/clinchScenario';
-import type { ClinchStatus } from '@/features/standings/utils/clinchStatus';
+import type { ClinchStatus } from '@/domain/clinchStatus';
 import type { FeedGame } from '@/features/my-hockey/types/myHockey';
 import ClinchScenarioStrip from '@/features/my-hockey/components/ClinchScenarioStrip';
 import ClinchedLook from '@/features/my-hockey/components/ClinchedLook';

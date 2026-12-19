@@ -1,4 +1,4 @@
-import { ScheduledGame } from '@/features/schedule/types/scheduledGame';
+import { ScheduledGame } from '@/domain/scheduledGame';
 import { isCompletedGameState } from '@/domain/gameStatus';
 
 /** Games shown per page of the desktop schedule strip. */

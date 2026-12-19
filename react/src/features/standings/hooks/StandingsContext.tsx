@@ -7,10 +7,10 @@ import {
   useRef,
   useState,
 } from 'react';
-import { StandingsTeam } from '@/features/standings/types/standingsTeam';
+import { StandingsTeam } from '@/domain/standingsTeam';
 import { GetCurrentStandings } from '@/features/standings/api/standingsApi';
 import { CreateLeagueStandingsArray } from '@/features/standings/utils/leagueStandingsHelper';
-import { useSeason } from '@/features/season/hooks/SeasonContext';
+import { useSeason } from '@/hooks/SeasonContext';
 import { useLeague } from '@/hooks/LeagueContext';
 import { League } from '@/config/league';
 

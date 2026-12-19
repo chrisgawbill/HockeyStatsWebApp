@@ -3,7 +3,7 @@ import { ApiError } from '@/lib/apiClient';
 import { GetGamePlayByPlay } from '@/features/game-detail/api/gameDetailApi';
 import { GameDetailStatus } from '@/features/game-detail/types/gameDetail';
 import { GamePlayByPlay } from '@/features/game-detail/types/playByPlay';
-import { LIVE_POLL_INTERVAL_MS } from '@/features/game-detail/utils/gameDetailHelper';
+import { LIVE_POLL_INTERVAL_MS } from '@/config/livePolling';
 
 /**
  * `unavailable` means the API answered 404: the route is not deployed yet or

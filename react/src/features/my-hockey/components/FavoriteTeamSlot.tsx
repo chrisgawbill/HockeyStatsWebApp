@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { focusInPlace } from '@/lib/focusInPlace';
 import { holdInView, readTransitionMs } from '@/lib/holdInView';
-import type { FavoriteTeam } from '@/features/favorite-teams/types/favoriteTeam';
+import type { FavoriteTeam } from '@/domain/favoriteTeam';
 import { useStandingsData } from '@/features/standings/hooks/StandingsContext';
 import type { PlayoffOdds } from '@/features/my-hockey/api/playoffOddsApi';
 import type { LeagueCardConfig } from '@/features/my-hockey/config/leagueCardConfig';

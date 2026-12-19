@@ -13,8 +13,9 @@ the header's notifications slot, which passes it the favorite teams as
 `teams` and `setTeamPushMuted` as `onTeamPushMutedChange`),
 `utils/pushNotifications` (`app/`).
 
-**Uses:** `favorite-players` (its context, API, types and weekly report format,
-to merge Weekly Player Reports into the bell); shared `lib/` and `components/`.
+**Uses:** `favorite-players` (its context only, a named exception, to merge
+Weekly Player Reports into the bell); `domain/favoritePlayer` (report types,
+`weeklyReportTitle`); shared `lib/` and `components/`.
 
 **Data:** `api/afterActionReportsApi.ts` (`/api/after-action-reports`),
 `api/pushApi.ts` (`/api/push/config`,

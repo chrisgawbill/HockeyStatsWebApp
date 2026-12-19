@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { localTeamList } from '@/config/teamListData';
-import type { FavoritePlayer } from '@/features/favorite-players/types/favoritePlayers';
+import type { FavoritePlayer } from '@/domain/favoritePlayer';
 import {
   fetchGameBoxscore,
   forgetRecentResponses,

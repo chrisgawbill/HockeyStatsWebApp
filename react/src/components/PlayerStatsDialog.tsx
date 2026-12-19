@@ -2,11 +2,16 @@ import { useId, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 
 import AppDialog from '@/components/AppDialog';
-import PlayerHeadshot from '@/features/favorite-players/components/PlayerHeadshot';
-import { StatCell } from '@/features/teams/utils/playerStatsHelper';
+import PlayerHeadshot from '@/components/PlayerHeadshot';
 import { getComparePath } from '@/domain/comparePath';
 import { useLeague } from '@/hooks/LeagueContext';
-import styles from '@/features/teams/components/PlayerStatsDialog.module.css';
+import styles from '@/components/PlayerStatsDialog.module.css';
+
+/** One labeled figure in the dialog's stat grid. */
+export interface StatCell {
+  label: string;
+  value: string;
+}
 
 interface PlayerStatsDialogProps {
   playerId: number;

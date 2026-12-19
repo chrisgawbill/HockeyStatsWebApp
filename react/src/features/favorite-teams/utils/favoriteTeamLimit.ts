@@ -1,9 +1,6 @@
 import { getFavoriteTeamLimit } from '@/config/favoriteTeamRules';
 import { LEAGUE_LABELS, parseLeague, type League } from '@/config/league';
-import type {
-  FavoriteTeamLimit,
-  TrimNotice,
-} from '@/features/favorite-teams/types/favoriteTeam';
+import type { FavoriteTeamLimit, TrimNotice } from '@/domain/favoriteTeam';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;

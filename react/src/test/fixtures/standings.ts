@@ -1,5 +1,5 @@
 import { StandingsTeamDto } from '@/features/standings/api/standingsApi';
-import { StandingsTeam } from '@/features/standings/types/standingsTeam';
+import { StandingsTeam } from '@/domain/standingsTeam';
 import { PlayoffRaceGame } from '@/domain/playoffRace';
 
 export const standingsTeam: StandingsTeamDto = {

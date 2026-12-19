@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { getCurrentSeasonId } from '@/features/season/utils/seasonHelper';
+import { getCurrentSeasonId } from '@/domain/season';
 import {
   fetchYoungCoreSource,
   type YoungCoreSource,

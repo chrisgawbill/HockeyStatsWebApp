@@ -2,11 +2,8 @@ import { useState } from 'react';
 import { TopStatLeader } from '@/features/stat-leaders/types/topStatLeader';
 import StatsLeaderModal from '@/features/stat-leaders/components/StatsLeaderModal';
 import FavoriteCard from '@/components/FavoriteCard';
-import PlayerHeadshot from '@/features/favorite-players/components/PlayerHeadshot';
-import {
-  formatTeamAndPosition,
-  getInitials,
-} from '@/features/favorite-players/utils/playerCardFormat';
+import PlayerHeadshot from '@/components/PlayerHeadshot';
+import { formatTeamAndPosition, getInitials } from '@/domain/playerCardFormat';
 import styles from '@/features/stat-leaders/components/StatLeaderCard.module.css';
 
 interface StatLeaderCardProps {

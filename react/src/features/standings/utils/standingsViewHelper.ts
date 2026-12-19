@@ -1,5 +1,5 @@
 import { StandingsData } from '@/features/standings/hooks/StandingsContext';
-import { StandingsTeam } from '@/features/standings/types/standingsTeam';
+import { StandingsTeam } from '@/domain/standingsTeam';
 import { League } from '@/config/league';
 
 export type Conference = 'Eastern' | 'Western';

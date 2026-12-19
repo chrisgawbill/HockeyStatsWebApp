@@ -29,7 +29,7 @@ import {
 import type {
   FavoritePlayer,
   WeeklyPlayerReport,
-} from '@/features/favorite-players/types/favoritePlayers';
+} from '@/domain/favoritePlayer';
 import type { League } from '@/config/league';
 
 /** Reports arrive weekly; refreshing on focus plus this cadence is plenty. */

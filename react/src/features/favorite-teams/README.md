@@ -9,8 +9,9 @@ and home and the bell read the list.
 
 **Used by other code:** `FavoriteTeamsProvider` (`app/index.tsx`, above the
 reports provider), `useFavoriteTeams` (`app/ReportsProvider`,
-`app/AppHeaderSlots`, `my-hockey`), the `favoriteTeam` types (`my-hockey`),
-`FavoriteTeamButton` (`teams` `TeamHero`).
+`app/AppHeaderSlots`, and `my-hockey` as a named exception),
+`FavoriteTeamButton` (`app/TeamRoute`, passed to the team page hero). Its types
+live in `domain/favoriteTeam`.
 
 **Uses:** shared `lib/` (`apiClient`, `auth`), `config/` (`favoriteTeamRules`,
 `league`), `domain/favoriteCategory` and `components/FavoriteCategoryMenu`.

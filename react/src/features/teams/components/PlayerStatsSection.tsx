@@ -6,9 +6,9 @@ import {
   PlayerStatLine,
   GoalieStatLine,
 } from '@/features/teams/types/teamPageTypes';
-import PlayerHeadshot from '@/features/favorite-players/components/PlayerHeadshot';
-import FavoritePlayerStatsDialog from '@/features/favorite-players/components/FavoritePlayerStatsDialog';
-import type { StatsDialogPlayer } from '@/features/favorite-players/types/favoritePlayers';
+import PlayerHeadshot from '@/components/PlayerHeadshot';
+import PlayerSeasonStatsDialog from '@/features/teams/components/PlayerSeasonStatsDialog';
+import type { StatsDialogPlayer } from '@/domain/favoritePlayer';
 import shared from '@/styles/shared.module.css';
 import styles from '@/features/teams/components/TeamPage.module.css';
 import { joinClassNames } from '@/lib/joinClassNames';
@@ -367,7 +367,7 @@ export default function PlayerStatsSection({
         })}
       </div>
       {selectedPlayer && (
-        <FavoritePlayerStatsDialog
+        <PlayerSeasonStatsDialog
           player={selectedPlayer}
           onClose={() => setSelectedPlayer(null)}
         />

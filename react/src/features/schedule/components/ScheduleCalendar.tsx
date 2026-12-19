@@ -1,4 +1,4 @@
-import { ScheduledGame } from '@/features/schedule/types/scheduledGame';
+import { ScheduledGame } from '@/domain/scheduledGame';
 import { formatDateParam } from '@/features/schedule/utils/scheduleHelper';
 import GameChip from '@/features/schedule/components/GameChip';
 import styles from '@/features/schedule/components/ScheduleCalendar.module.css';

@@ -1,4 +1,4 @@
-import { ScheduledGame } from '@/features/schedule/types/scheduledGame';
+import { ScheduledGame } from '@/domain/scheduledGame';
 import { GameLanding } from '@/features/game-detail/types/gameDetail';
 
 export const makeMatchupGame = (

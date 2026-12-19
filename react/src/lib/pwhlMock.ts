@@ -2,7 +2,7 @@ import { ApiError } from '@/lib/apiClient';
 import { pwhlTeamList } from '@/config/pwhlTeamListData';
 import { teamLogoUrl } from '@/config/assetUrls';
 import type { StandingsTeamDto } from '@/features/standings/api/standingsApi';
-import type { ScheduleGameDto } from '@/features/schedule/api/scheduleApi';
+import type { ScheduleGameDto } from '@/domain/scheduleContract';
 import type { TeamHistoryDto } from '@/features/teams/api/teamsApi';
 import type { StatLeaderDto } from '@/features/stat-leaders/api/statLeadersApi';
 import type { GameDetailBoxscore } from '@/features/game-detail/types/gameDetail';

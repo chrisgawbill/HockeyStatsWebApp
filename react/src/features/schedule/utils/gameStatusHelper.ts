@@ -1,4 +1,4 @@
-import { ScheduledGame } from '@/features/schedule/types/scheduledGame';
+import { ScheduledGame } from '@/domain/scheduledGame';
 import {
   isCompletedGameState,
   isInProgressGameState,
@@ -11,14 +11,6 @@ import {
  * formatting and completed/in-progress predicates live in `@/lib` since other
  * features need them too; import those directly from there.
  */
-
-/**
- * Returns true once both teams have score values, which lets the UI switch from
- * start-time display to score/status display.
- */
-export function hasScore(game: ScheduledGame): boolean {
-  return game.homeScore != null && game.awayScore != null;
-}
 
 /**
  * Produces the compact status label used by schedule cards/chips: final,

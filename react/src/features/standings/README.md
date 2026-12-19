@@ -5,10 +5,11 @@ panel, the clinch legend and the standings context.
 
 **Routes:** `/leagues/standings` (`/standings` redirects there).
 
-**Used by other code:** `StandingsContext` (`app/`, `my-hockey`, `teams`);
-`StandingsTeam` (`draft-lottery`, `teams`); `utils/clinchStatus` (`my-hockey`).
+**Used by other code:** `StandingsContext` (`app/`; `my-hockey`, `teams` as
+named exceptions). `StandingsTeam` lives in `domain/standingsTeam`, the clinch
+levels in `domain/clinchStatus`.
 
-**Uses:** `schedule` (games context, for the playoff race; race math in
-`domain/playoffRace.ts`), `season`.
+**Uses:** `schedule` (games context, a named exception, for the playoff race;
+race math in `domain/playoffRace.ts`).
 
 **Data:** `api/standingsApi.ts` (`/standings`).

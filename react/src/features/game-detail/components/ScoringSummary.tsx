@@ -1,7 +1,7 @@
 import React from 'react';
 import { LandingScoringPeriod } from '@/features/game-detail/types/gameDetail';
 import { getTeamPrimaryColor } from '@/domain/teamColor';
-import PlayerHeadshot from '@/features/favorite-players/components/PlayerHeadshot';
+import PlayerHeadshot from '@/components/PlayerHeadshot';
 import shared from '@/styles/shared.module.css';
 import styles from '@/features/game-detail/components/GameDetailPage.module.css';
 

@@ -1,19 +1,16 @@
-import PlayerStatsDialog from '@/features/teams/components/PlayerStatsDialog';
-import { useFavoritePlayerStats } from '@/features/favorite-players/hooks/useFavoritePlayerStats';
-import { useSeason } from '@/features/season/hooks/SeasonContext';
+import PlayerStatsDialog from '@/components/PlayerStatsDialog';
+import { usePlayerSeasonStats } from '@/features/teams/hooks/usePlayerSeasonStats';
+import { useSeason } from '@/hooks/SeasonContext';
 import {
   getContrastTextColor,
   getTeamPrimaryColor,
   toDarkModeAccentColor,
 } from '@/domain/teamColor';
-import {
-  formatTeamAndPosition,
-  getInitials,
-} from '@/features/favorite-players/utils/playerCardFormat';
+import { formatTeamAndPosition, getInitials } from '@/domain/playerCardFormat';
 import { useTheme } from '@/hooks/ThemeContext';
-import type { StatsDialogPlayer } from '@/features/favorite-players/types/favoritePlayers';
+import type { StatsDialogPlayer } from '@/domain/favoritePlayer';
 
-export interface FavoritePlayerStatsDialogProps {
+export interface PlayerSeasonStatsDialogProps {
   player: StatsDialogPlayer;
   onClose: () => void;
 }
@@ -23,13 +20,13 @@ export interface FavoritePlayerStatsDialogProps {
  * box score rows), tinted with their team's color, using the same dialog as
  * the team page roster.
  */
-export default function FavoritePlayerStatsDialog({
+export default function PlayerSeasonStatsDialog({
   player,
   onClose,
-}: FavoritePlayerStatsDialogProps) {
+}: PlayerSeasonStatsDialogProps) {
   const { season } = useSeason();
   const { theme } = useTheme();
-  const statsLoad = useFavoritePlayerStats(player, season);
+  const statsLoad = usePlayerSeasonStats(player, season);
   const primaryColor = getTeamPrimaryColor(
     player.teamTriCode ?? undefined,
     player.league,

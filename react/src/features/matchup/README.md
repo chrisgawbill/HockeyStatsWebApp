@@ -7,8 +7,8 @@
 **Used by other code:** `MatchupPage` (`app/App.tsx` route only); links reach it
 through `domain/gamePath.ts`.
 
-**Uses:** `schedule` (games context, `ScheduledGame` model), `teams`
-(`ListOfTeamsContext`), `season`.
+**Uses:** `schedule` (games context) and `teams` (`ListOfTeamsContext`), both
+named exceptions; `domain/scheduledGame`.
 
 **Data:** none of its own; reads the loaded season games and league team list.
 

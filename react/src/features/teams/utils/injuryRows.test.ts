@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { TeamInjury } from '@/features/my-hockey/api/injuriesApi';
-import { buildWhosBackRows } from '@/features/my-hockey/utils/injuryRows';
+import type { TeamInjury } from '@/features/teams/api/injuriesApi';
+import { buildWhosBackRows } from '@/features/teams/utils/injuryRows';
 
 const TODAY = new Date(2026, 11, 12, 15, 30);
 

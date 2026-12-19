@@ -1,8 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  formatTeamAndPosition,
-  getInitials,
-} from '@/features/favorite-players/utils/playerCardFormat';
+import { formatTeamAndPosition, getInitials } from '@/domain/playerCardFormat';
 
 describe('formatTeamAndPosition', () => {
   it('joins team and position', () => {

@@ -13,3 +13,4 @@ ticket (a rule the app keeps following).
 | [0004](0004-three-favorite-teams-per-league.md) | 2026-12-16 | Up to 3 favorite teams per league |
 | [0005](0005-leagues-page-no-visible-title.md) | 2026-12-16 | The Leagues page has no visible title |
 | [0006](0006-home-no-visible-title.md) | 2026-12-17 | Home has no visible title or season picker |
+| [0007](0007-named-cross-feature-exceptions.md) | 2026-12-19 | Features read other features' data contexts only as named exceptions |

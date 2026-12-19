@@ -32,34 +32,42 @@ Each shared folder has one rule, so new shared code has one home:
 | Folder | Holds | May import (besides itself) |
 | --- | --- | --- |
 | `components/` | Shared UI primitives, each with its CSS module | any shared folder |
-| `hooks/` | Shared React hooks and the app-wide contexts (`LeagueContext`, `ThemeContext`), no hockey rules of their own | `domain/`, `config/`, `lib/` |
-| `domain/` | Pure hockey rules: no React, no fetch | `config/`, `lib/` |
+| `hooks/` | Shared React hooks and the app-wide contexts (`LeagueContext`, `ThemeContext`, `SeasonContext`: the season rides on `?season=`), no hockey rules of their own | `domain/`, `config/`, `lib/` |
+| `domain/` | Pure hockey rules and the models several features share (`scheduledGame`, `standingsTeam`, `favoriteTeam`, `favoritePlayer`, the schedule contract): no React, no fetch | `config/`, `lib/` |
 | `config/` | Data tables and settings (team lists, routes, league labels, favorite-team limits) | nothing |
 | `lib/` | Plumbing with no hockey words: `apiClient`, `auth/` (with `AuthContext`), browser and DOM helpers | nothing |
 
 A shared hook that applies a hockey rule calls `domain/` for it. A rule used by
 only one feature stays in that feature's `utils/`. `lib/pwhlMock.ts` is the one
 exception to `lib/`'s rule: `apiClient` loads it, and it also reads the PWHL
-team table in `config/` (Product Owner, ARCH-05, 2026-12-19).
+team table in `config/` (Product Owner, ARCH-05, 2026-12-19) and the schedule
+contract in `domain/` (ARCH-07).
 
 ## Import rules
 
-- A feature imports only itself and shared code.
+- A feature imports only itself and shared code, apart from the
+  [named exceptions](#named-exceptions).
 - Shared code imports no feature and nothing from `app/`.
 - Features never import `app/`; `app/` composes features into pages and mounts
   their providers.
 - Every feature may read `useLeague()` (`hooks/LeagueContext.tsx`) and
-  `useSeason()`; a helper keyed on bare values (a `gameState` string, a date
-  string) goes in shared code, not copied and not reached for in another
-  feature.
-- Shared code that shows a feature's piece takes it from `app/` as a prop or
-  slot (the header's bell and search games: `components/HeaderSlots`, filled
-  by `app/AppHeaderSlots`).
+  `useSeason()` (`hooks/SeasonContext.tsx`, helpers in `domain/season.ts`);
+  a helper keyed on bare values (a `gameState` string, a date string) goes in
+  shared code, not copied and not reached for in another feature.
+- Code that shows another feature's piece takes it from `app/` as a prop or
+  slot: the header's bell and search games (`components/HeaderSlots`, filled
+  by `app/AppHeaderSlots`); the favorite star on every headshot and the
+  player stats dialog (`components/PlayerSlots`, filled by
+  `app/AppPlayerSlots`); home's favorite players row and card injuries
+  (`my-hockey` `MyHockeySlots`, filled by `app/MyHockeyRoute`); the team
+  page's follow star (`TeamPage` `renderFavoriteButton`, from
+  `app/TeamRoute`).
 - Imports use `@/*` (`react/src/*`); no relative climbing (`../../`).
 - One shared file is allowed to import features: `lib/pwhlMock.ts` and its
   test fake the features' API DTOs (Product Owner, gap 8 left as is,
   2026-12-19). `react/eslint.config.js` allows them by name; they still may
-  not import `app/`, and from shared code they may add only `config/`.
+  not import `app/`, and from shared code they may add only `config/` and
+  `domain/`.
 
 ### How the rules are checked
 
@@ -67,37 +75,28 @@ team table in `config/` (Product Owner, ARCH-05, 2026-12-19).
 `import/no-restricted-paths` zones, plus one zone per shared folder for the
 directions in [shared folders](#shared-folders); the feature list is read from
 `src/features/`, so a new feature is covered without editing the config.
-Breaking a rule shows a warning on the import line in the editor and in
-`pnpm lint`. `pnpm lint:imports` fails when the warning count differs from
-`react/lint-import-baseline.json`: a new bad import raises it, and a pull
-request that removes an exception lowers the baseline with
-`pnpm lint:imports --update`. The warnings are the temporary exceptions below
-and become errors once they are gone (ticket ARCH-07).
+Breaking a rule is an error on the import line in the editor and in
+`pnpm lint`, which is one of the repository checks.
 
-### Temporary exceptions
+### Named exceptions
 
-These imports break the rules today. They are recorded, not allowed: no new
-import may join this list, and each entry is removed by moving the shared piece
-into shared code or passing the other feature's component in from `app/`.
+The cross-feature imports the Product Owner kept
+([decision 0007](decisions/0007-named-cross-feature-exceptions.md)), each named
+by file in `NAMED_EXCEPTIONS` in `react/eslint.config.js`. Any other file of
+the same feature is still an error. A new exception needs Product Owner
+approval and a line here.
 
-Feature to feature (29 pairs, 111 imports):
+| Importer | May import | Why |
+| --- | --- | --- |
+| `after-action-reports` | `favorite-players/hooks/FavoritePlayersContext.tsx` | The bell lists the weekly player reports |
+| `matchup` | `schedule/hooks/ScheduleContext.tsx`, `teams/hooks/ListOfTeamsContext.tsx` | Head-to-head games and both teams' DNA |
+| `my-hockey` | the context files of `after-action-reports`, `favorite-players`, `favorite-teams`, `schedule`, `standings` | Home shows the fan's favorites and reports, and mounts a league's own standings and games providers for a card of another league |
+| `schedule` | `game-detail/api/liveGameScore.ts` | Live games refresh their score and clock from the box score |
+| `standings` | `schedule/hooks/ScheduleContext.tsx` | The playoff race reads the season's games |
+| `teams` | `schedule/hooks/ScheduleContext.tsx`, `standings/hooks/StandingsContext.tsx` | The team page and list read standings and the league schedule |
 
-| Importer | Imports from |
-| --- | --- |
-| `after-action-reports` | `favorite-players` (context, API, types, weekly report format) |
-| `draft-lottery` | `standings` (`StandingsTeam`) |
-| `favorite-players` | `teams` (`PlayerStatsDialog`, API, player-stats helpers), `season` |
-| `game-detail` | `favorite-players` (`PlayerHeadshot`, `FavoritePlayerStar`, stats dialog, types), `season` |
-| `matchup` | `schedule` (games context, `ScheduledGame`), `teams` (`ListOfTeamsContext`), `season` |
-| `my-hockey` | `favorite-teams` (context, types), `after-action-reports` (context), `favorite-players` (context, types, row, star), `standings` (context, `clinchStatus`), `schedule` (games context), `season` |
-| `player-compare` | `favorite-players` (`PlayerHeadshot`, `playerCardFormat`), `season` |
-| `schedule` | `game-detail` (box score API, broadcast type, helpers), `season` |
-| `standings` | `schedule` (games context), `season` |
-| `stat-leaders` | `favorite-players` (`PlayerHeadshot`, `playerCardFormat`), `season` |
-| `teams` | `schedule` (games, API, model, helpers), `standings` (context, `StandingsTeam`), `favorite-players` (headshot, stats dialog, types), `favorite-teams` (`FavoriteTeamButton`), `my-hockey` (`useInjuryRows`), `season` |
-
-Shared code to feature: none (ARCH-03). `lib/pwhlMock.ts` and its test are
-the allowed exception above, not a temporary one.
+Shared code to feature: none. `lib/pwhlMock.ts` and its test are the allowed
+exception above.
 
 `features/board-game` is self-contained: it imports no other feature, and only
 its streak sync makes network calls. Its internal layering is in its
@@ -161,14 +160,14 @@ react/src/
 ├── features/          # One folder per feature, each with a README
 │   ├── <feature>/     # after-action-reports, board-game, diagnostics, draft-lottery,
 │   │   │              # favorite-players, favorite-teams, game-detail, install-prompt,
-│   │   │              # matchup, my-hockey, player-compare, schedule, season, standings,
+│   │   │              # matchup, my-hockey, player-compare, schedule, standings,
 │   │   │              # stat-leaders, teams
 │   │   ├── api/       # Typed endpoints over @/lib/apiClient
 │   │   ├── components/# Feature UI + colocated CSS modules
 │   │   ├── hooks/     # Contexts and domain hooks
 │   │   ├── types/     # Domain models and contracts
 │   │   └── utils/     # Mappers and pure calculations
-├── hooks/             # Shared React hooks, LeagueContext, ThemeContext
+├── hooks/             # Shared React hooks, LeagueContext, ThemeContext, SeasonContext
 ├── domain/            # Pure hockey rules (no React, no fetch)
 ├── config/            # Data tables and settings (team lists, routes, league)
 ├── lib/               # Plumbing: apiClient, auth/, browser and DOM helpers

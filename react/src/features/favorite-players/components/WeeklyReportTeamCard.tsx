@@ -10,7 +10,7 @@ import { useTheme } from '@/hooks/ThemeContext';
 import type {
   WeeklyReportTeam,
   WeeklyReportTeamGame,
-} from '@/features/favorite-players/types/favoritePlayers';
+} from '@/domain/favoritePlayer';
 import {
   buildReportTeamForm,
   formatGameDay,

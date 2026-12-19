@@ -19,12 +19,54 @@ const SHARED = ['components', 'lib', 'styles', 'hooks', 'config', 'domain'].map(
  * The only shared files allowed to import features: the PWHL mock fakes the
  * features' API DTOs, and its test checks it against them. The Product Owner
  * left it as is (gap 8, 2026-12-19; ticket ARCH-03). They also read the PWHL
- * team table in config/, since apiClient keeps the mock in lib/ (ARCH-05).
+ * team table in config/, since apiClient keeps the mock in lib/ (ARCH-05), and
+ * the schedule contract in domain/ (ARCH-07).
  */
 const SHARED_FEATURE_IMPORT_ALLOWED = [
   `${SRC}/lib/pwhlMock.ts`,
   `${SRC}/lib/pwhlMock.test.ts`,
 ];
+
+/**
+ * Cross-feature imports the Product Owner kept (ARCH-07, 2026-12-19), by
+ * importing feature: each names the one file it may read in another feature.
+ * Data contexts are read through their context file only (the `useX` hook and
+ * its provider); the schedule reaches game-detail only for live scores.
+ */
+const NAMED_EXCEPTIONS = {
+  'after-action-reports': [
+    // The report bell lists the weekly player reports.
+    'favorite-players/hooks/FavoritePlayersContext.tsx',
+  ],
+  matchup: [
+    // The head-to-head games and both teams' DNA.
+    'schedule/hooks/ScheduleContext.tsx',
+    'teams/hooks/ListOfTeamsContext.tsx',
+  ],
+  'my-hockey': [
+    // Home shows the fan's favorites, their reports and each league's
+    // standings and games, mounting a league's own standings and games
+    // providers for a card of another league.
+    'after-action-reports/hooks/AfterActionReportsContext.tsx',
+    'favorite-players/hooks/FavoritePlayersContext.tsx',
+    'favorite-teams/hooks/FavoriteTeamsContext.tsx',
+    'schedule/hooks/ScheduleContext.tsx',
+    'standings/hooks/StandingsContext.tsx',
+  ],
+  schedule: [
+    // Live games refresh their score and clock from the box score.
+    'game-detail/api/liveGameScore.ts',
+  ],
+  standings: [
+    // The standings page reads the season's games.
+    'schedule/hooks/ScheduleContext.tsx',
+  ],
+  teams: [
+    // The team page and list read standings and the league schedule.
+    'schedule/hooks/ScheduleContext.tsx',
+    'standings/hooks/StandingsContext.tsx',
+  ],
+};
 
 /** Every folder under src/features, read when the config loads. */
 function listFeatures() {
@@ -34,12 +76,13 @@ function listFeatures() {
     .map((entry) => entry.name);
 }
 
-/** A feature imports no other feature. */
+/** A feature imports no other feature, except its named exceptions. */
 function featureZone(feature) {
+  const exceptions = NAMED_EXCEPTIONS[feature] ?? [];
   return {
     target: `${FEATURES}/${feature}`,
     from: FEATURES,
-    except: [`./${feature}`],
+    except: [`./${feature}`, ...exceptions.map((file) => `./${file}`)],
     message:
       'A feature imports only itself and shared code (docs/architecture.md#import-rules).',
   };
@@ -92,10 +135,10 @@ function sharedFolderZones(allowed = {}) {
   );
 }
 
-/** The import rule over the given zones, as a warning. */
+/** The import rule over the given zones, as an error. */
 function restrictedPaths(zones) {
   return [
-    'warn',
+    'error',
     { basePath: fileURLToPath(new URL('.', import.meta.url)), zones },
   ];
 }
@@ -129,12 +172,12 @@ export default [
   {
     files: SHARED_FEATURE_IMPORT_ALLOWED,
     rules: {
-      // Allowed to import features and config/ (for the PWHL team table):
-      // app/ stays off limits.
+      // Allowed to import features, config/ (for the PWHL team table) and
+      // domain/ (for the schedule contract): app/ stays off limits.
       'import/no-restricted-paths': restrictedPaths([
         ...FEATURE_ZONES,
         { ...SHARED_ZONE, from: APP },
-        ...sharedFolderZones({ lib: ['config'] }),
+        ...sharedFolderZones({ lib: ['config', 'domain'] }),
       ]),
     },
   },

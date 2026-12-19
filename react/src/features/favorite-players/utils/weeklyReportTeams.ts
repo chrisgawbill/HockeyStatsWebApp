@@ -2,7 +2,7 @@ import type {
   WeeklyPlayerReport,
   WeeklyReportTeam,
   WeeklyReportTeamGame,
-} from '@/features/favorite-players/types/favoritePlayers';
+} from '@/domain/favoritePlayer';
 import { readFanTier, sortByFanTier } from '@/domain/favoriteCategory';
 import { parseLocalDate } from '@/lib/dateFormat';
 import { buildTeamForm, TeamForm } from '@/domain/teamForm';

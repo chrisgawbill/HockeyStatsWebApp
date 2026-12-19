@@ -1,4 +1,4 @@
-import type { TrimNotice } from '@/features/favorite-teams/types/favoriteTeam';
+import type { TrimNotice } from '@/domain/favoriteTeam';
 import { LEAGUE_LABELS } from '@/config/league';
 
 /** Joins names as "A", "A and B" or "A, B and C". */

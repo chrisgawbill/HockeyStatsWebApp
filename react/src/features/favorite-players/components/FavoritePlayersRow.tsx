@@ -1,16 +1,13 @@
+import { PlayerStatsDialogSlot } from '@/components/PlayerSlots';
 import { useState, type ReactNode } from 'react';
 import { useFavoritePlayers } from '@/features/favorite-players/hooks/FavoritePlayersContext';
-import PlayerHeadshot from '@/features/favorite-players/components/PlayerHeadshot';
-import FavoritePlayerStatsDialog from '@/features/favorite-players/components/FavoritePlayerStatsDialog';
+import PlayerHeadshot from '@/components/PlayerHeadshot';
 import FavoriteCard from '@/components/FavoriteCard';
 import FavoriteRowSection from '@/components/FavoriteRowSection';
-import {
-  formatTeamAndPosition,
-  getInitials,
-} from '@/features/favorite-players/utils/playerCardFormat';
+import { formatTeamAndPosition, getInitials } from '@/domain/playerCardFormat';
 import { MAX_FAVORITE_PLAYERS } from '@/features/favorite-players/utils/weeklyReportFormat';
 import { sortByFanTier } from '@/domain/favoriteCategory';
-import type { FavoritePlayer } from '@/features/favorite-players/types/favoritePlayers';
+import type { FavoritePlayer } from '@/domain/favoritePlayer';
 import styles from '@/features/favorite-players/components/FavoritePlayersRow.module.css';
 
 /**
@@ -54,7 +51,7 @@ function FavoritePlayerCard({
         footer={footer}
       />
       {isStatsOpen && (
-        <FavoritePlayerStatsDialog
+        <PlayerStatsDialogSlot
           player={player}
           onClose={() => setIsStatsOpen(false)}
         />

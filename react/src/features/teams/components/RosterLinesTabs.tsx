@@ -3,7 +3,7 @@ import React, { useCallback, useId, useMemo, useRef, useState } from 'react';
 import BenchStrip from '@/features/teams/components/BenchStrip';
 import GoalieCrease from '@/features/teams/components/GoalieCrease';
 import LineCarousel from '@/features/teams/components/LineCarousel';
-import PlayerStatsDialog from '@/features/teams/components/PlayerStatsDialog';
+import PlayerStatsDialog from '@/components/PlayerStatsDialog';
 import { PlayerDialogContext } from '@/features/teams/hooks/PlayerDialogContext';
 import {
   buildPlayerStatCells,

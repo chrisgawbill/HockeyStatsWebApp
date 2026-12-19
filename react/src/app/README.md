@@ -5,22 +5,24 @@ After Action Reports through `ReportsProvider`, favorite players, install
 prompt capture), `App.tsx` (HashRouter, league
 and season providers, data providers, routes), `RedirectGate` (old paths),
 `GamePreviewRedirect`, `ReportsProvider` (hands the reports provider the
-favorite teams' `teamListRevision`), `AppHeaderSlots`, `LeaguesPage` and
-`DraftLotteryBoard`.
+favorite teams' `teamListRevision`), `AppHeaderSlots`, `AppPlayerSlots` (the
+favorite star and stats dialog for `components/PlayerSlots`), `MyHockeyRoute`
+(home with its slots filled), `TeamRoute` (the team page with its follow
+star), `LeaguesPage` and `DraftLotteryBoard`.
 
 **Routes:** every route is declared in `App.tsx`; page paths live in
 `config/appRoutes.ts` (`APP_PATHS`).
 
-| Path | Page |
-| --- | --- |
-| `/` | `my-hockey` `MyHockeyPage` |
-| `/leagues` | `app/LeaguesPage` |
-| `/leagues/schedule`, `/leagues/standings`, `/leagues/teams` | `schedule`, `standings`, `teams` |
-| `/team/:teamId` | `teams` `TeamPage` |
-| `/game/:gameId` | `game-detail` `GameDetailPage` |
-| `/matchup`, `/compare` | `matchup`, `player-compare` |
-| `/weekly-report[/:weekStart]` | `favorite-players` `WeeklyReportPage` |
-| `/board-game`, `/diagnostics` | `board-game`, `diagnostics` |
+| Path                                                        | Page                                  |
+| ----------------------------------------------------------- | ------------------------------------- |
+| `/`                                                         | `app/MyHockeyRoute` (`MyHockeyPage`)  |
+| `/leagues`                                                  | `app/LeaguesPage`                     |
+| `/leagues/schedule`, `/leagues/standings`, `/leagues/teams` | `schedule`, `standings`, `teams`      |
+| `/team/:teamId`                                             | `app/TeamRoute` (`TeamPage`)          |
+| `/game/:gameId`                                             | `game-detail` `GameDetailPage`        |
+| `/matchup`, `/compare`                                      | `matchup`, `player-compare`           |
+| `/weekly-report[/:weekStart]`                               | `favorite-players` `WeeklyReportPage` |
+| `/board-game`, `/diagnostics`                               | `board-game`, `diagnostics`           |
 
 **Used by other code:** nothing; `app/` is the top layer.
 

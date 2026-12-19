@@ -6,7 +6,8 @@
 
 **Used by other code:** `LeagueStatLeaders`, `StatLeadersContext` (`app/`).
 
-**Uses:** `favorite-players` (`PlayerHeadshot`, `playerCardFormat`), `season`.
+**Uses:** no other feature; `components/PlayerHeadshot`,
+`domain/playerCardFormat`.
 
 **Data:** `api/statLeadersApi.ts` (`/player/skater/statLeaders/:stat`,
 `/player/goalie/statLeaders/:stat`).

@@ -1,4 +1,4 @@
-import { GameBroadcast } from '@/features/game-detail/types/gameBroadcast';
+import { GameBroadcast } from '@/domain/gameBroadcast';
 
 export interface ScheduledGameShape {
   gameId: number;

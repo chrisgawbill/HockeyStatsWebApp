@@ -2,7 +2,7 @@
 
 Delivery rules: [development workflow](../agent-development.md).
 
-**Status:** IDEA (Product Owner picked option A for gap 1, 2026-12-19; not started)
+**Status:** ACTIVE (built 2026-12-19; awaiting Spotter's `qa/` run and the Product Owner's merge)
 
 **Origin:** Front end architecture review, Product Owner picks of 2026-12-19,
 gap 1 (finish), together with gaps 2, 4 and 5.
@@ -36,6 +36,16 @@ importing, the fix pattern, or a named exception that stays.
 
 - 2026-12-19, Product Owner: gap 1 option A, ESLint zones; this ticket ends
   the warning phase.
+- 2026-12-19, Product Owner: approved the step 1 table: G1 to G4 as drafted;
+  G5 option A (named exception, each context file listed); G6 named exception
+  ([decision 0007](../decisions/0007-named-cross-feature-exceptions.md)).
+- 2026-12-19, PM, within the approved table: G6 is one new module,
+  `game-detail/api/liveGameScore.ts` (box score fetch plus clock label), so the
+  schedule imports one file and the clock helper stays in `game-detail`
+  instead of moving to `domain/gameClock`; `LIVE_POLL_INTERVAL_MS` moved to
+  `config/livePolling.ts`. The schedule DTO's move to `domain/` means
+  `lib/pwhlMock.ts` and its test now read `domain/` too (same file, same
+  reason, added to its allowance).
 
 **Scope:**
 
@@ -63,6 +73,20 @@ The review's count at the start was 111 imports across these pairs:
 `stat-leaders` → `favorite-players`, `season` (3 each); `standings` →
 `season` (3), `schedule` (1). Recount after ARCH-03 to ARCH-05.
 
+**Step 1 recount (2026-12-19, main at `de70c64`, after ARCH-01 to ARCH-06):**
+29 pairs, 111 imports (the same totals as the review, but a different mix:
+ARCH-04 added `my-hockey` → `favorite-teams` and `teams` → `favorite-teams`).
+Per-pair table, approved by the Product Owner on 2026-12-19:
+
+| Group | Pairs (imports) | Pattern | What moves |
+| --- | --- | --- | --- |
+| G1 Season | `favorite-players`, `game-detail`, `matchup` (1 each), `my-hockey` (6), `player-compare`, `schedule`, `standings`, `stat-leaders`, `teams` (3 each) → `season` = 24 | Shared | `SeasonContext` → `hooks/SeasonContext.tsx`; `seasonHelper` → `domain/season.ts`; the `season` feature folder goes |
+| G2 Models and rules | `draft-lottery` → `standings` (3); `teams` → `standings` `StandingsTeam` (2); `my-hockey` → `standings` `clinchStatus` (4); `matchup` → `schedule` `ScheduledGame` (5); `teams` → `schedule` model, DTO, mapper, `hasScore` (9); `schedule` → `game-detail` broadcast type, clock helpers (3); `my-hockey` → `favorite-teams` types (8); `my-hockey`, `game-detail`, `teams`, `after-action-reports` → `favorite-players` types, `weeklyReportTitle` (10); `player-compare`, `stat-leaders` → `playerCardFormat` (3) | Shared | `domain/`: `standingsTeam`, `clinchStatus`, `scheduledGame` (+ schedule DTO and `ConvertContractsToGames`), `gameBroadcast`, `gameClock`, `favoriteTeam`, `favoritePlayer`, `playerCardFormat`; `hasScore` joins `domain/gameStatus` |
+| G3 Player star, headshot, stats dialog | `game-detail` (5), `stat-leaders` (2), `player-compare` (1), `teams` (3), `my-hockey` `YoungCore` (1) → `favorite-players`; `favorite-players` → `teams` (5) | Slot | `PlayerHeadshot` → `components/` with a star slot; `teams/PlayerStatsDialog` → `components/`; the per-player stats loader moves into `teams`; `app/` fills a `PlayerSlots` context (star, stats dialog), like `HeaderSlots` |
+| G4 Other feature UI | `teams` → `favorite-teams` `FavoriteTeamButton` (1); `my-hockey` → `favorite-players` `FavoritePlayersRow` (1); `teams` → `my-hockey` `useInjuryRows` (1) | Slot | `app/` passes the button and row in; injuries (API, hook, rows) move to `teams`, and `my-hockey` gets its injuries panel from `app/` |
+| G5 Data contexts | `my-hockey` → `standings` (3), `schedule` (2), `favorite-teams` (4), `favorite-players` (2), `after-action-reports` (1); `teams` → `standings` (2), `schedule` (1); `matchup` → `schedule` (1), `teams` (1); `standings` → `schedule` (1); `after-action-reports` → `favorite-players` (1) = 19 | Product Owner decision (option A or B) | A: named exception, only each feature's context file (`useX` and its provider), listed in the lint config. B: `app/` reads the contexts and passes data and providers down |
+| G6 Live score fetch | `schedule` → `game-detail` `GetGameDetails` (1) | Product Owner decision | Named exception (recommended), or `app/` passes the loader into `ListOfGamesProvider` |
+
 **Build steps** (each step leaves the checks green and can be its own worker
 task; the PR still lands as one commit):
 
@@ -86,6 +110,24 @@ task; the PR still lands as one commit):
 
 **Verify:** repo checks, `pnpm lint`; full `qa/` run; screenshots only if a page moved its pieces (375 and 1280, light and dark, unchanged).
 
-**Evidence:** none yet.
+**Evidence:**
+
+- Import errors: 111 → 0 (G1 and G2 → 42, G3 and G4 → 25, of which 20 became
+  named exceptions; the 2 `pwhlMock` `domain/` reads were added to its
+  allowance). Zones are `error`; `lint-import-baseline.json`,
+  `scripts/lint-import-baseline.mjs` and `lint:imports` are gone. A probe
+  confirmed that another file of an excepted feature (`teams` →
+  `schedule/api/scheduleApi`) and an unlisted pair (`draft-lottery` →
+  `ScheduleContext`) are still errors.
+- `pnpm tsc` PASS, `pnpm test` PASS (624 tests; the `weeklyReportTitle` check
+  moved to `domain/favoritePlayer.test.ts`), `pnpm format:check` PASS,
+  `pnpm lint` PASS, `pnpm build` PASS.
+- Bundle: the home and team routes stay lazy chunks (`MyHockeyRoute`,
+  `TeamRoute`, same sizes); the entry chunk grows by 15.6 kB (5.2 kB gzip),
+  because `app/AppPlayerSlots` loads the favorite star and the stats dialog
+  with the app shell instead of with each page. Lazy-loading the dialog was
+  tried and reverted: without precaching it would add a fetch on first open.
+- Full `qa/` run: NOT RUN here (no API access in this environment); for Spotter.
+- Screenshots: not needed, no page moved its pieces on screen.
 
 **Release follow-ups:** none yet.

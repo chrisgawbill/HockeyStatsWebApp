@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from 'react';
 import { useListOfGames } from '@/features/schedule/hooks/ScheduleContext';
 import PageHeader from '@/components/PageHeader';
-import { ScheduledGame } from '@/features/schedule/types/scheduledGame';
+import { ScheduledGame } from '@/domain/scheduledGame';
 import styles from '@/features/schedule/components/SchedulePage.module.css';
 import { useNavigate } from 'react-router-dom';
 import ScheduleCard from '@/features/schedule/components/ScheduleCard';
@@ -19,11 +19,8 @@ import {
   MAX_CHIPS_BY_VIEW,
   VIEW_OPTIONS,
 } from '@/features/schedule/utils/scheduleViewHelper';
-import { useSeason } from '@/features/season/hooks/SeasonContext';
-import {
-  formatSeasonLabel,
-  getSeasonDateRange,
-} from '@/features/season/utils/seasonHelper';
+import { useSeason } from '@/hooks/SeasonContext';
+import { formatSeasonLabel, getSeasonDateRange } from '@/domain/season';
 import {
   formatDateParam,
   groupGamesByDate,

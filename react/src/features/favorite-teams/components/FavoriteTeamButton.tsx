@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import FavoriteCategoryMenu from '@/components/FavoriteCategoryMenu';
 import { DEFAULT_FAN_TIER } from '@/domain/favoriteCategory';
 import { useFavoriteTeams } from '@/features/favorite-teams/hooks/FavoriteTeamsContext';
-import { FavoriteTeamLimitError } from '@/features/favorite-teams/types/favoriteTeam';
+import { FavoriteTeamLimitError } from '@/domain/favoriteTeam';
 import { describeFavoriteTeamLimit } from '@/features/favorite-teams/utils/favoriteTeamLimit';
 import { usePrimaryTeamOption } from '@/features/favorite-teams/hooks/usePrimaryTeamOption';
 import type { League } from '@/config/league';

@@ -1,5 +1,5 @@
 import type { FanTier } from '@/domain/favoriteCategory';
-import type { FavoritePlayer } from '@/features/favorite-players/types/favoritePlayers';
+import type { FavoritePlayer } from '@/domain/favoritePlayer';
 
 /** One game from a team's schedule, corrected by its box score when rechecked. */
 export interface FeedGame {

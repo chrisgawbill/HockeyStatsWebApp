@@ -30,9 +30,9 @@ import {
   transformPlayerStats,
   transformRoster,
 } from '@/features/teams/utils/teamPageHelper';
-import { ScheduleResponseDto } from '@/features/schedule/api/scheduleApi';
-import { ScheduledGame } from '@/features/schedule/types/scheduledGame';
-import { ConvertContractsToGames } from '@/features/schedule/utils/scheduleHelper';
+import { ScheduleResponseDto } from '@/domain/scheduleContract';
+import { ScheduledGame } from '@/domain/scheduledGame';
+import { ConvertContractsToGames } from '@/domain/scheduleContract';
 import { useRefreshOnStatsChange } from '@/hooks/statsVersion';
 import { League } from '@/config/league';
 

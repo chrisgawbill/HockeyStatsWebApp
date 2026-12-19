@@ -1,4 +1,4 @@
-import { formatTeamAndPosition } from '@/features/favorite-players/utils/playerCardFormat';
+import { formatTeamAndPosition } from '@/domain/playerCardFormat';
 import type { ComparePlayer } from '@/features/player-compare/types/playerCompare';
 
 /** "EDM · C" for a skater, "NYR · G" for a goalie; parts that are missing are left out. */
