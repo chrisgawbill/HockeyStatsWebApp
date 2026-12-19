@@ -115,6 +115,7 @@ are historical notes, not a second status field.
 | [HOME-HUB-04](tickets/HOME-HUB-04.md) | My Hockey becomes home |
 | [HOME-HUB-05](tickets/HOME-HUB-05.md) | Per-league favorites limit message and trim notice |
 | [HOME-HUB-06](tickets/HOME-HUB-06.md) | Leagues page tidy: pickers as the title, Overview pill back to Leagues |
+| [GAME-LINK-01](tickets/GAME-LINK-01.md) | Game links open the game in its own league |
 
 ## Dependency outline
 
@@ -165,6 +166,7 @@ API-TEAMCARD-06: source options only, no consumer yet
 HOME-HUB-01 -> HOME-HUB-02..04, TEAMCARD-1x (league-configured card), API primary per league, API-PWHL-02
 HOME-HUB-02 -> HOME-HUB-03 -> HOME-HUB-04 -> HOME-HUB-05
 HOME-HUB-03 -> HOME-HUB-06
+HOME-HUB-04 -> GAME-LINK-01
 TEAMCARD-15/16 -> TEAMCARD-17 -> HOME-HUB-04
 API-HUB-01 -> HOME-HUB-05
 API-AHL-03 + API-TEAMCARD-01 -> API-HUB-01 -> AHL on home (HOME-HUB-01 split item 6)

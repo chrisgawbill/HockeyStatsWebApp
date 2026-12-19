@@ -255,7 +255,7 @@ for (const width of [375, 1280]) {
           ]);
           await expect(results.getByRole('link').first()).toHaveAttribute(
             'href',
-            /#\/game\/2026020111$/,
+            /#\/game\/2026020111\?gameLeague=nhl$/,
           );
 
           const toronto = teamCard(page, 'Toronto Maple Leafs');

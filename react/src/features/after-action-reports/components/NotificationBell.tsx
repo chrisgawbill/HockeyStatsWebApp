@@ -1,7 +1,11 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAfterActionReports } from '@/features/after-action-reports/hooks/AfterActionReportsContext';
-import type { AfterActionReport } from '@/features/after-action-reports/types/afterActionReport';
+import {
+  AFTER_ACTION_REPORT_LEAGUE,
+  type AfterActionReport,
+} from '@/features/after-action-reports/types/afterActionReport';
+import { getGamePagePath } from '@/lib/gamePath';
 import {
   describeReport,
   formatReportDate,
@@ -375,7 +379,7 @@ export default function NotificationBell() {
     markRead(report.gameId);
     setOpen(false);
     const back = `${location.pathname}${location.search}`;
-    navigate(`/game/${report.gameId}`, {
+    navigate(getGamePagePath(report.gameId, AFTER_ACTION_REPORT_LEAGUE), {
       state: {
         sourcePath: back,
         fallbackPath: back,

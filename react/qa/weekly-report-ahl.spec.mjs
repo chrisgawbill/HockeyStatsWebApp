@@ -160,14 +160,14 @@ for (const width of [375, 1280]) {
           await expect(nhlPlayer.getByText('20:51 TOI/GP')).toBeVisible();
           await expect(
             nhlPlayer.getByRole('link', { name: /Oct 28/ }),
-          ).toHaveAttribute('href', /#\/game\/2026020150$/);
+          ).toHaveAttribute('href', /#\/game\/2026020150\?gameLeague=nhl$/);
 
           const ahlPlayer = playerCard(page, 'Easton Cowan');
           await expect(ahlPlayer.getByText('AHL · TOR · C')).toBeVisible();
           await expect(ahlPlayer.getByText(/TOI\/GP/)).toHaveCount(0);
           await expect(
             ahlPlayer.getByRole('link', { name: /Oct 28/ }),
-          ).toHaveAttribute('href', /#\/game\/1027001\?league=ahl$/);
+          ).toHaveAttribute('href', /#\/game\/1027001\?gameLeague=ahl$/);
 
           // Teams: two TOR cards told apart, each with its own ids and links.
           const section = page.getByRole('region', { name: 'Favorite teams' });
@@ -183,14 +183,14 @@ for (const width of [375, 1280]) {
             section
               .getByRole('list', { name: 'Toronto Marlies results this week' })
               .getByRole('link'),
-          ).toHaveAttribute('href', /#\/game\/1027001\?league=ahl$/);
+          ).toHaveAttribute('href', /#\/game\/1027001\?gameLeague=ahl$/);
           await expect(
             section
               .getByRole('list', {
                 name: 'Toronto Maple Leafs results this week',
               })
               .getByRole('link'),
-          ).toHaveAttribute('href', /#\/game\/2026020150$/);
+          ).toHaveAttribute('href', /#\/game\/2026020150\?gameLeague=nhl$/);
 
           const panelIds = await section
             .getByRole('region', { name: 'Team Form' })

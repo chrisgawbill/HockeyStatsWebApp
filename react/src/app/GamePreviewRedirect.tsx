@@ -1,7 +1,12 @@
 import { ReactNode } from 'react';
 import { Navigate, useLocation, useParams } from 'react-router-dom';
 import { useListOfGames } from '@/features/schedule/hooks/ScheduleContext';
-import { getMatchupPreviewPath, isPreviewGame } from '@/lib/gamePath';
+import {
+  MATCHUP_LEAGUE,
+  getMatchupPreviewPath,
+  isPreviewGame,
+  readGameLeague,
+} from '@/lib/gamePath';
 import { useLeague } from '@/lib/LeagueContext';
 
 /**
@@ -13,7 +18,8 @@ import { useLeague } from '@/lib/LeagueContext';
  * location because the season provider may replace a bare `/game/:gameId`
  * URL with its `?season=` copy right after the redirect fires; the new key
  * fires it again from that copy. The matchup page is NHL only, so AHL games
- * always open the game page.
+ * always open the game page. The season list is the app league's, so a link
+ * naming another league (`?gameLeague=`) skips the check.
  */
 export default function GamePreviewRedirect({
   children,
@@ -24,11 +30,13 @@ export default function GamePreviewRedirect({
   const location = useLocation();
   const { listOfGamesData } = useListOfGames();
   const { league } = useLeague();
+  const gameLeague = readGameLeague(location.search) ?? league;
   const game = listOfGamesData.find(
     (seasonGame) => String(seasonGame.gameId) === gameId,
   );
   if (
-    league === 'nhl' &&
+    league === MATCHUP_LEAGUE &&
+    gameLeague === league &&
     game &&
     isPreviewGame(game.gameState, game.gameTime)
   ) {

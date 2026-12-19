@@ -11,6 +11,7 @@ import InstallBanner from '@/features/install-prompt/components/InstallBanner';
 import LoadingState from '@/components/LoadingState';
 import ErrorState from '@/components/ErrorState';
 import GamePreviewRedirect from '@/app/GamePreviewRedirect';
+import GameLeagueScope from '@/features/game-detail/components/GameLeagueScope';
 import RedirectGate from '@/app/RedirectGate';
 import { APP_PATHS } from '@/lib/appRoutes';
 
@@ -112,7 +113,9 @@ export default function App() {
                             path="game/:gameId"
                             element={
                               <GamePreviewRedirect>
-                                <GameDetailPage />
+                                <GameLeagueScope>
+                                  <GameDetailPage />
+                                </GameLeagueScope>
                               </GamePreviewRedirect>
                             }
                           />

@@ -4,6 +4,10 @@ import { useAfterActionReports } from '@/features/after-action-reports/hooks/Aft
 import { useFavoritePlayers } from '@/features/favorite-players/hooks/FavoritePlayersContext';
 import type { FavoritePlayer } from '@/features/favorite-players/types/favoritePlayers';
 import type { FeedTeam } from '@/features/my-hockey/types/myHockey';
+import type { League } from '@/lib/league';
+
+/** The one league the games feed and Your players' season lines read. */
+export const FEED_LEAGUE: League = 'nhl';
 
 export interface FeedFavorites {
   isSignedIn: boolean;
@@ -25,16 +29,16 @@ export function useFeedFavorites(): FeedFavorites {
   const { available, favorites: favoritePlayers } = useFavoritePlayers();
   const teams = useMemo(
     () =>
-      sortByFanTier(favoriteTeams.filter((team) => team.league === 'nhl')).map(
-        ({ triCode, tier, label }) => ({ triCode, tier, label }),
-      ),
+      sortByFanTier(
+        favoriteTeams.filter((team) => team.league === FEED_LEAGUE),
+      ).map(({ triCode, tier, label }) => ({ triCode, tier, label })),
     [favoriteTeams],
   );
   const players = useMemo(
     () =>
       available
         ? sortByFanTier(
-            favoritePlayers.filter((player) => player.league === 'nhl'),
+            favoritePlayers.filter((player) => player.league === FEED_LEAGUE),
           )
         : [],
     [available, favoritePlayers],

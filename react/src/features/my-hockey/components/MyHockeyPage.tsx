@@ -9,7 +9,10 @@ import { useAfterActionReports } from '@/features/after-action-reports/hooks/Aft
 import { useFavoritePlayers } from '@/features/favorite-players/hooks/FavoritePlayersContext';
 import FavoritePlayersRow from '@/features/favorite-players/components/FavoritePlayersRow';
 import type { FavoritePlayer } from '@/features/favorite-players/types/favoritePlayers';
-import { useFeedFavorites } from '@/features/my-hockey/hooks/useFeedFavorites';
+import {
+  FEED_LEAGUE,
+  useFeedFavorites,
+} from '@/features/my-hockey/hooks/useFeedFavorites';
 import { useMyHockeyData } from '@/features/my-hockey/hooks/useMyHockeyData';
 import { buildMyHockeyFeed } from '@/features/my-hockey/utils/feedSelection';
 import {
@@ -43,7 +46,12 @@ function GameSections({ feed, now }: { feed: MyHockeyFeed; now: Date }) {
         emptyText="No upcoming games."
       >
         {feed.upNext.map((item) => (
-          <UpNextRow key={item.game.gameId} item={item} now={now} />
+          <UpNextRow
+            key={item.game.gameId}
+            item={item}
+            league={FEED_LEAGUE}
+            now={now}
+          />
         ))}
       </FeedSection>
       <FeedSection
@@ -55,6 +63,7 @@ function GameSections({ feed, now }: { feed: MyHockeyFeed; now: Date }) {
           <LastResultRow
             key={item.game.gameId}
             item={item}
+            league={FEED_LEAGUE}
             report={findReport(item.game.gameId)}
             onOpenReport={markRead}
           />
@@ -114,12 +123,12 @@ function HomeFavorites() {
   const renderPlayerLines = (player: FavoritePlayer) => {
     // The feed holds NHL players only; an AHL id can match an NHL one.
     const item =
-      player.league === 'nhl'
+      player.league === FEED_LEAGUE
         ? feed?.players.find(
             (entry) => entry.player.playerId === player.playerId,
           )
         : undefined;
-    return item ? <FeedPlayerLines item={item} /> : null;
+    return item ? <FeedPlayerLines item={item} league={FEED_LEAGUE} /> : null;
   };
 
   let gameContent: ReactNode = null;

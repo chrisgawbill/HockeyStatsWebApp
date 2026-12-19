@@ -1,5 +1,7 @@
 import { Link } from 'react-router-dom';
 import TeamLogo from '@/components/TeamLogo';
+import { getGamePagePath } from '@/lib/gamePath';
+import type { League } from '@/lib/league';
 import type { FeedGameItem } from '@/features/my-hockey/types/myHockey';
 import {
   formatShortDate,
@@ -13,6 +15,8 @@ import styles from '@/features/my-hockey/components/MyHockey.module.css';
 
 export interface LastResultRowProps {
   item: FeedGameItem;
+  /** The game's league, named in its link. */
+  league: League;
   /** Present when the game has an After Action Report in the inbox. */
   report: { read: boolean } | null;
   onOpenReport: (gameId: number) => void;
@@ -25,6 +29,7 @@ export interface LastResultRowProps {
  */
 export default function LastResultRow({
   item,
+  league,
   report,
   onOpenReport,
 }: LastResultRowProps) {
@@ -35,7 +40,7 @@ export default function LastResultRow({
   return (
     <li>
       <Link
-        to={`/game/${game.gameId}`}
+        to={getGamePagePath(game.gameId, league)}
         className={styles.row}
         onClick={() => {
           if (report && !report.read) onOpenReport(game.gameId);
