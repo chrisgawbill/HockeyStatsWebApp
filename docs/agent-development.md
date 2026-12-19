@@ -93,7 +93,8 @@ concurrently.
 
 A green build alone cannot verify new rules, fairness, or visual behavior.
 The coder runs the ticket's required tests and these frontend checks from `react/`:
-`pnpm tsc`, `pnpm test`, `pnpm format:check`, and `pnpm build`.
+`pnpm tsc`, `pnpm test`, `pnpm format:check`, `pnpm build`, `pnpm lint`, and
+`pnpm lint:imports`.
 See [test documentation](../react/src/test/README.md) for coverage requirements.
 Documentation-only changes use link, content-preservation, and diff checks;
 frontend builds and Spotter are unnecessary unless behavior is affected.
