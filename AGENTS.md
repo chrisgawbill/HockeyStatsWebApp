@@ -6,8 +6,10 @@ Keep startup context small. Read in this order:
    verification, delivery, and completion reporting.
 2. The selected `docs/tickets/<ID>.md`; use the
    [ticket index](docs/agent-ticket-index.md) only to find a ticket or dependency.
-3. For code changes, [code conventions](docs/code-conventions.md), then only
-   ticket-relevant headings in [architecture](docs/architecture.md) and designs.
+3. For code changes, [code conventions](docs/code-conventions.md), the
+   [architecture rules](docs/architecture.md) in full (short), then the
+   `README.md` of each feature the ticket touches and only ticket-relevant
+   design headings.
 4. Search for relevant symbols and inspect the smallest useful source ranges.
 
 The human is Product Owner. Follow the workflow's decision gates and carry
@@ -24,6 +26,10 @@ Stay at the lowest useful tier. Do not recursively browse for context, reread
 unchanged files without a verification reason, or retain successful raw logs.
 Once the implementation path is known, keep searches targeted. A requested
 documentation review may read the documents in scope.
+
+New facts go where the [rules page](docs/architecture.md#where-new-facts-go)
+says: a rule on that page, feature behavior in the feature's README, a dated
+Product Owner decision in [decisions](docs/decisions/README.md).
 
 Use the workflow's delegation criteria and task-specific worker packets.
 Completion reporting is defined there; do not duplicate it in tickets.

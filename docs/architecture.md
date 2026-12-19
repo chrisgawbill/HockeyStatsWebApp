@@ -1,121 +1,146 @@
 # HockeyStatsWebApp Architecture
 
-NHL stats app: React (Vite) frontend + independently deployed HockeyStatsAPI Express service + Postgres (Neon) persistence + Python/Anthropic AI subprocess. The API source lives in the separate `HockeyStatsAPI` repository; this repository contains the frontend only.
+The rules every front end change follows. Read this page in full at the start
+of a ticket. Feature behavior lives in each feature's `README.md`; dated
+Product Owner decisions live in [decisions](decisions/README.md); readability
+rules live in [code conventions](code-conventions.md).
 
-## Rules and current behavior
+## What the app is
 
-Read [code conventions](code-conventions.md) for readability rules and the
-[development workflow](agent-development.md#verification) for verification.
-Backend details below describe integration context; HockeyStatsAPI owns backend
-implementation rules.
+An NHL and AHL stats app: a React (Vite) front end that calls the separately
+deployed HockeyStatsAPI. This repository holds the front end only; the API
+source, its cache, database and AI subprocess live in the `HockeyStatsAPI`
+repository, which owns all backend rules.
 
-### Frontend Standard
+## Layers
 
-Bulletproof React. Features isolate their own `api/`, `components/`, `hooks/`, `types/`, `utils/`. Cross-feature imports forbidden (exceptions: `schedule` uses `game-detail` boxscore; `TeamPage` uses `schedule` game model; `TeamHero` renders `after-action-reports` `FavoriteTeamButton` and the shared header's `AccountCorner` renders its `NotificationBell`; `PlayerStatsDialog`, `PlayerStatsSection`, `ThreeStars`, `StatLeaderCard`, `StatsLeaderModal`, `PlayerStatsSelection` and `ScoringSummary` render `favorite-players` `PlayerHeadshot`/`FavoritePlayerStar` (`StatLeaderCard` also uses its `playerCardFormat` helpers), and `NotificationBell` reads `favorite-players` state to list Weekly Player Reports; `my-hockey` reads the `after-action-reports` and `favorite-players` contexts and renders `PlayerHeadshot`, and its favorite team card reads the `standings` `useStandingsData` and `schedule` `useListOfGames` contexts (mounting their providers for its own league through `LeagueDataScope`); other features import `ScheduledGame`-shaped helpers from `schedule/utils/gameStatusHelper.ts` rather than copying them; `matchup` reads the `schedule` games and `teams` `ListOfTeamsContext` contexts and renders `schedule` game models; `player-compare` renders `favorite-players` `PlayerHeadshot` and uses its `playerCardFormat` helpers; `draft-lottery` builds its board from the `standings` `StandingsTeam` model; `teams` (`TeamList`, `TeamPage`, `teamListHelper`, `teamPageHelper`) reads the `standings` context and `StandingsTeam`; `teams` `TeamInjuriesSection` reads `my-hockey` `hooks/useInjuryRows.ts` (load, rows from `buildWhosBackRows`, updated label, retry), so the team page and the favorite team card list injuries the same way; `StandingsPage` reads the `schedule` games context for the playoff race (race math in `lib/playoffRace.ts`); `favorite-players` opens `teams` `PlayerStatsDialog` from its cards and loads that dialog's data through the `teams` API and player-stats helpers). Shared primitives keyed on bare values (a `gameState` string, a date string) live in `react/src/lib/` instead — features import from `lib/` rather than copying a helper or reaching into another feature.
-
-### API Boundary
-
-The frontend calls the deployed API through `VITE_API_URL` and feature API modules. The API repository owns the Feghhi 3-Pattern backend, cache/database infrastructure, NHL clients, and AI subprocess. The design library has no API or network dependency.
-
-### Mapping Boundary
-
-Anti-corruption layer in `slices/<slice>/mappers/`. Raw NHL payloads cached first via `GetOrFetch`; mapping runs **after** cache read on outbound response. Never cache normalized contracts.
-
-### Imports
-
-Frontend uses `@/*` (`react/src/*`). Backend uses Node subpath imports with `.js` extensions: `#presentation/*`, `#slices/*`, `#platform/*`, `#composition/*`. No relative climbing (`../../`).
-
-### Game previews on /matchup (PREVIEW-01)
-
-A game that has not started previews on `/matchup?teamA=<away>&teamB=<home>&game=<id>`. `lib/gamePath.ts` (`isPreviewGame`, `getGamePath`, `getMatchupPreviewPath`) decides: future/pregame **and** the scheduled start still ahead goes to the matchup page (`MATCHUP_LEAGUE`, NHL only), anything else to the game page in the game's league (`getGamePagePath`, `/game/:gameId?gameLeague=<league>`; GAME-LINK-01); the start-time check keeps a season list loaded before puck drop from sending a started game back. Schedule day cards and calendar chips, the team page schedule strip and the Up next rows (home strip and My Hockey) all link through it, so every game card is clickable (the ticket button stops propagation). `/game/:gameId` is wrapped by `app/GamePreviewRedirect`, which redirects (history replace, route state kept) from the loaded season list, skipped when the link names another league than the list's; `GameDetailPage` repeats the check on its box score for games the list lacks. Both `<Navigate>`s are keyed on `location.key` because the season provider can replace a bare URL with its `?season=` copy right after the redirect fires. `matchup/utils/matchupGameContext.ts` parses `game=` and accepts it only for a season game between the two selected teams; changing a team drops it. The preview header shows away at home, date, arena and a puck-drop chip (`PuckDropStatus`) that a local timer (`lib/useHasTimePassed`, no network) turns into a link to the game page at the scheduled start. The page reads only the loaded season games and league team list and never polls. Every matchup (preview or not) shows a `TeamDna` card per team (`MatchupTeamDna`, ranked from the league list, tinted with `lib/teamColor` `getTeamAccentColor`): side by side from 768px, one at a time behind a team switch (`SlidingToggle`, also swipeable) on phones; hidden while the list loads, on error, or with no season data. Order: series summary, Team DNA, form, played, upcoming. Shared pieces: `components/TeamDna` (optional `title` and `teamColor`; without a color it inherits `--color-primary`, which the team page sets) and `components/FormStrip`, each with its own CSS module; their pure helpers live in `lib/teamDna.ts`, `lib/teamForm.ts` and `lib/teamColor.ts` with structural input types, so `lib/` imports no feature types.
-
-### Favorite players and Weekly Player Report (WPR-01)
-
-`features/favorite-players` owns favorite players (max 10) and the Monday report. `PlayerHeadshot` is the reusable headshot with a corner `FavoritePlayerStar` button (own button, so tapping the photo keeps the host's behaviour; signed-out and limit messages show as a fixed toast; hidden when the API predates favorite players, i.e. `GET /api/favorite-players` 404s). `FavoritePlayersProvider` (mounted in `index.tsx` beside `AfterActionReportsProvider`) loads favorites, the reports (`/api/weekly-player-reports`) and the one push switch (`/api/push/weekly-report`) on sign-in, on refocus, and every 15 minutes. The bell inbox merges weekly reports with After Action Reports by time and sums both unread counts; the switch sits under the phone-notification controls. `/weekly-report[/:weekStart]` renders the frozen report (opening marks it read) and the favorites list with unstar buttons. Weekly pushes carry `kind: "weekly-report"`; `sw.js` posts the read token and opens `#/weekly-report/<weekStart>` (`wpr-navigate` / `wpr-report-read` messages). The API (HockeyStatsAPI, API-WPR-01) builds reports Monday ~9:00 ET for the previous Monday–Sunday ET week and skips league-break weeks. STAR-01 put the starred headshot on leaderboard dialog and scoring-summary rows and a bare `FavoritePlayerStar` before box-score names (no photos there); the leaderboard dialog hides its Pos column at ≤576px so names fit. `lib/playerHeadshot.ts` holds the NHL default-mug URL the player lists fall back to. The Leagues page's stat leaders (HOME-LEAD-01; on home until HOME-HUB-02) render `StatLeaderCard` as a stat variant of the shared `FavoriteCard` (category, big value, name, TEAM · POS; the star is its own button, the card body opens `StatsLeaderModal`): phones get one "Stat leaders" section with a Skaters / Goalies switch over a 2×2 grid, which a horizontal swipe also switches (`lib/useHorizontalSwipe`), from 768px both groups show under their own headings (`StatLeadersSection`, `lib/useMediaQuery`). Since FEED-02, `FavoritePlayersRow` (originally HOME-FAV-01) appears on My Hockey, with season and last-game lines on each card; since HOME-HUB-04 My Hockey is home. WPR-02 adds a "Favorite teams" section below the players for reports that carry API-WPR-02's frozen `teams[]` (none on older reports): `WeeklyReportTeamCard` shows the week's results and the shared `components/TeamFormPanel` built with `buildTeamForm` from the frozen `formGames`, in fan-tier order and the team's accent color. `TeamFormPanel` (with `PointsPaceSparkline` and `SplitBars`) moved from `features/teams` to `components/`; pages pass placement via `className` and a unique `headingId`.
-
-### Schedule game status (SCHED-STATUS-01)
-
-`GET /schedule/` serves the season schedule from a 12-hour cache, so the API (`scheduleService.getSeasonSchedule` with `mappers/gameStatusOverlay.js`) brings each started, not yet `OFF` game up to the furthest-along state already cached for it (its boxscore and landing payloads and its teams' current club weeks; cache reads only, never moving a game backwards), with that payload's scores and period type. `ScheduleContext`'s backfill fetches the boxscore of past games missing a score or a final state and takes the score, `gameState` and period type from it.
-
-### My Hockey (FEED-01)
-
-`features/my-hockey` owns home, `MyHockeyPage` at `/` (HOME-HUB-04; see Home below: the favorite team cards, Your players, Up next, Last results, or an invitation). Its own `api/` reads `/team/schedule/:triCode` (one per favorite team and favorite player's team; the API caches it 12 hours), `/schedule/:gameId` box scores for games that have started but are not final there and for each player team's latest game, and the per-team skater/goalie summaries; identical requests within a minute are shared so a quick revisit reuses them. Pure selection (`utils/feedSelection.ts`: next/last game, live first then start time, newest final first, a shared game once from the higher-tier favorite) and formatting (`utils/feedFormat.ts`) are unit tested. Refreshes on refocus and every 5 minutes while visible. A failed team schedule hides only that team. Favorite teams are capped per league (HOME-HUB-05, API-HUB-01: 3 each, `lib/favoriteTeamRules.ts`, which the card config also reads): `lib/apiClient` keeps an error response's JSON `body` on `ApiError`, the API's 409 `{ error: "favorite_team_limit", league, limit, message }` becomes `FavoriteTeamLimitError` with `after-action-reports` `utils/favoriteTeamLimit.ts` `readFavoriteTeamLimit` (falling back to the attempted league and its rule), and the team-page star says "You can follow up to 3 NHL teams. Unfavorite one first." (`describeFavoriteTeamLimit`). `lib/teamLogo.ts` builds the themed NHL logo URL, rendered by `components/TeamLogo`. Feed rows live in their own files (`UpNextRow`, `LastResultRow`, `FeedPlayerRow`, `FeedSection`, `FeedList`) and use the shared `FanCategoryBadge` (also on `FavoriteCard`), `SectionHeading` (home rows, stat leaders) and `PageIntro` (also the Weekly Player Report).
-
-### Favorite team card (TEAMCARD-01)
-
-`my-hockey` `FavoriteTeamCard`, rendered at the top of home, one per switched-on league (`listHomeLeagueCards`, NHL first; HOME-HUB-04) whatever league the Leagues page shows: `LeagueDataScope` gives the card its own league's standings and league schedule (`StandingsDataProvider` and `ListOfGamesProvider` take an optional pinned `league`) and adds nothing when that league is the one selected and the season is not scoped to the current one (one card component for every league, configured by the league's entry in `config/leagueCardConfig.ts` (TEAMCARD-17: whether it is switched on, its team limit of 3, whether it has a primary, which modes and sections apply, read through `findLeagueCardMode` and `sections`; only the NHL is switched on, and AHL and PWHL keep the NHL-only modes and sections off; standings still come from the shared `standings` context); the card teams from `hooks/useCardTeams.ts`, each team's colors from `hooks/useCardTeamColors.ts` over the league's `getTeamList`, each team's region in `FavoriteTeamSlot`, its full card in `TeamCardPanel` and `FavoriteTeamCardContent`; each card section (Top prospects, Young core, Injuries, Next game) is a `CardSection`, a divider and an overline title with an optional updated label or action, and each part keeps its styles in its own CSS module, with the few shared ones in `FavoriteTeamCard.module.css`), shows the league's favorites in accordion order (`utils/favoriteTeamCard.ts` `orderCardTeams`: the primary, `isPrimary`, else the earliest Diehard, else the earliest favorite, then the rest in tier order, earliest first, up to the league's limit; `FavoriteTeam.isPrimary` defaults to false until API-TEAMCARD-01): badge, name, record and league rank from the `standings` context, an optional mode tag, the mode body (tanking: the team's draft lottery spot, its 1-based position in the `standings` `draftLotteryOdds` list, and its odds at No. 1, or "Not in the lottery right now", with a "Lottery board →" link to the Leagues page's lottery board (`/leagues#draft-lottery`, the `lib/homeSections.ts` id), which `lib/useLandOnHashSection.ts` lands below the sticky app bar and focuses (TEAMCARD-16, HOME-HUB-03); TEAMCARD-03; then `TopProspects`, up to five prospects from `api/prospectsApi.ts` (`GET /team/prospects/:triCode`, API-TEAMCARD-02) chosen by `utils/prospects.ts` `selectCardProspects` from the API's `rank` and `alwaysListed` (API-TEAMCARD-07; the browser never ranks, so an unranked list shows nothing), with real stats or the draft slot; "+N more prospects" drops the next best open in place, up to ten in all (`selectMoreProspects`, the shared `CardMoreRows`, whose "Show fewer" keeps its button where it was on screen); an empty, unranked or failed list hides the section, never a card error; TEAMCARD-04; then `YoungCore`, up to four roster players 25 and under (ages on the regular season's first day, the Eastern date of the earliest regular-season game in the league schedule, else the team's) against last season, from `api/youngCoreApi.ts` (the roster with `birthDate`, API-TEAMCARD-03; this season's team summaries and last season's league-wide ones) built by `utils/youngCore.ts` `buildYoungCore` (four rows, the rest dropping open in place under "+N more"); a roster without birth dates asks for nothing more and, like a failure, hides the section; TEAMCARD-05; a `SlidingToggle` in its heading switches the same rows to each player's last 10 games against their own season rate (`api/youngCoreRecentApi.ts`, `GET /team/young-core-recent/:triCode`, API-TEAMCARD-08; `utils/youngCore.ts` `buildLastTenRows`, real game counts under 10), kept for the browser session in `sessionStorage` (`hooks/useYoungCoreView.ts`) and hidden while the totals load or after they fail; TEAMCARD-12; playoff: a one-line clinch strip from `lib/clinchScenario.ts`, which enumerates tonight's results for the team and every conference rival that can still reach its points, at most six games, and proves a clinch or elimination with a division plus wild card bound that counts ties against the team, worded by `lib/clinchScenarioText.ts`; "Clinched" follows the NHL `clinchingIndicator`; TEAMCARD-06; once the NHL marks a clinch, `ClinchedLook` replaces the strip with a Clinched badge naming the level from `standings/utils/clinchStatus.ts` and a Game 1 countdown, the card's only `.ds-aero-glass`, tinted with `--team-accent`; Game 1 is `lib/gameOneCountdown.ts` `findGameOne`, worded by `describeTimeUntil`, ticked by `lib/useMinuteClock.ts` and flipped to a preview link by `lib/useHasTimePassed.ts`, local timers only; TEAMCARD-10; under either, `PlayoffOutlook` (TEAMCARD-07) shows the team's entry from the nightly odds run: playoff odds, projected seed (in division or wild-card terms) and Cup odds, the likeliest first-round opponent linking to `/matchup` for the two teams (`lib/gamePath.ts` `getMatchupPath`), and an "Updated <night>" line (no estimates label, Product Owner 2026-12-14); `utils/playoffOutlook.ts` `formatOddsPercent` rounds every odds figure on the card and the strip ("<1%", ">99%", exact 0 or 100 only once the NHL marks the team eliminated or clinched); in playoff mode the mode tag leaves the odds to that row), "Injuries" in every mode (TEAMCARD-08: `TeamInjuries` reads `api/injuriesApi.ts`, `GET /team/injuries/:triCode`, API-TEAMCARD-05, through `hooks/useInjuryRows.ts` and renders the shared `components/WhosBack` `WhosBackList`; soonest back first and status wording in `lib/injuryStatus.ts`, whose `getInjuryStatusTone` tints injured reserve red and day-to-day amber; a muted icon per injury reason from the keyword table in `lib/injuryIcon.ts`, drawn by `components/InjuryIcon`, bandage when nothing matches; hidden while loading or when the source is down), and the next game (`useTeamSchedule` over the shared `fetchTeamGames`, `selectNextGame`, `UpNextRow`). Under the card (and on its own when the card hides for the primary team's off-season), `CollapsedTeamCard` (TEAMCARD-11) shows each other favorite in that order as one button, in its own `lib/teamScheme.ts` colors: logo, record, the mode chip by the same rule and odds, and one stat from `describeStripStat` (playoff odds, the lottery spot, or once in the playoffs the series score from `lib/playoffSeries.ts`, counted from its own final playoff games); its schedule failing or its off-season hides only the strip. The league's favorites (up to three, TEAMCARD-17) form an accordion (TEAMCARD-15): each team has a `FavoriteTeamSlot` holding its full card and its collapsed strip, each inside `CardCollapse` (a `grid-template-rows` 0fr/1fr transition on the shared medium motion tokens, none under reduced motion; the hidden one is `inert`); the primary starts expanded on every visit, tapping a collapsed card (`aria-expanded="false"`) expands it, collapses the open one and moves focus into the opened card, while `lib/holdInView.ts` keeps the tapped team's region where it was on screen (below the sticky app bar) as the card above it shrinks (TEAMCARD-16); the order stays primary first and the expanded card has no collapse control. Team pages (TEAMCARD-09) show the same list in an "Injuries" section under the roster (`teams` `TeamInjuriesSection`, anchor `#injuries`, current NHL season only): every player through the shared `WhosBackList` (the card's `TeamInjuries` adds its heading and shows three rows, "+N more injured" opening the rest in place through the shared `CardMoreRows` and `WhosBackRowItem`, like Top prospects and Young core; TEAMCARD-16), with its own `SectionLoadState` loading and error with Try again; `useInjuryRows` returns a load state, which the card shows only when ready. Hidden signed out, while auth restores, with no NHL favorite, for a past season, and in the team's off-season (`lib/teamOffSeason.ts`: before opening night; a playoff team once its last series is lost or the Cup won; a team that missed the playoffs from the day after its season's draft lottery date in `lib/draftLotteryDates.ts`, since no NHL field marks the lottery as run). Mode (`lib/teamCardMode.ts`): once a playoff game of the team is live or final (`lib/playoffSeries.ts` `hasStartedPlayoffs`) the card is in series mode (TEAMCARD-13, chip "Playoffs"): `PlayoffSeriesBody` shows `utils/playoffSeriesCard.ts` `buildPlayoffSeriesCard` (the latest round by game id, wins from final games only, each game's winner by game number for a seven-game bar in the team accent and neutral greys, and the series' next game), the score in words linking to `/matchup` for the pair, and its own "Next:" row in place of the card's Next game, the odds row and the clinched look; otherwise playoff odds over 25 is playoff, else tanking; eliminated before the playoffs is tanking; no odds is the neutral card; the odds carry no Projections or Estimates label (Product Owner, 2026-12-14). Odds come from `api/playoffOddsApi.ts` (`GET /standings/playoff-odds`, API-TEAMCARD-04); any failure means no odds, never a card error. Colors come from `lib/teamScheme.ts` (`@material/material-color-utilities` fidelity scheme seeded by the stored primary; the stored secondary as is when it reaches 3:1 on the card surface, else a tonal shade) as `--team-*` properties used only on the stripe, badge ring, rank and chip. A standings or schedule failure shows the card's own `SectionLoadState` error; Try again re-runs only the failed fetch.
-
-### Fan categories (FAN-01)
-
-Each favorite team and player carries a display-only `tier` (`diehard` | `fan` | `curious`, default `fan`) and an optional `label` (max 24 graphemes), edited with `PATCH /api/favorites/:triCode` and `/api/favorite-players/:playerId` (`updateTeamCategory` / `updatePlayerCategory`, optimistic with rollback). API modules default a missing `tier`/`label`, so an older API still works. Shared presentation lives outside the features: `lib/favoriteCategory.ts` (tiers, badge text, tier sort, grapheme count), `components/FavoriteCategoryMenu.tsx` (portal popover opened by the starred `FavoriteTeamButton` / `FavoritePlayerStar`), and `components/FavoriteRowSection.tsx` + `FavoriteCard.tsx` (vertical home cards, picture straddling the top border). `favorite-players/FavoritePlayersRow` feeds those and is composed by home (sorted Diehard, Fan, Curious); the "Your teams" row (`FavoriteTeamsRow`) left with HOME-HUB-04, so a team's menu is on its team page star. Primary team (TEAMCARD-02; one per league since HOME-HUB-05): a favorite team's menu offers a "Make primary" toggle above the tiers in each league the rules give a primary (`allowsPrimaryTeam`; `setTeamPrimary`, PUT/DELETE `/api/favorites/:triCode/primary` with the league query, other leagues' primaries untouched, optimistic with rollback through `utils/favoriteTeamUpdates.ts`); it is hidden while the favorites response has no `isPrimary` field (the API module keeps it undefined then). The home team card follows the primary team.
-
-### Player comparison (COMPARE-01)
-
-`features/player-compare` owns `/compare?players=<id>,<id>[,<id>]` (plus the app's `season=`), two or three skaters or goalies side by side. `lib/comparePath.ts` is the URL contract (`parseComparePlayerIds`: drops non-numeric/non-positive and repeated ids, max 3; `getComparePath`), shared with the entry point, a "Compare" link beside Close in `teams` `PlayerStatsDialog` (reached from roster rows and favorite player cards), so neither feature imports the other. The page makes two calls, the league-wide `/player/skater/summary` and `/player/goalie/summary` (every player since API-COMPARE-01, with `teamTriCodes`, `shots`, `shootingPct`), which feed both the picker and the table. `utils/compareSlots.ts` turns the URL ids into columns: the first found player sets the group, an id with no season line gets an `unknown` slot and a player from the other group an `otherGroup` slot, each with Remove; picking or removing replaces `players=` (no history entry). `PlayerPicker` is an ARIA combobox over `utils/playerSearch.ts` (2+ letters, accent-insensitive word prefixes, last-name matches first, then games played, 8 results, picked players excluded). `CompareTable` renders `utils/compareStats.ts` rows (skaters GP, G, A, P, PPG = points per game, +/-, SOG, S%, TOI/GP; goalies GP, W, GAA, SV%, SO); `utils/bestValue.ts` marks each row's best (GAA lower, GP never, every tied leader, values compared at displayed rounding, all-tied rows and missing values unmarked). The stat-label column is sticky and a third player scrolls inside the table (`overflow-x: auto`, positioned so hidden "(best)" text is clipped there), never the page. Headshots use `lib/playerHeadshot.ts` `getSeasonHeadshotUrl` with the last listed team; the roster-dialog formatters (`formatSavePct`, `formatGaa`, `formatPlusMinus`, `formatMinutesSeconds`) live in `lib/statFormat.ts`.
-
-### Home sections load on their own (HOME-LOAD-01)
-
-The Leagues page's skater leaders, goalie leaders, the draft lottery and standings each show their own state through `components/SectionLoadState` (the shared `LoadingState` spinner, or `ErrorState` with Try again re-running only that fetch, in space held at about the loaded height; the section heading stays outside it). Leader groups load and fail separately; the lottery and standings share the one standings fetch, so they error and recover together. The stat leaders and the lottery board are shared components (`stat-leaders/components/LeagueStatLeaders`, `app/DraftLotteryBoard`); since HOME-HUB-04 only the Leagues page renders them (`qa/home-loading.spec.mjs` checks them there).
-
-### Board game exception
-
-`features/board-game` (Rink Quest, see `docs/board-game-design.md`) is a self-contained game with no cross-feature imports. It additionally uses `engine/` (pure rules, no React), `ai/` (pure CPU policy), and `data/` (constant tables). Import direction: `components → hooks → ai → engine → data → types`. Its randomness is seeded via `engine/rng.ts`; state changes only through `gameReducer`. One narrow carve-out: `features/board-game/api/streakSync.ts` (driven by `hooks/useStreakSignInSync.ts` and `useBoardGame`) may call the network, for the optional Google sign-in streak backup/sync only, and only for a user who has signed in. `engine/`, `ai/`, `data/`, and the rest of `hooks/`/`components/` still make zero network calls.
-
-### Site-wide account (Google and Discord; Product Owner approved)
-
-Sign-in is optional and shared by every page. `lib/auth/AuthContext.tsx` (`AuthProvider`/`useAuth`, mounted in `app/index.tsx`) owns the app session token; `lib/auth/authApi.ts` exchanges Google Identity Services credentials for it. Discord sign-in (API-AUTH-02) is OAuth code plus PKCE in `lib/auth/discordAuth.ts`: `useAuth().signInWithDiscord()` keeps the state and verifier in sessionStorage (every access guarded) and leaves for Discord; on return to the app root `AuthProvider` removes `code`/`state` from the URL, checks the state, and posts `/api/auth/discord`; a cancel, deny or mismatched state leaves the user signed out. The global header (`components/AccountCorner.tsx`) shows `SignInIconButton` when signed out (SIGNIN-01: the bell's glass circle with a person figure, opening `SignInDialog` with Google and Discord; `lib/auth/signInProviders.ts` hides a provider whose `VITE_*_CLIENT_ID` was not set at build time) and the After Action Report bell plus avatar menu when signed in. The home Up next strip's signed-out prompt uses `components/SignInButton.tsx` (a "Sign in" text button opening the same `SignInDialog`); Rink Quest's pre-game screen opens `SignInDialog` from a pixel-style `GameButton` "Sign in". `GoogleSignInButton` is used only inside the dialog. Features react to `useAuth().token` for their own sync; nothing else stores credentials. `useAuth().isRestoring` is true while a saved token is being checked on load, so signed-out prompts (the home Up next strip's sign-in line) do not flash for returning users. Service worker access goes through `lib/serviceWorker.ts` `getServiceWorkerContainer()`: Firefox private windows keep `navigator.serviceWorker` but set it to undefined, and the root favorites providers crashed the whole app on it.
-
-### After Action Reports
-
-`features/after-action-reports` lets a signed-in user favorite teams (team page star) and keeps an inbox of reports, one per completed game a favorite plays from the time it was favorited (a game that started up to 12 hours earlier still counts). The API computes reports on request from cached schedules (the hosted API sleeps, so nothing runs on an in-process timer); the frontend refreshes every 5 minutes while a tab is visible and on refocus. Opening a report (inbox row or browser alert) marks it read and routes to `/game/:gameId`. Browser alerts use the Notification API only while a tab is open, require an explicit opt-in click, and alert each game once per browser. Phone push (AAR-02): the site is an installable PWA (`public/manifest.json`, generated HS icons in `public/icons/` via `react/scripts/generate-icons.mjs`) with a hand-written `public/sw.js` (push + notification click only, no fetch/offline caching) registered at `BASE_URL + sw.js?api=<API origin>` with scope `BASE_URL`. `hooks/usePushNotifications.ts` + `utils/pushNotifications.ts` read `GET /api/push/config`, derive on/off/denied/iOS-install-hint state from the device's real `PushSubscription`, and subscribe/unsubscribe via `/api/push/subscriptions`; sign-out deletes this device's subscription. The bell inbox hosts the opt-in and per-team mute (`PUT /api/favorites/:triCode/push-mute`); with push on, tab-only browser alerts are suppressed. Tapping a notification posts its read token to `/api/push/read`, focuses or opens `#/game/<gameId>`, and tells open tabs to refresh the inbox. Push timing and delivery (API-PUSH-02): the project-agnostic `notifier` service on the dev server (`HockeyStatsAPI/notifier/`) calls the secured `POST /api/push/dispatch` every 5 minutes 16:00–08:59 UTC; the API skips the work unless the NHL scoreboard shows a live or recent final, so a push lands ~5–10 minutes after the final horn. Pushes are queued in the notifier and retried until delivered or 6 hours old; gone subscriptions come back to the API through `POST /api/push/notifier-events`. Each report pushes once per user (a sent ledger seeded at opt-in, so nothing old is pushed); all-muted games are recorded without sending; no quiet hours.
-
-### Share the page (SHARE-01)
-
-`components/ShareButton` sits in `PageHeader`'s phone top bar (`nav-secondary-utility`, so it never renders in the desktop header) before the account controls, styled like the bell; hidden on `/diagnostics`. `lib/sharePage.ts` shares `location.href` as is (hash routes rebuild the view, `season=` included) with the title `<first h1> · Hockey Stats`: `navigator.share` when present (and `canShare` agrees), else the link is copied; a closed share sheet (`AbortError`) is silent, a blocked one (`NotAllowedError`) falls back to copying, anything else shows an error. Messages go through one `role="status"` live region portalled to `body`, shown as a toast under the top bar ("Link copied" for 3s, errors 6s).
-
-### Install banner (Product Owner approved)
-
-`features/install-prompt` shows a mobile-only (≤576px) floating card above the bottom nav: "Install Hockey Stats · Get final-score alerts". Chromium gets **Install** (the `beforeinstallprompt` event captured early by `lib/installPrompt.ts`, imported from `app/index.tsx`); iOS gets **How?** → Share → Add to Home Screen steps. Never on the first visit: eligible from the second browser session or after opening a `/team/:id` or `/game/:id` page. ✕ / dismissed native prompt / "Got it" snooze 30 days; never shown when standalone or after `appinstalled`. State lives in `localStorage` `installPrompt.*` keys; while visible it sets `body[data-install-banner]` so `PageHeader.module.css` lifts (or, for the iOS steps card, hides) the search FAB. iOS/standalone detection is shared in `lib/displayMode.ts`.
-
-### Leagues page and app routes (HOME-HUB-02)
-
-`lib/appRoutes.ts` holds the app's page paths (`APP_PATHS`): `/leagues`, and Schedule, Standings and Team list at `/leagues/schedule`, `/leagues/standings` and `/leagues/teams`. Links, nav items, back-button fallbacks and source-page labels use it instead of path strings; API paths are not in it. `app/LeaguesPage` (`/leagues`) shows the pill row, then the league toggle and season picker (the app-wide league and season; since HOME-HUB-03 the only place to switch league), which stand in for a visible title (HOME-HUB-06; the h1 "Leagues" is visually hidden), then stat leaders and, in the NHL view, the draft lottery board. The pill row is `components/PillNav` (a list of `{ label, path }` links on the design system's `.ds-nav-link`, the current page marked `aria-current="page"`, tighter on phones so four pills fit at 375px), given `LEAGUE_PAGE_LINKS` (Overview for `/leagues` itself, then Schedule, Standings and Team list; HOME-HUB-06) by `components/LeaguePagesNav`, which renders it first in the page, with its own spacing, on the Leagues page and the three sub-pages, so the row never moves between them and every sub-page leads back to the Leagues page. `app/RedirectGate`, above `LeagueProvider` in `App`, sends the old `/schedule`, `/standings` and `/teamList` (and unknown `/leagues/…` pages, to `/leagues`) to their new paths with the query and hash kept and the history entry replaced (`getRedirectPath`, `buildRedirectTarget`); it sits above the providers so their `?league=`/`?season=` upkeep never runs on the old address. A `#<id>` hash on the Leagues page (the card's `#draft-lottery`) is landed below the app bar and focused by `lib/useLandOnHashSection.ts`.
-
-### App nav (HOME-HUB-03)
-
-`components/PageHeader` has three nav items: Home, Leagues and Rink Quest (desktop header and phone bottom nav, same list). The Leagues tab is current on `/leagues` and its sub-pages (`lib/appRoutes.ts` `isPathInSection`; Home is current only on `/`), shown by `aria-current="page"` on the design system's nav link. The header holds no league or season control: the league toggle and season picker live on the Leagues page. The share button, bell, avatar (or sign-in button) and the phone back arrow (all `.ds-icon-button` glass circles) share one size, `--header-control-size` on `.nav-bar` in `PageHeader.module.css` (36px on desktop, 40px on phones, where they sit together at the right of the top row), read by each control's own CSS module.
-
-### Home (HOME-HUB-04)
-
-`/` renders `my-hockey` `MyHockeyPage`; `/my-hockey` redirects to `/` through `LEGACY_PATH_REDIRECTS` and `RedirectGate` (history entry replaced), and the avatar menu's My Hockey link goes to `/`. Home has no visible title or season picker (Product Owner, 2026-12-17; the h1 "My Hockey" is visually hidden) and always shows the current season: `season` `CurrentSeasonScope` provides the current season (with `isScoped`) under it when the app-wide season is a past one, and `LeagueDataScope` then pins the card's standings and schedule to it, so a past season picked on the Leagues page stays there and does not change home. `utils/homeContent.ts` `chooseHomeContent` picks what follows from the session and both favorite lists (`hasLoadedFavorites` on the team and player favorite contexts): nothing while a session or the favorites load; signed out, or signed in with no favorites, a `components/InvitePanel` (message, action label and path passed in by the page's `HOME_INVITES` config, "Go to Leagues" to `/leagues`); otherwise any trim notes, the favorite team cards, Your players, then Up next and Last results for the favorite teams. Trim notes (HOME-HUB-05): `GET /api/favorites` carries `trimNotices` (`[{ league, kept, removed, trimmedAt }]`, read by `readTrimNotices`; missing reads as none), held by the favorite teams context; `my-hockey` `TrimNotices` shows one shared `components/DismissibleNotice` per league in home's league order ("You can follow 3 teams per league; we kept … in the NHL.", `utils/trimNoticeText.ts`, team names from `getTeamList`), and "Got it" calls `DELETE /api/favorites/trim-notice?league=`, so it stays gone on every device (a failed dismiss puts it back). Stat leaders, the draft lottery and standings are on the Leagues page only.
-
-### League toggle (AHL-01)
-
-`lib/LeagueContext.tsx` holds the shown league (`nhl` default, `ahl`), with its pure helpers in `lib/league.ts`; it lives in `lib/` rather than a feature because every feature reads it. `LeagueProvider` (inside HashRouter, around `SeasonProvider`) reads `?league=ahl`; NHL URLs carry no league, so NHL requests and links are unchanged. The device remembers the last choice (`localStorage`), and a bare navigation in the AHL view gets `league=ahl` back. The Leagues page's `LeagueToggle` switches in place, or moves to the team list, schedule or home when the page has no twin in the other league (`getLeagueSwitchPath`). Every feature may read `useLeague()` like `useSeason()`; `LeagueScope` shows another league to everything under it without changing the app's league or the remembered one. Game links name their game's league as the game page's own `?gameLeague=` (GAME-LINK-01; `lib/gamePath.ts` `GAME_LEAGUE_PARAM`, `getGamePagePath`, `readGameLeague`), and `game-detail` `GameLeagueScope` wraps the game page in `LeagueScope` for it, so a game opened from home, a report, the bell, a push, search or the matchup page loads its own league whichever league the visitor last picked, and the Leagues page keeps that pick. Each link's league comes from its source: the card's team, the feed's `FEED_LEAGUE`, `AFTER_ACTION_REPORT_LEAGUE` (also in `public/sw.js`), `MATCHUP_LEAGUE`, the report entry, or the shown league for schedule and search. API modules take a `league` argument and send it only for the AHL (`getLeagueQueryValue`). AHL team lookups use `lib/ahlTeamListData.ts` (2026-27 HockeyTech ids, codes, logos; no colors) through `getTeamList(league)`, so an AHL `TOR` is never the Maple Leafs. The AHL view hides NHL-only parts: the matchup page and game previews (AHL game links always open `/game/:id`), shot map and game flow, scoring summary and three stars, real lines, Corsi and faceoff categories, playoff race, playoff line, clinch legend, draft lottery, player comparison, and Rink Quest. Boxscore fields the AHL lacks are `null` in the types and left out of tables and totals. Favorites (AHL-02, API-AHL-03) are one list across both leagues: each `FavoriteTeam` and `FavoritePlayer` carries `league` (missing reads as `nhl`), the contexts key every favorite by league plus tri-code or player id, and the favorites API calls add `?league=ahl` for AHL ones (`withLeagueQuery`). Stars and the team button use the shown league; My Hockey cards use the favorite's own league, link with an explicit `?league=` and show an "AHL" tag on AHL ones. After Action Reports, push mutes, the weekly report and the My Hockey games feed read NHL favorites only.
-
-### Frontend tests
-
-Vitest (`cd react && pnpm test`), configured in `react/vite.config.ts` to include `src/**/*.test.ts` across features and shared libraries.
-
-### Database/Writes
-
-Neon Postgres. Concurrency-1 task queue (`runServiceTask`) runs batched multi-row upserts (`batchUpsert`). Always upsert `seasons` row first (FK root).
-
----
-
-## Directory Trees
-
-### Frontend (`react/src/`)
 ```text
-├── app/               # Root providers, HashRouter, App.tsx routes
-├── components/        # Cross-domain primitives (PageHeader, ShareButton, PageIntro, SectionHeading, FanCategoryBadge, TeamLogo, TeamDna, FormStrip, TeamFormPanel, SeasonSelector, SlidingToggle, EmptyState, SectionLoadState)
-├── features/          # Domain feature slices
-│   ├── [feature]/     # schedule, game-detail, matchup, standings, teams, stat-leaders, draft-lottery, season, diagnostics, board-game, after-action-reports, favorite-players, my-hockey, install-prompt
-│   │   ├── api/       # Typed endpoints wrapping @/lib/apiClient
-│   │   ├── components/# Feature UI + colocated CSS modules
-│   │   ├── hooks/     # Contexts and domain hooks (e.g., useStatLeaders)
-│   │   ├── types/     # Domain models/contracts
-│   │   └── utils/     # Presentation mappers, pure calculations (draft odds)
-├── lib/               # fetch apiClient (15s timeout), genAIHandler, auth/ (site-wide Google session), LeagueContext + league (shown NHL/AHL league), shared cross-feature primitives (sharePage, gameStatus, gamePath, comparePath, statFormat, playerHeadshot, dateFormat, teamColor, teamDna, teamForm)
-└── styles/            # Global styling, tokens, reset
+app/                 routes, root providers, page composition
+  ↓
+features/<feature>/  api/  components/  hooks/  types/  utils/
+  ↓
+shared code          components/  lib/  styles/
 ```
+
+An arrow means "may import". Each layer imports only itself and the layers
+below it.
+
+## Import rules
+
+- A feature imports only itself and shared code.
+- Shared code imports no feature and nothing from `app/`.
+- Features never import `app/`; `app/` composes features into pages and mounts
+  their providers.
+- Every feature may read `useLeague()` (`lib/LeagueContext.tsx`) and
+  `useSeason()`; a helper keyed on bare values (a `gameState` string, a date
+  string) goes in shared code, not copied and not reached for in another
+  feature.
+- Imports use `@/*` (`react/src/*`); no relative climbing (`../../`).
+
+### Temporary exceptions
+
+These imports break the rules today. They are recorded, not allowed: no new
+import may join this list, and each entry is removed by moving the shared piece
+into shared code or passing the other feature's component in from `app/`.
+
+Feature to feature (28 pairs, 111 imports):
+
+| Importer | Imports from |
+| --- | --- |
+| `after-action-reports` | `favorite-players` (context, API, types, weekly report format) |
+| `draft-lottery` | `standings` (`StandingsTeam`) |
+| `favorite-players` | `teams` (`PlayerStatsDialog`, API, player-stats helpers), `season` |
+| `game-detail` | `favorite-players` (`PlayerHeadshot`, `FavoritePlayerStar`, stats dialog, types), `season` |
+| `matchup` | `schedule` (games context, `ScheduledGame`), `teams` (`ListOfTeamsContext`), `season` |
+| `my-hockey` | `after-action-reports` (context, types), `favorite-players` (context, types, row, star), `standings` (context, `clinchStatus`), `schedule` (games context), `season` |
+| `player-compare` | `favorite-players` (`PlayerHeadshot`, `playerCardFormat`), `season` |
+| `schedule` | `game-detail` (box score API, broadcast type, helpers), `season` |
+| `standings` | `schedule` (games context), `season` |
+| `stat-leaders` | `favorite-players` (`PlayerHeadshot`, `playerCardFormat`), `season` |
+| `teams` | `schedule` (games, API, model, helpers), `standings` (context, `StandingsTeam`), `favorite-players` (headshot, stats dialog, types), `after-action-reports` (`FavoriteTeamButton`), `my-hockey` (`useInjuryRows`), `season` |
+
+Shared code to feature:
+
+| File | Imports from |
+| --- | --- |
+| `components/AccountCorner.tsx` | `after-action-reports` `NotificationBell` |
+| `components/useHeaderSearch.ts` | `schedule` `ScheduleContext` |
+| `components/SeasonSelector.tsx` | `season` (context, helpers) |
+| `lib/pwhlMock.ts`, `lib/pwhlMock.test.ts` | `game-detail`, `schedule`, `standings`, `stat-leaders`, `teams` (API and types) |
+| `lib/teamDna.test.ts`, `lib/teamForm.test.ts` | `teams` `team` type, `schedule` `ScheduledGame` |
+
+`features/board-game` is self-contained: it imports no other feature, and only
+its streak sync makes network calls. Its internal layering is in its
+[README](../react/src/features/board-game/README.md).
+
+## API boundary
+
+The front end calls the deployed API through `VITE_API_URL`. Every call goes
+through a feature's `api/` module over `lib/apiClient` (fetch, 15s timeout,
+typed `ApiError`). API modules take a `league` argument and send it only for a
+league other than the NHL, so NHL requests are unchanged. The design library
+has no API or network dependency.
+
+## Data flow
+
+- **Fetching** lives in a feature's `api/`, one function per endpoint.
+- **Loading, caching and refresh** live in the feature's `hooks/` (contexts and
+  hooks), which own their load state.
+- **Mapping and pure calculation** live in `utils/` (feature-only) or shared
+  code (used by more than one feature), with no React and no fetch.
+- **Components render** what hooks and utils give them. Each section shows its
+  own loading and error state, and Try again re-runs only that fetch.
+- Data flows one way: API → hooks → utils → components.
+
+## Components and styling
+
+- **Reusable by design.** A component gets its configuration through props or a
+  config object; nothing league-, team- or host-specific is hard-coded in
+  shared code.
+- **CSS modules only.** Each component keeps its styles in a colocated
+  `*.module.css`; tokens and the reset live in `styles/`; the design system's
+  `.ds-*` classes are used as they are.
+- **No inline styling.** The one exception: a `style` prop may set a CSS custom
+  property whose value comes from data or a runtime measurement (team colors,
+  measured heights), read by the module.
+- **No spaghetti code.** Small named functions, one-directional data flow, no
+  reaching across layers; see [code conventions](code-conventions.md).
+
+## Tests
+
+- Unit tests: Vitest (`cd react && pnpm test`), `*.test.ts` next to the code,
+  configured in `react/vite.config.ts`. Fixtures and coverage:
+  [test documentation](../react/src/test/README.md).
+- Browser specs: Playwright `.spec.mjs` in `react/qa/`, named after the flow,
+  with test titles that start with the ticket ID and "Verify:"; Spotter runs
+  them against a pushed branch ([workflow](agent-development.md#verification)).
+
+## Directory tree
+
+```text
+react/src/
+├── app/               # Root providers, HashRouter, routes, Leagues page (README)
+├── components/        # Shared UI primitives, each with its own CSS module
+├── features/          # One folder per feature, each with a README
+│   ├── <feature>/     # after-action-reports, board-game, diagnostics, draft-lottery,
+│   │   │              # favorite-players, game-detail, install-prompt, matchup, my-hockey,
+│   │   │              # player-compare, schedule, season, standings, stat-leaders, teams
+│   │   ├── api/       # Typed endpoints over @/lib/apiClient
+│   │   ├── components/# Feature UI + colocated CSS modules
+│   │   ├── hooks/     # Contexts and domain hooks
+│   │   ├── types/     # Domain models and contracts
+│   │   └── utils/     # Mappers and pure calculations
+├── lib/               # apiClient, auth/, LeagueContext, shared helpers and hooks
+├── styles/            # Global tokens, reset, design system setup
+├── test/              # Shared fixtures (README)
+└── types/             # Ambient type declarations
+```
+
+## Where new facts go
+
+- A rule every folder follows: this page, with Product Owner approval.
+- How a feature behaves: that feature's `README.md`, in the same pull request
+  as the change.
+- A dated Product Owner decision that outlives its ticket: a new file in
+  [decisions](decisions/README.md).
+- Ticket history, evidence and working decisions: the ticket.

@@ -24,10 +24,15 @@ tests does not establish that a mechanic is fun or a layout feels right.
 
 [AGENTS.md](../AGENTS.md) owns startup and progressive disclosure.
 [Code conventions](code-conventions.md) own readability rules; apply them during
-implementation and review. [Architecture](architecture.md) owns boundaries and
-current system behavior. Product designs own intended behavior. Each
-[ticket](agent-ticket-index.md) owns its scope, decisions, state and evidence.
-Link to these sources instead of copying their rules.
+implementation and review. [Architecture](architecture.md) owns the rules:
+layers, imports, the API boundary, data flow, styling and tests. Each feature's
+`README.md` (`react/src/features/<feature>/`, and `react/src/app/`) owns that
+feature's current behavior; update it in the pull request that changes the
+feature ([template](feature-readme-template.md)). [Decisions](decisions/README.md)
+hold dated Product Owner decisions that outlive a ticket. Product designs own
+intended behavior. Each [ticket](agent-ticket-index.md) owns its scope,
+decisions, state and evidence. Link to these sources instead of copying their
+rules.
 
 The PM performs shared discovery once. Give workers the ticket, approved
 decisions, minimum file list, and acceptance criteria, not full conversation

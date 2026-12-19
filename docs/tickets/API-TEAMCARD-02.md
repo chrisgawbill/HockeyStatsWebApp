@@ -12,7 +12,7 @@ does not authorize backend edits). Blocks
 [API-TEAMCARD-07](API-TEAMCARD-07.md) and [TEAMCARD-04](TEAMCARD-04.md).
 
 **Read:** [design: tanking mode, new data](../favorite-team-card-design.md#new-data);
-the API's mapping boundary rules ([architecture](../architecture.md#mapping-boundary):
+the API's mapping boundary rules ([architecture](../architecture.md#api-boundary), owned by HockeyStatsAPI:
 cache raw payloads, map after the cache read).
 
 **Product Owner checkpoint:** none here. The ranking rule (design decision

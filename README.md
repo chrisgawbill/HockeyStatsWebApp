@@ -9,7 +9,7 @@ React pages/components
   -> NHL public APIs, Postgres/filesystem cache, or Python AI subprocess
 ```
 
-For the full picture — layers, conventions, caching, season handling, diagnostics — start with [docs/architecture.md](./docs/architecture.md).
+For the rules — layers, imports, data flow, styling, tests — start with [docs/architecture.md](./docs/architecture.md); each feature's behavior is in its own `react/src/features/<feature>/README.md`.
 
 ## Tech stack
 
@@ -61,6 +61,7 @@ API tests run in HockeyStatsAPI; frontend tests run from `react/` with `pnpm tes
 | [Development workflow](docs/agent-development.md) | Decisions, delegation, verification, and delivery. |
 | [Code conventions](docs/code-conventions.md) | Naming, readability, reuse, and comments. |
 | [Ticket index](docs/agent-ticket-index.md) | Links to individual tickets and dependency overview. |
-| [Architecture](docs/architecture.md) | Current system behavior and boundaries. |
+| [Architecture](docs/architecture.md) | Rules: layers, imports, data flow, styling, tests. |
+| [Decisions](docs/decisions/README.md) | Dated Product Owner decisions, one file each. |
 | [Rink Quest design](docs/board-game-design.md) | Board game rules and rationale. |
 | [Opening Night 2.0 design](docs/opening-night-2-design.md) | Proposed next-generation game direction. |
