@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 
-import { get } from '@/lib/apiClient';
+import { getWithRetry } from '@/lib/apiClient';
+import { READ_RETRY_POLICY } from '@/config/queryDefaults';
 
 /**
  * How often the app asks the API whether its stored stats changed. The API
@@ -25,7 +26,8 @@ let pollTimer: number | undefined;
 async function checkStatsVersion() {
   lastCheckMs = Date.now();
   try {
-    const { version } = await get<{ version: string | null }>(
+    const { version } = await getWithRetry<{ version: string | null }>(
+      READ_RETRY_POLICY,
       '/player/stats/version',
     );
     const changed = knownVersion !== undefined && version !== knownVersion;

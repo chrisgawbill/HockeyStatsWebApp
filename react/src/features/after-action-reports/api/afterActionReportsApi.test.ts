@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { get, post } from '@/test/fixtures/apiClient';
+import { getWithRetry, post } from '@/test/fixtures/apiClient';
+import { READ_RETRY_POLICY } from '@/config/queryDefaults';
 
 vi.mock('@/lib/apiClient', () => import('@/test/fixtures/apiClient'));
 
@@ -14,20 +15,21 @@ const signedIn = { headers: { Authorization: 'Bearer token-1' } };
 
 describe('After Action Report inbox API', () => {
   beforeEach(() => {
-    get.mockReset();
+    getWithRetry.mockReset();
     post.mockReset();
   });
 
   it('reads the inbox and marks one or every report read with the session token', async () => {
     const inbox = { reports: [], unreadCount: 0 };
-    get.mockResolvedValue(inbox);
+    getWithRetry.mockResolvedValue(inbox);
     post.mockResolvedValue(inbox);
 
     expect(await fetchAfterActionReports('token-1')).toBe(inbox);
     await markAfterActionReportRead('token-1', 2026020151);
     expect(await markAllAfterActionReportsRead('token-1')).toBe(inbox);
 
-    expect(get).toHaveBeenCalledWith(
+    expect(getWithRetry).toHaveBeenCalledWith(
+      READ_RETRY_POLICY,
       '/api/after-action-reports',
       undefined,
       signedIn,

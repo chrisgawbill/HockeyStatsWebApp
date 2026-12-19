@@ -2,7 +2,7 @@
 
 Delivery rules: [development workflow](../agent-development.md).
 
-**Status:** IDEA (Product Owner picked option A, 2026-12-19; not started)
+**Status:** ACTIVE (started 2026-12-19; built, awaiting Spotter and Product Owner merge)
 
 **Origin:** Front end architecture review, Product Owner picks of 2026-12-19,
 gap 3 ("Server data is cached, polled and refreshed by hand in every context", option A).
@@ -36,6 +36,13 @@ attempt with its timeout, so retries are not doubled.
 **Decisions:**
 
 - 2026-12-19, Product Owner: option A, TanStack Query for all server data.
+- 2026-12-19, Product Owner (retry checkpoint): Query owns read retries,
+  phased. The backoff budget (3 retries at 1s, 2s and 4s, 15s timeout per
+  attempt, about 70s) lives in `config/queryDefaults.ts`; `apiClient.get()`
+  makes a single attempt with its timeout. Features not yet on Query keep the
+  same policy through an opt-in retry wrapper that reads the same config, so
+  no behavior changes and no read is retried twice; ARCH-09 to ARCH-11 drop
+  the wrapper as each feature moves.
 
 **Scope:**
 
@@ -79,6 +86,29 @@ task; the PR still lands as one commit):
 
 **Verify:** repo checks; unit tests for query options and the retry policy; schedule, home and game-link `qa/` specs unchanged and passing.
 
-**Evidence:** none yet.
+**Working decisions (PM, 2026-12-19):**
+
+- A stats-version change invalidates every query, so features join as they
+  move; queries whose `meta` sets `SKIP_STATS_INVALIDATION` (a finished game's
+  boxscore) are skipped, so a final score does not refetch every backfilled
+  past game.
+- `game-detail` `fetchLiveGameScore` (used only by the schedule) makes one
+  attempt and Query retries it; the game page's `GetGameDetails` keeps
+  `getWithRetry`. `AuthProvider` takes the session read's retry policy as a
+  prop, since `lib/` reads no config.
+- Small differences that come with Query, all within the goal: the schedule
+  refreshes on focus and reconnect once a minute old and on stats changes; a
+  failed background refresh keeps the games shown; live polling pauses while
+  the tab is hidden and catches up on focus; each failed attempt logs once.
+
+**Evidence** (branch `feature/tanstack-query-foundation`, 2026-12-19):
+
+- `pnpm tsc` PASS; `pnpm test` PASS (109 files, 639 tests, including the new
+  retry policy, query client, schedule query options, score merge and
+  stats-invalidation tests); `pnpm format:check` PASS; `pnpm build` PASS
+  (no devtools code in `dist/`); `pnpm lint` PASS (no new exceptions or
+  disables).
+- `qa/` schedule, home and game-link specs: NOT RUN (Spotter, on the pushed
+  branch).
 
 **Release follow-ups:** none yet.

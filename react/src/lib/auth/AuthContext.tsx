@@ -14,6 +14,7 @@ import {
   startDiscordSignIn,
 } from '@/lib/auth/discordAuth';
 import { decodeGoogleProfile } from '@/lib/auth/googleCredential';
+import type { RetryPolicy } from '@/lib/retryPolicy';
 
 // Keys predate site-wide sign-in (they came from Rink Quest); keeping them
 // means people already signed in there stay signed in everywhere.
@@ -94,8 +95,16 @@ const AuthContext = createContext<AuthSession | null>(null);
  * session token on load, finishes a Discord return, and exchanges fresh
  * Google credentials for a token. Feature-specific sync
  * (Rink Quest streaks, favorite teams) reacts to `token` in its own slice.
+ * `sessionRetryPolicy` is how restoring a stored session retries a waking
+ * API (the app passes the shared read budget).
  */
-export function AuthProvider({ children }: { children: ReactNode }) {
+export function AuthProvider({
+  sessionRetryPolicy,
+  children,
+}: {
+  sessionRetryPolicy: RetryPolicy;
+  children: ReactNode;
+}) {
   const [token, setToken] = useState<string | null>(null);
   const [email, setEmail] = useState<string | null>(null);
   const [picture, setPicture] = useState<string | null>(
@@ -120,7 +129,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!stored) return;
 
     let cancelled = false;
-    fetchSession(stored)
+    fetchSession(stored, sessionRetryPolicy)
       .then((session) => {
         if (cancelled) return;
         if (session) {

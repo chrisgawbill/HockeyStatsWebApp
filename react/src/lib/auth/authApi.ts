@@ -1,4 +1,5 @@
-import { ApiError, get, post } from '@/lib/apiClient';
+import { ApiError, getWithRetry, post } from '@/lib/apiClient';
+import type { RetryPolicy } from '@/lib/retryPolicy';
 
 /** Request options carrying the app session token as a bearer header. */
 export function authHeader(token: string) {
@@ -36,13 +37,16 @@ export async function discordSignIn({
 
 /**
  * Resolves a stored session token to the signed-in user's email, or `null`
- * for an expired/invalid session.
+ * for an expired/invalid session. Transient failures retry as `retryPolicy`
+ * allows (the app passes `READ_RETRY_POLICY`; lib/ reads no config).
  */
 export async function fetchSession(
   token: string,
+  retryPolicy: RetryPolicy,
 ): Promise<{ email: string } | null> {
   try {
-    return await get<{ email: string }>(
+    return await getWithRetry<{ email: string }>(
+      retryPolicy,
       '/api/auth/me',
       undefined,
       authHeader(token),

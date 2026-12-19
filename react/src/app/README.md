@@ -1,6 +1,7 @@
 # app
 
-**Owns:** the app shell: `index.tsx` (root providers: auth, favorite teams,
+**Owns:** the app shell: `index.tsx` (root providers: the query client
+through `AppQueryProvider`, auth, favorite teams,
 After Action Reports through `ReportsProvider`, favorite players, install
 prompt capture), `App.tsx` (HashRouter, league
 and season providers, data providers, routes), `RedirectGate` (old paths),
@@ -36,6 +37,17 @@ star), `LeaguesPage` and `DraftLotteryBoard`.
 [0005 — Leagues page has no visible title](../../../docs/decisions/0005-leagues-page-no-visible-title.md).
 
 ## Behavior notes
+
+### Server data client (ARCH-08)
+
+`queryClient.ts` builds the app's one TanStack `QueryClient` from
+`config/queryDefaults.ts` (stale time, refetch on focus and reconnect, and
+`retry`/`retryDelay` from `lib/retryPolicy.ts` with `READ_RETRY_POLICY`).
+`AppQueryProvider`, outermost in `index.tsx`, provides it, subscribes once to
+the stats-version check (`hooks/statsVersion`) and then invalidates every
+query except those whose `meta` sets `SKIP_STATS_INVALIDATION`, and lazy-loads React Query Devtools only when `import.meta.env.DEV`
+(production builds ship none). `index.tsx` also passes `READ_RETRY_POLICY` to
+`AuthProvider` (`sessionRetryPolicy`), since `lib/` reads no config.
 
 ### Site-wide account
 
