@@ -1,8 +1,10 @@
 import {
+  getGamePagePath,
   getGamePath,
   getMatchupPath,
   getMatchupPreviewPath,
   isPreviewGame,
+  readGameLeague,
 } from '@/lib/gamePath';
 import { makeRouteGame as game } from '@/test/fixtures/matchup';
 import { describe, expect, it } from 'vitest';
@@ -55,20 +57,45 @@ describe('getMatchupPreviewPath', () => {
 
 describe('getGamePath', () => {
   it('sends a game that has not started to its matchup preview', () => {
-    expect(getGamePath(game('FUT', LATER), NOW)).toBe(
+    expect(getGamePath(game('FUT', LATER), NOW, 'nhl')).toBe(
       '/matchup?teamA=NYR&teamB=BOS&game=2026020123',
     );
   });
 
-  it('sends live, final and past-start games to the game page', () => {
-    expect(getGamePath(game('LIVE', EARLIER), NOW)).toBe('/game/2026020123');
-    expect(getGamePath(game('OFF', EARLIER), NOW)).toBe('/game/2026020123');
-    expect(getGamePath(game('PRE', EARLIER), NOW)).toBe('/game/2026020123');
+  it('sends live, final and past-start games to the game page in their league', () => {
+    for (const state of ['LIVE', 'OFF', 'PRE']) {
+      expect(getGamePath(game(state, EARLIER), NOW, 'nhl')).toBe(
+        '/game/2026020123?gameLeague=nhl',
+      );
+    }
   });
 
-  it('sends AHL games to the game page, since the matchup page is NHL only', () => {
+  it('sends AHL and PWHL games to the game page, since the matchup page is NHL only', () => {
     expect(getGamePath(game('FUT', LATER), NOW, 'ahl')).toBe(
-      '/game/2026020123',
+      '/game/2026020123?gameLeague=ahl',
     );
+    expect(getGamePath(game('FUT', LATER), NOW, 'pwhl')).toBe(
+      '/game/2026020123?gameLeague=pwhl',
+    );
+  });
+});
+
+describe('getGamePagePath and readGameLeague', () => {
+  it('names the game league in the link and reads it back', () => {
+    const path = getGamePagePath(2026020123, 'nhl');
+    expect(path).toBe('/game/2026020123?gameLeague=nhl');
+    expect(readGameLeague(path.slice(path.indexOf('?')))).toBe('nhl');
+  });
+
+  it('reads the game league beside the app league and season', () => {
+    expect(readGameLeague('?gameLeague=nhl&league=ahl&season=20262027')).toBe(
+      'nhl',
+    );
+  });
+
+  it('is null when the URL names no game league or an unknown one', () => {
+    expect(readGameLeague('?league=ahl')).toBeNull();
+    expect(readGameLeague('?gameLeague=khl')).toBeNull();
+    expect(readGameLeague('')).toBeNull();
   });
 });

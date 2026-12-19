@@ -1,4 +1,4 @@
-import type { League } from '@/lib/league';
+import { parseLeague, type League } from '@/lib/league';
 
 /**
  * Where a game link goes. A game that has not started previews on the
@@ -47,16 +47,40 @@ export function getMatchupPreviewPath({
   return `${getMatchupPath(awayTeam, homeTeam)}&game=${gameId}`;
 }
 
+/** The one league the matchup page shows. */
+export const MATCHUP_LEAGUE: League = 'nhl';
+
+/**
+ * The game page's own league query key. A game link names its game's league
+ * here, so the game page loads that league whichever league the visitor last
+ * picked; unlike `?league=`, it does not change the remembered league.
+ */
+export const GAME_LEAGUE_PARAM = 'gameLeague';
+
+/** The game page for a game of `league`. */
+export function getGamePagePath(gameId: number, league: League): string {
+  return `/game/${gameId}?${new URLSearchParams({
+    [GAME_LEAGUE_PARAM]: league,
+  }).toString()}`;
+}
+
+/** The league a game page URL names, or null when it names none. */
+export function readGameLeague(search: string): League | null {
+  return parseLeague(new URLSearchParams(search).get(GAME_LEAGUE_PARAM));
+}
+
 /**
  * The route a game link opens: the matchup preview before puck drop, else the
- * game page. The matchup page is NHL only, so AHL games always open the game page.
+ * game page in the game's league. The matchup page is NHL only, so games of
+ * other leagues always open the game page.
  */
 export function getGamePath(
   game: GameLinkFacts,
-  now: Date = new Date(),
-  league: League = 'nhl',
+  now: Date,
+  league: League,
 ): string {
-  return league === 'nhl' && isPreviewGame(game.gameState, game.startTime, now)
+  return league === MATCHUP_LEAGUE &&
+    isPreviewGame(game.gameState, game.startTime, now)
     ? getMatchupPreviewPath(game)
-    : `/game/${game.gameId}`;
+    : getGamePagePath(game.gameId, league);
 }

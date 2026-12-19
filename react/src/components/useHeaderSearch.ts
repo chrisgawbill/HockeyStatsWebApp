@@ -4,6 +4,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { useListOfGames } from '@/features/schedule/hooks/ScheduleContext';
 import { isCompletedGameState } from '@/lib/gameStatus';
 import { getTeamList } from '@/lib/teamListData';
+import { getGamePagePath } from '@/lib/gamePath';
 import { useLeague } from '@/lib/LeagueContext';
 
 /**
@@ -86,7 +87,7 @@ export function useHeaderSearch() {
     if (result.type === 'team') {
       navigate(`/team/${result.triCode}`, { state });
     } else {
-      navigate(`/game/${result.gameId}`, { state });
+      navigate(getGamePagePath(result.gameId, league), { state });
     }
     setQuery('');
     setActiveIndex(-1);

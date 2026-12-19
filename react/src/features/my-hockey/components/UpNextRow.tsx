@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import FanCategoryBadge from '@/components/FanCategoryBadge';
 import TeamLogo from '@/components/TeamLogo';
 import { getGamePath } from '@/lib/gamePath';
+import type { League } from '@/lib/league';
 import { isInProgressGameState } from '@/lib/gameStatus';
 import type { FeedGameItem } from '@/features/my-hockey/types/myHockey';
 import {
@@ -16,6 +17,8 @@ import styles from '@/features/my-hockey/components/MyHockey.module.css';
 
 export interface UpNextRowProps {
   item: FeedGameItem;
+  /** The game's league, named in its link. */
+  league: League;
   now: Date;
   /** The home strip leaves out the fan category badge. */
   showCategory?: boolean;
@@ -29,6 +32,7 @@ export interface UpNextRowProps {
  */
 export default function UpNextRow({
   item,
+  league,
   now,
   showCategory = true,
 }: UpNextRowProps) {
@@ -38,7 +42,7 @@ export default function UpNextRow({
   const { teamScore, opponentScore } = getScoreFor(game, team.triCode);
   return (
     <li>
-      <Link to={getGamePath(game, now)} className={styles.row}>
+      <Link to={getGamePath(game, now, league)} className={styles.row}>
         <span className={styles.when} data-live={isLive || undefined}>
           <span className={styles.whenDay}>
             {isLive ? 'Live' : formatGameDay(game.startTime, now)}

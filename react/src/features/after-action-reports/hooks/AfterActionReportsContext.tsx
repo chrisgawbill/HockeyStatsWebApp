@@ -24,10 +24,11 @@ import {
   setPrimaryTeam,
   updateFavoriteTeamCategory,
 } from '@/features/after-action-reports/api/afterActionReportsApi';
-import type {
-  AfterActionReport,
-  FavoriteTeam,
-  TrimNotice,
+import {
+  AFTER_ACTION_REPORT_LEAGUE,
+  type AfterActionReport,
+  type FavoriteTeam,
+  type TrimNotice,
 } from '@/features/after-action-reports/types/afterActionReport';
 import {
   readFavoriteTeamLimit,
@@ -37,6 +38,7 @@ import {
   DEFAULT_FAN_TIER,
   type FavoriteCategory,
 } from '@/lib/favoriteCategory';
+import { getGamePagePath } from '@/lib/gamePath';
 import type { League } from '@/lib/league';
 import {
   usePushNotifications,
@@ -191,7 +193,10 @@ export function AfterActionReportsProvider({
         window.focus();
         alert.close();
         if (gameId === null) return;
-        window.location.hash = `#/game/${gameId}`;
+        window.location.hash = `#${getGamePagePath(
+          gameId,
+          AFTER_ACTION_REPORT_LEAGUE,
+        )}`;
         const activeToken = tokenRef.current;
         if (!activeToken) return;
         setReports((current) => withReadFlag(current, gameId));
@@ -269,7 +274,10 @@ export function AfterActionReportsProvider({
     const onMessage = (event: MessageEvent) => {
       const data = event.data as { type?: string; gameId?: unknown } | null;
       if (data?.type === 'aar-navigate' && data.gameId != null) {
-        window.location.hash = `#/game/${data.gameId}`;
+        window.location.hash = `#${getGamePagePath(
+          Number(data.gameId),
+          AFTER_ACTION_REPORT_LEAGUE,
+        )}`;
       } else if (data?.type === 'aar-report-read' && tokenRef.current) {
         refreshReports(tokenRef.current);
       }

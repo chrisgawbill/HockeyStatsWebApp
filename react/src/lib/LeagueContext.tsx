@@ -101,6 +101,27 @@ function LeagueProvider({ children }: { children: ReactNode }) {
   );
 }
 
+/**
+ * Shows `league` to everything under it, such as a game page opened from a
+ * link that names its game's league, without changing the app's league or
+ * the league this device remembers; `setLeague` still switches the app's.
+ */
+function LeagueScope({
+  league,
+  children,
+}: {
+  league: League;
+  children: ReactNode;
+}) {
+  const outer = useLeague();
+  if (outer.league === league) return <>{children}</>;
+  return (
+    <LeagueContext.Provider value={{ ...outer, league }}>
+      {children}
+    </LeagueContext.Provider>
+  );
+}
+
 /** Returns the shown league and its setter; throws outside LeagueProvider. */
 function useLeague() {
   const context = useContext(LeagueContext);
@@ -108,4 +129,4 @@ function useLeague() {
   return context;
 }
 
-export { LeagueProvider, useLeague };
+export { LeagueProvider, LeagueScope, useLeague };

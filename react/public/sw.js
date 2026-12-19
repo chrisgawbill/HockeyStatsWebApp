@@ -101,9 +101,13 @@ async function openApp(hash, message) {
   }
 }
 
+// Reports cover NHL games only (AFTER_ACTION_REPORT_LEAGUE in the app), so the
+// game link names the NHL as the game page's own league (GAME_LEAGUE_PARAM).
+const REPORT_GAME_QUERY = '?gameLeague=nhl';
+
 function openGame(gameId) {
   const hasGame = gameId !== null && gameId !== undefined && gameId !== '';
-  return openApp(hasGame ? `#/game/${gameId}` : '', {
+  return openApp(hasGame ? `#/game/${gameId}${REPORT_GAME_QUERY}` : '', {
     type: 'aar-navigate',
     gameId,
   });

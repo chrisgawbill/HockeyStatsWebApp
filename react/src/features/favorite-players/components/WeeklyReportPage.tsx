@@ -7,7 +7,7 @@ import ErrorState from '@/components/ErrorState';
 import LoadingState from '@/components/LoadingState';
 import { ApiError } from '@/lib/apiClient';
 import { useAuth } from '@/lib/auth/AuthContext';
-import { withLeagueQuery } from '@/lib/league';
+import { getGamePagePath } from '@/lib/gamePath';
 import { fetchWeeklyReport } from '@/features/favorite-players/api/favoritePlayersApi';
 import { useFavoritePlayers } from '@/features/favorite-players/hooks/FavoritePlayersContext';
 import PlayerHeadshot from '@/features/favorite-players/components/PlayerHeadshot';
@@ -68,7 +68,7 @@ function PlayerCard({ player }: { player: WeeklyReportPlayer }) {
             {bestGame && (
               <p className={styles.bestGame}>
                 Best game:{' '}
-                <Link to={withLeagueQuery(`/game/${bestGame.gameId}`, league)}>
+                <Link to={getGamePagePath(bestGame.gameId, league)}>
                   {bestGame.text}
                 </Link>
               </p>

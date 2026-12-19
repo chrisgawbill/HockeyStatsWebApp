@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom';
 import TeamFormPanel from '@/components/TeamFormPanel';
 import TeamLogo from '@/components/TeamLogo';
 import { joinClassNames } from '@/lib/joinClassNames';
-import { withLeagueQuery, type League } from '@/lib/league';
+import { getGamePagePath } from '@/lib/gamePath';
+import type { League } from '@/lib/league';
 import { getTeamAccentColor } from '@/lib/teamColor';
 import { useTheme } from '@/lib/ThemeContext';
 import type {
@@ -33,7 +34,7 @@ function WeekGameRow({
     <li>
       <Link
         className={styles.weekGame}
-        to={withLeagueQuery(`/game/${game.gameId}`, league)}
+        to={getGamePagePath(game.gameId, league)}
       >
         <span className={styles.gameDay}>{formatGameDay(game.date)}</span>
         <span className={styles.opponent}>{formatOpponent(game)}</span>

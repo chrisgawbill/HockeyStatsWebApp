@@ -163,6 +163,7 @@ export default function FavoriteTeamCardContent({
       {series && (
         <PlayoffSeriesBody
           triCode={team.triCode}
+          league={team.league}
           series={series}
           now={new Date(loadedAt)}
         />
@@ -172,6 +173,7 @@ export default function FavoriteTeamCardContent({
       {!series && (
         <FavoriteTeamNextGame
           team={{ triCode: team.triCode, tier: team.tier, label: team.label }}
+          league={team.league}
           game={selectNextGame(games, loadedAt)}
           now={new Date(loadedAt)}
         />

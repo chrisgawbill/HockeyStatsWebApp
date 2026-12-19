@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import TeamLogo from '@/components/TeamLogo';
 import { getGamePath, getMatchupPath } from '@/lib/gamePath';
+import type { League } from '@/lib/league';
 import { isInProgressGameState } from '@/lib/gameStatus';
 import { getPlayoffGameNumber } from '@/lib/nhlGameId';
 import {
@@ -18,12 +19,19 @@ import styles from '@/features/my-hockey/components/PlayoffSeriesBody.module.css
 
 export interface PlayoffSeriesBodyProps {
   triCode: string;
+  /** The card's league, named in the next game's link. */
+  league: League;
   series: PlayoffSeriesCard;
   now: Date;
 }
 
 /** "Next: Game 4 · Thu, Apr 23 · 7:00 PM · at NYR", or "Now: Game 4 · Live". */
-function SeriesNextGame({ triCode, series, now }: PlayoffSeriesBodyProps) {
+function SeriesNextGame({
+  triCode,
+  league,
+  series,
+  now,
+}: PlayoffSeriesBodyProps) {
   const { nextGame, opponent, outcome } = series;
   if (!nextGame) {
     return outcome === 'won' ? (
@@ -39,7 +47,7 @@ function SeriesNextGame({ triCode, series, now }: PlayoffSeriesBodyProps) {
         `${formatGameDay(nextGame.startTime, now)} · ${formatStartTime(nextGame.startTime)}`,
       ];
   return (
-    <Link to={getGamePath(nextGame, now)} className={styles.seriesNext}>
+    <Link to={getGamePath(nextGame, now, league)} className={styles.seriesNext}>
       <span className={styles.seriesNextLabel}>{when[0]}:</span> Game{' '}
       {gameNumber} · {when[1]} · {venue}
     </Link>
@@ -54,6 +62,7 @@ function SeriesNextGame({ triCode, series, now }: PlayoffSeriesBodyProps) {
  */
 export default function PlayoffSeriesBody({
   triCode,
+  league,
   series,
   now,
 }: PlayoffSeriesBodyProps) {
@@ -104,7 +113,12 @@ export default function PlayoffSeriesBody({
           />
         ))}
       </ol>
-      <SeriesNextGame triCode={triCode} series={series} now={now} />
+      <SeriesNextGame
+        triCode={triCode}
+        league={league}
+        series={series}
+        now={now}
+      />
     </section>
   );
 }

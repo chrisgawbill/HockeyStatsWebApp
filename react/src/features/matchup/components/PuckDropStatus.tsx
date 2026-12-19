@@ -2,7 +2,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { ScheduledGame } from '@/features/schedule/types/scheduledGame';
 import { useHasTimePassed } from '@/lib/useHasTimePassed';
 import { formatLocalTime } from '@/lib/dateFormat';
-import { isPreviewGame } from '@/lib/gamePath';
+import { MATCHUP_LEAGUE, getGamePagePath, isPreviewGame } from '@/lib/gamePath';
 import { isCompletedGameState } from '@/lib/gameStatus';
 import styles from '@/features/matchup/components/MatchupPage.module.css';
 
@@ -31,7 +31,7 @@ export default function PuckDropStatus({ game }: { game: ScheduledGame }) {
     : 'Game on · open the game page';
   return (
     <Link
-      to={`/game/${game.gameId}`}
+      to={getGamePagePath(game.gameId, MATCHUP_LEAGUE)}
       state={location.state}
       className={`${styles.puckDrop} ${styles.puckDropLink}`}
     >

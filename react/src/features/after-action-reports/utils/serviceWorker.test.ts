@@ -167,7 +167,9 @@ describe('sw.js', () => {
       }),
     );
     expect(open.focus).toHaveBeenCalled();
-    expect(open.navigate).toHaveBeenCalledWith(`${SCOPE}#/game/42`);
+    expect(open.navigate).toHaveBeenCalledWith(
+      `${SCOPE}#/game/42?gameLeague=nhl`,
+    );
     expect(open.postMessage).toHaveBeenCalledWith({
       type: 'aar-navigate',
       gameId: 42,
@@ -217,7 +219,9 @@ describe('sw.js', () => {
       const c = clickEvent({ gameId: 9, readToken: 'tok' });
       w.handlers.notificationclick(c.event);
       for (let i = 0; i < 20; i++) await Promise.resolve();
-      expect(w.openWindow).toHaveBeenCalledWith(`${SCOPE}#/game/9`);
+      expect(w.openWindow).toHaveBeenCalledWith(
+        `${SCOPE}#/game/9?gameLeague=nhl`,
+      );
       release({ ok: true });
       await c.done();
     }
@@ -229,7 +233,9 @@ describe('sw.js', () => {
       const c = clickEvent({ gameId: 7, readToken: 'tok' });
       w.handlers.notificationclick(c.event);
       await c.done();
-      expect(w.openWindow).toHaveBeenCalledWith(`${SCOPE}#/game/7`);
+      expect(w.openWindow).toHaveBeenCalledWith(
+        `${SCOPE}#/game/7?gameLeague=nhl`,
+      );
     }
   });
 

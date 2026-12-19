@@ -34,6 +34,9 @@ export interface FavoriteTeamsSnapshot {
 }
 
 /** One completed game involving at least one of the user's favorite teams. */
+/** The one league reports and their pushes cover (the API's NHL favorites). */
+export const AFTER_ACTION_REPORT_LEAGUE: League = 'nhl';
+
 export interface AfterActionReport {
   gameId: number;
   /** YYYY-MM-DD game date. */
