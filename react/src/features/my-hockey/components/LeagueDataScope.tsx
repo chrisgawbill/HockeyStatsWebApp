@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { League } from '@/config/league';
 import { useLeague } from '@/hooks/LeagueContext';
-import { useSeason } from '@/features/season/hooks/SeasonContext';
+import { useSeason } from '@/hooks/SeasonContext';
 import { StandingsDataProvider } from '@/features/standings/hooks/StandingsContext';
 import { ListOfGamesProvider } from '@/features/schedule/hooks/ScheduleContext';
 

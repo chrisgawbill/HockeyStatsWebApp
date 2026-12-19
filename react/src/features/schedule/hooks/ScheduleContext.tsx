@@ -7,15 +7,12 @@ import {
   useRef,
   useState,
 } from 'react';
-import { ScheduledGame } from '@/features/schedule/types/scheduledGame';
+import { ScheduledGame } from '@/domain/scheduledGame';
 import { GetScheduledGames } from '@/features/schedule/api/scheduleApi';
-import { GetGameDetails } from '@/features/game-detail/api/gameDetailApi';
-import {
-  getScheduleClockLabel,
-  LIVE_POLL_INTERVAL_MS,
-} from '@/features/game-detail/utils/gameDetailHelper';
-import { ConvertContractsToGames } from '@/features/schedule/utils/scheduleHelper';
-import { useSeason } from '@/features/season/hooks/SeasonContext';
+import { LIVE_POLL_INTERVAL_MS } from '@/config/livePolling';
+import { fetchLiveGameScore } from '@/features/game-detail/api/liveGameScore';
+import { ConvertContractsToGames } from '@/domain/scheduleContract';
+import { useSeason } from '@/hooks/SeasonContext';
 import { useLeague } from '@/hooks/LeagueContext';
 import { League } from '@/config/league';
 import {
@@ -161,15 +158,15 @@ function ListOfGamesProvider({
   }, [listOfGamesData, loadingListOfGamesData]);
 
   /**
-   * Fetches one game-detail payload and returns a ScheduledGame copy with the
+   * Fetches one game's live score and returns a ScheduledGame copy with the
    * scores, game state and period type from the detail response. Returns
    * undefined when the detail payload is missing the team data needed to
    * update safely.
    */
   async function updateGame(game: ScheduledGame) {
     try {
-      const response = await GetGameDetails(game.gameId, league);
-      if (!response?.homeTeam || !response?.awayTeam) return undefined;
+      const live = await fetchLiveGameScore(game.gameId, league);
+      if (!live) return undefined;
       return new ScheduledGame(
         game.gameId,
         game.date,
@@ -178,22 +175,22 @@ function ListOfGamesProvider({
         game.venue,
         game.homeTeam,
         game.homeLogo,
-        response.homeTeam.score ?? game.homeScore,
+        live.homeScore ?? game.homeScore,
         game.awayTeam,
         game.awayLogo,
-        response.awayTeam.score ?? game.awayScore,
+        live.awayScore ?? game.awayScore,
         game.broadcasts,
         '',
         game.gameCenter,
         game.isPlayoff,
         game.isPreseason,
         game.playoffRound,
-        response.periodDescriptor?.periodType ?? game.periodType,
+        live.periodType ?? game.periodType,
         game.seriesWins,
         game.topSeedTeamAbbrev,
         game.bottomSeedTeamAbbrev,
-        response.gameState ?? game.gameState,
-        getScheduleClockLabel(response),
+        live.gameState ?? game.gameState,
+        live.clockLabel,
       );
     } catch (error) {
       console.error('Error updating game: ', error);

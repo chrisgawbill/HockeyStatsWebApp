@@ -1,4 +1,4 @@
-import { ScheduledGame } from '@/features/schedule/types/scheduledGame';
+import { ScheduledGame } from '@/domain/scheduledGame';
 import shared from '@/styles/shared.module.css';
 import styles from '@/features/matchup/components/MatchupPage.module.css';
 

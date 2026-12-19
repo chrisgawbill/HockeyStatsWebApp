@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ScheduledGame } from '@/features/schedule/types/scheduledGame';
+import { ScheduledGame } from '@/domain/scheduledGame';
 import { getGamePath } from '@/domain/gamePath';
 import { useLeague } from '@/hooks/LeagueContext';
 import styles from '@/features/teams/components/TeamPage.module.css';

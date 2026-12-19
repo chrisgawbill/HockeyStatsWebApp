@@ -1,6 +1,6 @@
 import { get } from '@/lib/apiClient';
 import { League, getLeagueQueryValue } from '@/config/league';
-import { ScheduleResponseDto } from '@/features/schedule/api/scheduleApi';
+import { ScheduleResponseDto } from '@/domain/scheduleContract';
 import {
   GoalieSummaryContract,
   RosterPlayerContract,

@@ -1,10 +1,9 @@
 import type {
   GoalieWeekStats,
   SkaterWeekStats,
-  WeeklyPlayerReport,
   WeeklyReportPlayer,
   WeeklyReportTeam,
-} from '@/features/favorite-players/types/favoritePlayers';
+} from '@/domain/favoritePlayer';
 import type { League } from '@/config/league';
 
 /** Most favorite players a user may have (enforced by the API with a 409). */
@@ -78,10 +77,6 @@ export function didNotPlayText(player: WeeklyReportPlayer): string {
 export function teamsLabel(player: WeeklyReportPlayer): string {
   if (player.teams.length > 1) return player.teams.join(' → ');
   return player.teams[0] ?? player.team ?? '';
-}
-
-export function weeklyReportTitle(report: Pick<WeeklyPlayerReport, 'label'>) {
-  return `Weekly Player Report · ${report.label}`;
 }
 
 /** True for a real YYYY-MM-DD Monday (the route parameter). */

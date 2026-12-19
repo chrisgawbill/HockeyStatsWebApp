@@ -4,8 +4,8 @@ import { formatUpdatedLabel } from '@/lib/dateFormat';
 import {
   fetchTeamInjuries,
   type TeamInjuries,
-} from '@/features/my-hockey/api/injuriesApi';
-import { buildWhosBackRows } from '@/features/my-hockey/utils/injuryRows';
+} from '@/features/teams/api/injuriesApi';
+import { buildWhosBackRows } from '@/features/teams/utils/injuryRows';
 
 export type TeamInjuriesLoad =
   { status: 'loading' | 'error' } | { status: 'ready'; injuries: TeamInjuries };

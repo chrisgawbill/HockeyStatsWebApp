@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import TeamDna from '@/components/TeamDna';
 import SlidingToggle from '@/components/SlidingToggle';
 import { useListOfTeamsData } from '@/features/teams/hooks/ListOfTeamsContext';
-import { useSeason } from '@/features/season/hooks/SeasonContext';
+import { useSeason } from '@/hooks/SeasonContext';
 import {
   buildTeamDna,
   TeamDnaLeagueTeam,

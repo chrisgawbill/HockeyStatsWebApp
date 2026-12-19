@@ -12,7 +12,7 @@ import {
   getStateLabel,
 } from '@/features/game-detail/utils/gameDetailHelper';
 import { useTheme } from '@/hooks/ThemeContext';
-import { useSeason } from '@/features/season/hooks/SeasonContext';
+import { useSeason } from '@/hooks/SeasonContext';
 import { getTeamPrimaryColor } from '@/domain/teamColor';
 import { useLeague } from '@/hooks/LeagueContext';
 import styles from '@/features/game-detail/components/GameDetailPage.module.css';

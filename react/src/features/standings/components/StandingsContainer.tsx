@@ -1,5 +1,5 @@
 import styles from '@/features/standings/components/LandingPageStandings.module.css';
-import { StandingsTeam } from '@/features/standings/types/standingsTeam';
+import { StandingsTeam } from '@/domain/standingsTeam';
 import LandingPageStandingsTable from '@/features/standings/components/LandingPageStandingsTable';
 
 interface StandingsContainerProps {

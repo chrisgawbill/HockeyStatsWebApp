@@ -8,10 +8,8 @@ import {
   GameDetailBoxscore,
   GameLanding,
 } from '@/features/game-detail/types/gameDetail';
-import {
-  LIVE_POLL_INTERVAL_MS,
-  mapGameStateToStatus,
-} from '@/features/game-detail/utils/gameDetailHelper';
+import { LIVE_POLL_INTERVAL_MS } from '@/config/livePolling';
+import { mapGameStateToStatus } from '@/features/game-detail/utils/gameDetailHelper';
 import { League } from '@/config/league';
 
 /**

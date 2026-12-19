@@ -1,5 +1,5 @@
+import { PlayerStarSlot } from '@/components/PlayerSlots';
 import SlidingToggle from '@/components/SlidingToggle';
-import FavoritePlayerStar from '@/features/favorite-players/components/FavoritePlayerStar';
 import type { YoungCoreRecentLine } from '@/features/my-hockey/api/youngCoreRecentApi';
 import { useYoungCore } from '@/features/my-hockey/hooks/useYoungCore';
 import { useYoungCoreRecent } from '@/features/my-hockey/hooks/useYoungCoreRecent';
@@ -95,7 +95,7 @@ function YoungCoreRowItem({ row }: { row: YoungCoreRowView }) {
           </span>
         )}
       </span>
-      <FavoritePlayerStar
+      <PlayerStarSlot
         playerId={row.playerId}
         playerName={row.name}
         league="nhl"

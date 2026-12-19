@@ -6,11 +6,12 @@ season games context.
 **Routes:** `/leagues/schedule` (`/schedule` redirects there).
 
 **Used by other code:** `ScheduleContext` (`app/`, which also passes the games
-to the header search, `matchup`, `my-hockey`, `standings`, `teams`); `types/scheduledGame`
-(`matchup`, `teams`); `api/scheduleApi` and `utils/gameStatusHelper`,
-`utils/scheduleHelper` (`teams`).
+to the header search; `matchup`, `my-hockey`, `standings`, `teams` as named
+exceptions). The game model lives in `domain/scheduledGame`, the API contract
+and its mapper in `domain/scheduleContract`, `hasScore` in `domain/gameStatus`.
 
-**Uses:** `game-detail` (box score API, broadcast type, helpers), `season`.
+**Uses:** `game-detail` `api/liveGameScore` (live scores and clock, a named
+exception).
 
 **Data:** `api/scheduleApi.ts` (`/schedule/`, the season schedule).
 

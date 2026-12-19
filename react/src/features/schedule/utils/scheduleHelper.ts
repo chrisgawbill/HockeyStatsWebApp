@@ -1,49 +1,4 @@
-import { GameBroadcast } from '@/features/game-detail/types/gameBroadcast';
-import { ScheduleGameDto } from '@/features/schedule/api/scheduleApi';
-import { ScheduledGame } from '@/features/schedule/types/scheduledGame';
-import { parseLocalDate } from '@/lib/dateFormat';
-
-/**
- * Wraps one normalized schedule contract in the UI model and builds its
- * broadcast list. The contract's `date` string is parsed as a local date to
- * avoid UTC shift.
- */
-function ConvertContractToGame(gameDto: ScheduleGameDto): ScheduledGame {
-  const broadcasts: GameBroadcast[] = (gameDto.broadcasts ?? []).map(
-    (broadcast) =>
-      new GameBroadcast(
-        broadcast.id,
-        broadcast.network,
-        broadcast.market,
-        broadcast.countryCode,
-      ),
-  );
-
-  return new ScheduledGame(
-    gameDto.gameId,
-    parseLocalDate(gameDto.date),
-    gameDto.gameTime,
-    gameDto.dayOfWeek,
-    gameDto.venue,
-    gameDto.homeTeam,
-    gameDto.homeLogo,
-    gameDto.homeScore,
-    gameDto.awayTeam,
-    gameDto.awayLogo,
-    gameDto.awayScore,
-    broadcasts,
-    gameDto.ticketLink,
-    gameDto.gameCenter,
-    gameDto.isPlayoff,
-    gameDto.isPreseason,
-    gameDto.playoffRound,
-    gameDto.periodType,
-    gameDto.seriesWins,
-    gameDto.topSeedTeamAbbrev ?? null,
-    gameDto.bottomSeedTeamAbbrev ?? null,
-    gameDto.gameState,
-  );
-}
+import { ScheduledGame } from '@/domain/scheduledGame';
 
 /**
  * Buckets games into a map keyed by local date string ("YYYY-MM-DD"), the form
@@ -75,14 +30,6 @@ function formatDateParam(date: Date): string {
   const month = String(date.getMonth() + 1).padStart(2, '0');
   const day = String(date.getDate()).padStart(2, '0');
   return `${year}-${month}-${day}`;
-}
-
-/**
- * Wraps an array of backend schedule contracts into ScheduledGame models. Empty
- * or missing arrays produce an empty result.
- */
-function ConvertContractsToGames(games: ScheduleGameDto[]): ScheduledGame[] {
-  return (games ?? []).map(ConvertContractToGame);
 }
 
 /**
@@ -118,9 +65,4 @@ function resolveEffectiveDate(
   return normalizedToday < start ? start : end;
 }
 
-export {
-  ConvertContractsToGames,
-  groupGamesByDate,
-  formatDateParam,
-  resolveEffectiveDate,
-};
+export { groupGamesByDate, formatDateParam, resolveEffectiveDate };

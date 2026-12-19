@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
-import { ScheduledGame } from '@/features/schedule/types/scheduledGame';
+import { ScheduledGame } from '@/domain/scheduledGame';
 import { useHasTimePassed } from '@/hooks/useHasTimePassed';
 import { formatLocalTime } from '@/lib/dateFormat';
 import {

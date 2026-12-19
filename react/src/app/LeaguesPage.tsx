@@ -5,11 +5,8 @@ import SeasonSelector from '@/components/SeasonSelector';
 import LeaguePagesNav from '@/components/LeaguePagesNav';
 import LeagueStatLeaders from '@/features/stat-leaders/components/LeagueStatLeaders';
 import DraftLotteryBoard from '@/app/DraftLotteryBoard';
-import { useSeason } from '@/features/season/hooks/SeasonContext';
-import {
-  formatSeasonLabel,
-  getRecentSeasonIds,
-} from '@/features/season/utils/seasonHelper';
+import { useSeason } from '@/hooks/SeasonContext';
+import { formatSeasonLabel, getRecentSeasonIds } from '@/domain/season';
 import { useLeague } from '@/hooks/LeagueContext';
 import { useLandOnHashSection } from '@/hooks/useLandOnHashSection';
 import styles from '@/app/LeaguesPage.module.css';

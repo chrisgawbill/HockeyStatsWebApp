@@ -1,14 +1,10 @@
+import type { StatCell } from '@/components/PlayerStatsDialog';
 import {
   GoalieStatLine,
   PlayerStatLine,
 } from '@/features/teams/types/teamPageTypes';
 import { TokenSlot } from '@/features/teams/utils/teamLinesHelper';
 import { formatGaa, formatPlusMinus, formatSavePct } from '@/domain/statFormat';
-
-export interface StatCell {
-  label: string;
-  value: string;
-}
 
 export interface PlayerStatsLookup {
   skaters: Map<number, PlayerStatLine>;

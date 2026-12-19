@@ -10,12 +10,12 @@ import { useAuth } from '@/lib/auth/AuthContext';
 import { getGamePagePath } from '@/domain/gamePath';
 import { fetchWeeklyReport } from '@/features/favorite-players/api/favoritePlayersApi';
 import { useFavoritePlayers } from '@/features/favorite-players/hooks/FavoritePlayersContext';
-import PlayerHeadshot from '@/features/favorite-players/components/PlayerHeadshot';
+import PlayerHeadshot from '@/components/PlayerHeadshot';
 import WeeklyReportTeamCard from '@/features/favorite-players/components/WeeklyReportTeamCard';
 import type {
   WeeklyPlayerReport,
   WeeklyReportPlayer,
-} from '@/features/favorite-players/types/favoritePlayers';
+} from '@/domain/favoritePlayer';
 import {
   didNotPlayText,
   isWeekStart,
@@ -25,7 +25,7 @@ import {
   teamsLabel,
 } from '@/features/favorite-players/utils/weeklyReportFormat';
 import { listReportTeams } from '@/features/favorite-players/utils/weeklyReportTeams';
-import { getInitials } from '@/features/favorite-players/utils/playerCardFormat';
+import { getInitials } from '@/domain/playerCardFormat';
 import shared from '@/styles/shared.module.css';
 import styles from '@/features/favorite-players/components/WeeklyReportPage.module.css';
 

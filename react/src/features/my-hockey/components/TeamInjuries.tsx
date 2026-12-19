@@ -1,5 +1,8 @@
-import { WhosBackList, WhosBackRowItem } from '@/components/WhosBack';
-import { useInjuryRows } from '@/features/my-hockey/hooks/useInjuryRows';
+import {
+  WhosBackList,
+  WhosBackRowItem,
+  type WhosBackRow,
+} from '@/components/WhosBack';
 import CardMoreRows from '@/features/my-hockey/components/CardMoreRows';
 import CardSection from '@/features/my-hockey/components/CardSection';
 
@@ -9,12 +12,19 @@ const CARD_INJURY_ROWS = 3;
 /**
  * The favorite team card's "Injuries" section: the team's injured players,
  * soonest back first, three of them, with "+N more injured" opening the rest
- * in place like the card's other sections. Renders nothing while loading or
- * when the injury source is down.
+ * in place like the card's other sections. `app/` loads the rows and shows
+ * nothing while loading or when the injury source is down.
  */
-export default function TeamInjuries({ triCode }: { triCode: string }) {
-  const { load, rows, updatedLabel } = useInjuryRows(triCode);
-  if (load.status !== 'ready') return null;
+export interface TeamInjuriesProps {
+  rows: WhosBackRow[];
+  /** "Updated Dec 12", or null when the source gives no time. */
+  updatedLabel: string | null;
+}
+
+export default function TeamInjuries({
+  rows,
+  updatedLabel,
+}: TeamInjuriesProps) {
   const moreRows = rows.slice(CARD_INJURY_ROWS);
   return (
     <CardSection title="Injuries" updatedLabel={updatedLabel}>

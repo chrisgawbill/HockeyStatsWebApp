@@ -28,7 +28,7 @@ import {
   FavoriteTeamLimitError,
   type FavoriteTeam,
   type TrimNotice,
-} from '@/features/favorite-teams/types/favoriteTeam';
+} from '@/domain/favoriteTeam';
 import { readFavoriteTeamLimit } from '@/features/favorite-teams/utils/favoriteTeamLimit';
 import {
   saveFavoritesWithRollback,

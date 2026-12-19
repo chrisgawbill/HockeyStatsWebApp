@@ -4,13 +4,15 @@ import { TeamOverview } from '@/features/teams/types/teamPageTypes';
 import { getTeamList } from '@/config/teamListData';
 import { getTeamLogoUrl } from '@/domain/teamLogo';
 import { useLeague } from '@/hooks/LeagueContext';
-import FavoriteTeamButton from '@/features/favorite-teams/components/FavoriteTeamButton';
+import type { FavoriteTeamButtonSlot } from '@/features/teams/types/teamPageSlots';
 import styles from '@/features/teams/components/TeamPage.module.css';
 import { joinClassNames } from '@/lib/joinClassNames';
 import { APP_PATHS } from '@/config/appRoutes';
 
 interface TeamHeroProps {
   team: TeamOverview;
+  /** The follow star, passed in from `app/`; none when left out. */
+  renderFavoriteButton?: FavoriteTeamButtonSlot;
 }
 
 /**
@@ -19,7 +21,10 @@ interface TeamHeroProps {
  * the route state's `sourcePath` (where the user navigated from), defaulting to
  * the team list. The background gradient is derived from the team's primary color.
  */
-export default function TeamHero({ team }: TeamHeroProps) {
+export default function TeamHero({
+  team,
+  renderFavoriteButton,
+}: TeamHeroProps) {
   const location = useLocation();
   const teamRouteState = location.state as {
     sourcePath?: string;
@@ -71,11 +76,11 @@ export default function TeamHero({ team }: TeamHeroProps) {
             {team.name}
           </span>
         </nav>
-        <FavoriteTeamButton
-          triCode={team.triCode}
-          teamName={team.name}
-          league={league}
-        />
+        {renderFavoriteButton?.({
+          triCode: team.triCode,
+          teamName: team.name,
+          league,
+        })}
       </div>
       <div className={styles['team-hero__body']}>
         <img

@@ -5,7 +5,7 @@ import {
   getCurrentSeasonId,
   getSeasonDateRange,
   isValidSeasonId,
-} from '@/features/season/utils/seasonHelper';
+} from '@/domain/season';
 
 describe('seasonHelper', () => {
   it('getCurrentSeasonId rolls over on September 1 and spans the new year', () => {

@@ -7,11 +7,12 @@ stars, shot map, game flow, team comparison and box score.
 `app/GamePreviewRedirect` and `GameLeagueScope` (see the
 [app README](../../app/README.md#league-toggle-ahl-01)).
 
-**Used by other code:** `GameLeagueScope` (`app/`); `api/gameDetailApi`,
-`types/gameBroadcast`, `utils/gameDetailHelper` (`schedule`, for box scores).
+**Used by other code:** `GameLeagueScope` (`app/`); `api/liveGameScore`
+(`schedule`, live scores and clock, a named exception). The broadcast type lives
+in `domain/gameBroadcast`, the live poll interval in `config/livePolling`.
 
-**Uses:** `favorite-players` (`PlayerHeadshot`, `FavoritePlayerStar`,
-`FavoritePlayerStatsDialog`), `season`.
+**Uses:** no other feature; `components/PlayerHeadshot` and the
+`components/PlayerSlots` star and stats dialog.
 
 **Data:** `api/gameDetailApi.ts` (`/schedule/:gameId`, `/schedule/landing/:gameId`,
 `/schedule/playbyplay/:gameId`).

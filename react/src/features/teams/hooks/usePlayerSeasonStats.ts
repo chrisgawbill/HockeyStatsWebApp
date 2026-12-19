@@ -7,16 +7,16 @@ import {
   transformGoalieStats,
   transformPlayerStats,
 } from '@/features/teams/utils/teamPageHelper';
+import type { StatCell } from '@/components/PlayerStatsDialog';
 import {
   buildPlayerStatCells,
   buildStatsLookup,
-  type StatCell,
 } from '@/features/teams/utils/playerStatsHelper';
 import type { TokenSlot } from '@/features/teams/utils/teamLinesHelper';
 import { getTeamList } from '@/config/teamListData';
-import type { StatsDialogPlayer } from '@/features/favorite-players/types/favoritePlayers';
+import type { StatsDialogPlayer } from '@/domain/favoritePlayer';
 
-export type FavoritePlayerStatsLoad =
+export type PlayerSeasonStatsLoad =
   | { status: 'loading' }
   | { status: 'failed' }
   | { status: 'loaded'; statCells: StatCell[] | null };
@@ -57,11 +57,11 @@ async function loadStatCells(
 }
 
 /** Loads a player's season stats for the stats dialog. */
-export function useFavoritePlayerStats(
+export function usePlayerSeasonStats(
   player: StatsDialogPlayer,
   season: string,
-): FavoritePlayerStatsLoad {
-  const [statsLoad, setStatsLoad] = useState<FavoritePlayerStatsLoad>({
+): PlayerSeasonStatsLoad {
+  const [statsLoad, setStatsLoad] = useState<PlayerSeasonStatsLoad>({
     status: 'loading',
   });
 

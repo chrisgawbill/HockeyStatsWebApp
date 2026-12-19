@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { StandingsTeam } from '@/features/standings/types/standingsTeam';
+import type { StandingsTeam } from '@/domain/standingsTeam';
 import {
   getStandingsSections,
   hasDivisionView,

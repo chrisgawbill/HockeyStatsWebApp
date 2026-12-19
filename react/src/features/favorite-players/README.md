@@ -5,14 +5,15 @@ Monday Weekly Player Report.
 
 **Routes:** `/weekly-report`, `/weekly-report/:weekStart`.
 
-**Used by other code:** `PlayerHeadshot`, `FavoritePlayerStar`,
-`FavoritePlayerStatsDialog` (`game-detail`, `teams`, `stat-leaders`,
-`player-compare`, `my-hockey`); `FavoritePlayersContext` and types (`app/`,
-`my-hockey`, `after-action-reports`); `utils/playerCardFormat`
-(`stat-leaders`, `player-compare`); `FavoritePlayersRow` (`my-hockey`).
+**Used by other code:** `FavoritePlayerStar` (`app/AppPlayerSlots`, the star
+slot on every `components/PlayerHeadshot`); `FavoritePlayersRow`
+(`app/MyHockeyRoute`, home's row slot); `FavoritePlayersContext` (`app/`, and
+`my-hockey`, `after-action-reports` as named exceptions). Its types and
+`weeklyReportTitle` live in `domain/favoritePlayer`, the card initials and
+team line in `domain/playerCardFormat`.
 
-**Uses:** `teams` (`PlayerStatsDialog`, its API and player-stats helpers),
-`season`.
+**Uses:** no other feature; the stats dialog comes from the
+`components/PlayerSlots` slot, the headshot from `components/PlayerHeadshot`.
 
 **Data:** `api/favoritePlayersApi.ts` (`/api/favorite-players`,
 `/api/weekly-player-reports`, `/api/push/weekly-report`).

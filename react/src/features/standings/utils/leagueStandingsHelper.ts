@@ -1,4 +1,4 @@
-import { StandingsTeam } from '@/features/standings/types/standingsTeam';
+import { StandingsTeam } from '@/domain/standingsTeam';
 import { StandingsTeamDto } from '@/features/standings/api/standingsApi';
 import { localTeamList } from '@/config/teamListData';
 import { teamLogoUrl } from '@/config/assetUrls';

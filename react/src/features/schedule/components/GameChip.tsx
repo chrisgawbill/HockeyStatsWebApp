@@ -1,11 +1,8 @@
-import { ScheduledGame } from '@/features/schedule/types/scheduledGame';
+import { ScheduledGame } from '@/domain/scheduledGame';
 import { useTheme } from '@/hooks/ThemeContext';
 import { formatLocalTime } from '@/lib/dateFormat';
-import { isInProgressGameState } from '@/domain/gameStatus';
-import {
-  hasScore,
-  getGameStatusLabel,
-} from '@/features/schedule/utils/gameStatusHelper';
+import { hasScore, isInProgressGameState } from '@/domain/gameStatus';
+import { getGameStatusLabel } from '@/features/schedule/utils/gameStatusHelper';
 import styles from '@/features/schedule/components/ScheduleCalendar.module.css';
 import { joinClassNames } from '@/lib/joinClassNames';
 

@@ -9,7 +9,7 @@ import type {
   FavoritePlayer,
   WeeklyPlayerReport,
   WeeklyPlayerReportInbox,
-} from '@/features/favorite-players/types/favoritePlayers';
+} from '@/domain/favoritePlayer';
 import { withLeagueQuery, type League } from '@/config/league';
 
 type FavoritePlayerDto = Omit<

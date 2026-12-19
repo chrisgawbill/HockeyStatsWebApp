@@ -24,3 +24,14 @@ export function isInProgressGameState(gameState: string): boolean {
     !isCompletedGameState(gameState)
   );
 }
+
+/**
+ * Returns true once both teams have score values, which lets the UI switch from
+ * start-time display to score/status display.
+ */
+export function hasScore(game: {
+  homeScore: number | null | undefined;
+  awayScore: number | null | undefined;
+}): boolean {
+  return game.homeScore != null && game.awayScore != null;
+}

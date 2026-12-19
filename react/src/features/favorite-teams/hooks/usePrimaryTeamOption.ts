@@ -1,7 +1,7 @@
 import type { PrimaryTeamOption } from '@/components/FavoriteCategoryMenu';
 import { allowsPrimaryTeam } from '@/config/favoriteTeamRules';
 import { useFavoriteTeams } from '@/features/favorite-teams/hooks/FavoriteTeamsContext';
-import type { FavoriteTeam } from '@/features/favorite-teams/types/favoriteTeam';
+import type { FavoriteTeam } from '@/domain/favoriteTeam';
 
 /**
  * The fan category menu's Make primary toggle for a favorite team (one

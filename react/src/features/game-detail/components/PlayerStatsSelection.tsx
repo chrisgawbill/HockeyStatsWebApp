@@ -1,3 +1,7 @@
+import {
+  PlayerStarSlot,
+  PlayerStatsDialogSlot,
+} from '@/components/PlayerSlots';
 import React, { useState } from 'react';
 import {
   BoxscoreSkater,
@@ -6,9 +10,7 @@ import {
 } from '@/features/game-detail/types/gameDetail';
 import { getTeamPrimaryColor } from '@/domain/teamColor';
 import { useLeague } from '@/hooks/LeagueContext';
-import FavoritePlayerStar from '@/features/favorite-players/components/FavoritePlayerStar';
-import FavoritePlayerStatsDialog from '@/features/favorite-players/components/FavoritePlayerStatsDialog';
-import type { StatsDialogPlayer } from '@/features/favorite-players/types/favoritePlayers';
+import type { StatsDialogPlayer } from '@/domain/favoritePlayer';
 import shared from '@/styles/shared.module.css';
 import styles from '@/features/game-detail/components/GameDetailPage.module.css';
 
@@ -49,7 +51,7 @@ function PlayerNameCell({
   return (
     <td className={styles['player-box-table__name-col']}>
       <span className={styles['player-box-table__player']}>
-        <FavoritePlayerStar playerId={playerId} playerName={name} size="sm" />
+        <PlayerStarSlot playerId={playerId} playerName={name} size="sm" />
         <button
           type="button"
           className={`${styles['player-stats-button']} ds-focus-outline`}
@@ -263,7 +265,7 @@ function TeamPlayerStats({
       <p className={styles['player-stats-team-block__subtitle']}>Goalies</p>
       <GoalieTable goalies={team.goalies} onSelectPlayer={selectPlayer} />
       {selectedPlayer && (
-        <FavoritePlayerStatsDialog
+        <PlayerStatsDialogSlot
           player={selectedPlayer}
           onClose={() => setSelectedPlayer(null)}
         />

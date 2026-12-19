@@ -1,4 +1,4 @@
-import { ScheduledGame } from '@/features/schedule/types/scheduledGame';
+import { ScheduledGame } from '@/domain/scheduledGame';
 import { isCompletedGameState } from '@/domain/gameStatus';
 
 export interface SeasonSeriesSummary {

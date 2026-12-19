@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { FavoriteTeam } from '@/features/favorite-teams/types/favoriteTeam';
+import type { FavoriteTeam } from '@/domain/favoriteTeam';
 import {
   describeStripStat,
   findClinchScenario,

@@ -13,8 +13,10 @@ import {
   reportOutcome,
 } from '@/features/after-action-reports/utils/afterActionReportFormat';
 import { useFavoritePlayers } from '@/features/favorite-players/hooks/FavoritePlayersContext';
-import type { WeeklyPlayerReport } from '@/features/favorite-players/types/favoritePlayers';
-import { weeklyReportTitle } from '@/features/favorite-players/utils/weeklyReportFormat';
+import {
+  weeklyReportTitle,
+  type WeeklyPlayerReport,
+} from '@/domain/favoritePlayer';
 import styles from '@/features/after-action-reports/components/NotificationBell.module.css';
 
 /** A followed team as the bell lists it: in its empty text and push mutes. */

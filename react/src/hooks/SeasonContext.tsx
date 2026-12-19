@@ -11,7 +11,7 @@ import {
   addSeasonToPath,
   getCurrentSeasonId,
   isValidSeasonId,
-} from '@/features/season/utils/seasonHelper';
+} from '@/domain/season';
 
 interface SeasonState {
   season: string;

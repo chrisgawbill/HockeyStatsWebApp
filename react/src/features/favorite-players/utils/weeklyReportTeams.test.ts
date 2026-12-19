@@ -13,7 +13,7 @@ import {
   makeWeeklyReportTeam as team,
   makeWeeklyReportTeamGame as weekGame,
 } from '@/test/fixtures/reports';
-import type { WeeklyReportTeam } from '@/features/favorite-players/types/favoritePlayers';
+import type { WeeklyReportTeam } from '@/domain/favoritePlayer';
 
 describe('listReportTeams', () => {
   it('returns no teams for a report made before teams were added', () => {

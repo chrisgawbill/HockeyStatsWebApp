@@ -127,3 +127,8 @@ export interface WeeklyPlayerReportInbox {
   reports: WeeklyPlayerReport[];
   unreadCount: number;
 }
+
+/** The heading of a weekly report: "Weekly Player Report · <week>". */
+export function weeklyReportTitle(report: Pick<WeeklyPlayerReport, 'label'>) {
+  return `Weekly Player Report · ${report.label}`;
+}

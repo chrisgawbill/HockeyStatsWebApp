@@ -1,8 +1,8 @@
 import { useAuth } from '@/lib/auth/AuthContext';
 import { useFavoriteTeams } from '@/features/favorite-teams/hooks/FavoriteTeamsContext';
-import type { FavoriteTeam } from '@/features/favorite-teams/types/favoriteTeam';
-import { useSeason } from '@/features/season/hooks/SeasonContext';
-import { getCurrentSeasonId } from '@/features/season/utils/seasonHelper';
+import type { FavoriteTeam } from '@/domain/favoriteTeam';
+import { useSeason } from '@/hooks/SeasonContext';
+import { getCurrentSeasonId } from '@/domain/season';
 import type { LeagueCardConfig } from '@/features/my-hockey/config/leagueCardConfig';
 import { orderCardTeams } from '@/features/my-hockey/utils/favoriteTeamCard';
 

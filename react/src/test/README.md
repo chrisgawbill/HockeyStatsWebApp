@@ -16,8 +16,8 @@ Run from `react/`:
 
 - `pnpm test` — unit suite.
 - `pnpm test:coverage` — V8 coverage, with fixtures excluded, written to `coverage/`.
-- `pnpm tsc`, `pnpm build`, `pnpm format:check`, `pnpm lint`,
-  `pnpm lint:imports` — repository checks.
+- `pnpm tsc`, `pnpm build`, `pnpm format:check`, `pnpm lint` — repository
+  checks.
 
 ## Consolidation evidence (2026-10-28)
 

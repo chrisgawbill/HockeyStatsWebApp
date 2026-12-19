@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ApiError } from '@/lib/apiClient';
 import { answerPwhlRequest } from '@/lib/pwhlMock';
 import type { GameDetailBoxscore } from '@/features/game-detail/types/gameDetail';
-import type { ScheduleResponseDto } from '@/features/schedule/api/scheduleApi';
+import type { ScheduleResponseDto } from '@/domain/scheduleContract';
 import type { StandingsResponseDto } from '@/features/standings/api/standingsApi';
 import type { StatLeaderDto } from '@/features/stat-leaders/api/statLeadersApi';
 import type { SkaterSummaryContract } from '@/features/teams/types/teamPageTypes';

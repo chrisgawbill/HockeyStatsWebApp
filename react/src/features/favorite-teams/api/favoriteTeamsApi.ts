@@ -9,7 +9,7 @@ import type {
   FavoriteTeam,
   FavoriteTeamsSnapshot,
   TrimNotice,
-} from '@/features/favorite-teams/types/favoriteTeam';
+} from '@/domain/favoriteTeam';
 import { readTrimNotices } from '@/features/favorite-teams/utils/favoriteTeamLimit';
 import { withLeagueQuery, type League } from '@/config/league';
 

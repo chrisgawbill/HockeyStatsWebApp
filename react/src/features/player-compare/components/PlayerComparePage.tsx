@@ -4,8 +4,8 @@ import PageHeader from '@/components/PageHeader';
 import PageIntro from '@/components/PageIntro';
 import LoadingState from '@/components/LoadingState';
 import ErrorState from '@/components/ErrorState';
-import { useSeason } from '@/features/season/hooks/SeasonContext';
-import { formatSeasonLabel } from '@/features/season/utils/seasonHelper';
+import { useSeason } from '@/hooks/SeasonContext';
+import { formatSeasonLabel } from '@/domain/season';
 import {
   formatComparePlayerIds,
   parseComparePlayerIds,

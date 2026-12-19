@@ -1,4 +1,4 @@
-import type { FavoritePlayer } from '@/features/favorite-players/types/favoritePlayers';
+import type { FavoritePlayer } from '@/domain/favoritePlayer';
 import type { FeedBoxscore } from '@/features/my-hockey/types/myHockey';
 import {
   buildLastResults,

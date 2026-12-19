@@ -1,7 +1,7 @@
 import { useId } from 'react';
 import SectionLoadState from '@/components/SectionLoadState';
 import { WhosBackList } from '@/components/WhosBack';
-import { useInjuryRows } from '@/features/my-hockey/hooks/useInjuryRows';
+import { useInjuryRows } from '@/features/teams/hooks/useInjuryRows';
 import shared from '@/styles/shared.module.css';
 import styles from '@/features/teams/components/TeamInjuriesSection.module.css';
 

@@ -1,5 +1,5 @@
 import type { WhosBackRow } from '@/components/WhosBack';
-import type { TeamInjury } from '@/features/my-hockey/api/injuriesApi';
+import type { TeamInjury } from '@/features/teams/api/injuriesApi';
 import {
   describeInjuryStatus,
   getInjuryStatusTone,

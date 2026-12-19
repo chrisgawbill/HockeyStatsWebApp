@@ -15,9 +15,9 @@ import StandingsPointsNote from '@/features/standings/components/StandingsPoints
 import LoadingState from '@/components/LoadingState';
 import EmptyState from '@/components/EmptyState';
 import ErrorState from '@/components/ErrorState';
-import { useSeason } from '@/features/season/hooks/SeasonContext';
+import { useSeason } from '@/hooks/SeasonContext';
 import { useLeague } from '@/hooks/LeagueContext';
-import { formatSeasonLabel } from '@/features/season/utils/seasonHelper';
+import { formatSeasonLabel } from '@/domain/season';
 import { useListOfGames } from '@/features/schedule/hooks/ScheduleContext';
 import PlayoffRacePanel from '@/features/standings/components/PlayoffRacePanel';
 import LeaguePagesNav from '@/components/LeaguePagesNav';

@@ -1,4 +1,4 @@
-import { StandingsTeam } from '@/features/standings/types/standingsTeam';
+import { StandingsTeam } from '@/domain/standingsTeam';
 import DraftLotteryOddsCard from '@/features/draft-lottery/components/DraftLotteryOddsCard';
 import { useDraftLotterySimulation } from '@/features/draft-lottery/hooks/useDraftLotterySimulation';
 import { LotteryResultEntry } from '@/features/draft-lottery/utils/draftLotterySim';

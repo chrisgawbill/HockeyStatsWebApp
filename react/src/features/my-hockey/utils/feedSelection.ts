@@ -2,7 +2,7 @@ import {
   isCompletedGameState,
   isInProgressGameState,
 } from '@/domain/gameStatus';
-import type { FavoritePlayer } from '@/features/favorite-players/types/favoritePlayers';
+import type { FavoritePlayer } from '@/domain/favoritePlayer';
 import type {
   FeedGame,
   FeedGameItem,

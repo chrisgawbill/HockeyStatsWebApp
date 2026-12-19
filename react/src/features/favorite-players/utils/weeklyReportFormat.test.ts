@@ -7,7 +7,6 @@ import {
   reportEntryLeague,
   skaterStatItems,
   teamsLabel,
-  weeklyReportTitle,
 } from '@/features/favorite-players/utils/weeklyReportFormat';
 import { makeWeeklyPlayer as player } from '@/test/fixtures/reports';
 import { describe, expect, it } from 'vitest';
@@ -65,10 +64,7 @@ describe('weeklyReportFormat', () => {
     expect(teamsLabel(player({ teams: ['CGY', 'EDM'] }))).toBe('CGY → EDM');
     expect(teamsLabel(player({ teams: [], team: 'VAN' }))).toBe('VAN');
 
-    // Titles and validates weeks.
-    expect(weeklyReportTitle({ label: 'Oct 13–19' })).toBe(
-      'Weekly Player Report · Oct 13–19',
-    );
+    // Validates weeks.
     expect(isWeekStart('2026-10-12')).toBe(true);
     expect(isWeekStart('2026-10-13')).toBe(false);
     expect(isWeekStart('2026-02-30')).toBe(false);

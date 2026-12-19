@@ -1,4 +1,4 @@
-import { ScheduledGame } from '@/features/schedule/types/scheduledGame';
+import { ScheduledGame } from '@/domain/scheduledGame';
 import PuckDropStatus from '@/features/matchup/components/PuckDropStatus';
 import { isPreviewGame } from '@/domain/gamePath';
 import styles from '@/features/matchup/components/MatchupPage.module.css';

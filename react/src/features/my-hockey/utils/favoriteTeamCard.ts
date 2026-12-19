@@ -1,4 +1,4 @@
-import type { FavoriteTeam } from '@/features/favorite-teams/types/favoriteTeam';
+import type { FavoriteTeam } from '@/domain/favoriteTeam';
 import type {
   PlayoffOdds,
   TeamPlayoffOdds,
@@ -10,7 +10,7 @@ import {
 } from '@/domain/playoffSeries';
 import type { TeamCardMode } from '@/domain/teamCardMode';
 import type { LeagueCardConfig } from '@/features/my-hockey/config/leagueCardConfig';
-import { getClinchStatus } from '@/features/standings/utils/clinchStatus';
+import { getClinchStatus } from '@/domain/clinchStatus';
 import {
   formatOddsPercent,
   type SettledOutcome,

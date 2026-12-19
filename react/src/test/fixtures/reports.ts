@@ -5,7 +5,7 @@ import type {
   WeeklyReportPlayer,
   WeeklyReportTeam,
   WeeklyReportTeamGame,
-} from '@/features/favorite-players/types/favoritePlayers';
+} from '@/domain/favoritePlayer';
 
 export function makeReport(
   overrides: Partial<AfterActionReport> = {},

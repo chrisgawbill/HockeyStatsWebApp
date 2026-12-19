@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { sortByFanTier } from '@/domain/favoriteCategory';
 import { useFavoriteTeams } from '@/features/favorite-teams/hooks/FavoriteTeamsContext';
 import { useFavoritePlayers } from '@/features/favorite-players/hooks/FavoritePlayersContext';
-import type { FavoritePlayer } from '@/features/favorite-players/types/favoritePlayers';
+import type { FavoritePlayer } from '@/domain/favoritePlayer';
 import type { FeedTeam } from '@/features/my-hockey/types/myHockey';
 import type { League } from '@/config/league';
 

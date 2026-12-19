@@ -1,3 +1,4 @@
+import type { FavoriteTeamButtonSlot } from '@/features/teams/types/teamPageSlots';
 import React, { useMemo, useRef } from 'react';
 import { useHref, useLocation, useParams } from 'react-router-dom';
 
@@ -19,8 +20,8 @@ import {
 } from '@/features/teams/types/teamPageTypes';
 import { buildTeamOverview } from '@/features/teams/utils/teamPageHelper';
 import { useStandingsContext } from '@/features/standings/hooks/StandingsContext';
-import { useSeason } from '@/features/season/hooks/SeasonContext';
-import { getCurrentSeasonId } from '@/features/season/utils/seasonHelper';
+import { useSeason } from '@/hooks/SeasonContext';
+import { getCurrentSeasonId } from '@/domain/season';
 import { useLeague } from '@/hooks/LeagueContext';
 import { useTheme } from '@/hooks/ThemeContext';
 import { toDarkModeAccentColor } from '@/domain/teamColor';
@@ -83,7 +84,12 @@ function TeamPageStatus({ children }: { children: React.ReactNode }) {
  * data. Old `?tab=` links (from before this page used anchors) are redirected to
  * the matching section on load, for backward compatibility.
  */
-export default function TeamPage() {
+export interface TeamPageProps {
+  /** The follow star in the hero, passed in from `app/`. */
+  renderFavoriteButton?: FavoriteTeamButtonSlot;
+}
+
+export default function TeamPage({ renderFavoriteButton }: TeamPageProps) {
   const { teamId } = useParams<{ teamId: string }>();
   const location = useLocation();
   const routeState = location.state as {
@@ -210,7 +216,7 @@ export default function TeamPage() {
     <TeamPageFrame pageRef={pageRef} style={pageStyle}>
       <PageHeader />
       <main>
-        <TeamHero team={team} />
+        <TeamHero team={team} renderFavoriteButton={renderFavoriteButton} />
         <div
           className={`${styles['team-page__content']} ${shared.pageContent}`}
         >

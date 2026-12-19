@@ -1,4 +1,4 @@
-import { ScheduledGame } from '@/features/schedule/types/scheduledGame';
+import { ScheduledGame } from '@/domain/scheduledGame';
 
 /** Reads the `game=` query value as an NHL game id; anything but digits is no id. */
 export function parseGameIdParam(value: string | null): number | null {

@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { StandingsTeam } from '@/features/standings/types/standingsTeam';
+import { StandingsTeam } from '@/domain/standingsTeam';
 import styles from '@/features/standings/components/LandingPageStandings.module.css';
 import { joinClassNames } from '@/lib/joinClassNames';
 import shared from '@/styles/shared.module.css';
@@ -8,7 +8,7 @@ import {
   CLINCH_STATUS_META,
   ClinchStatus,
   getClinchStatus,
-} from '@/features/standings/utils/clinchStatus';
+} from '@/domain/clinchStatus';
 import { APP_PATHS } from '@/config/appRoutes';
 
 type SortKey = 'PLACE' | 'TEAM' | 'RECORD' | 'POINTS' | 'POINTSPERCENTAGE';

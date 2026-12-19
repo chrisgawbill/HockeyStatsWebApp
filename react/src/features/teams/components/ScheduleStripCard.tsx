@@ -1,8 +1,8 @@
 import React from 'react';
 import { getTeamList } from '@/config/teamListData';
 import { useLeague } from '@/hooks/LeagueContext';
-import { ScheduledGame } from '@/features/schedule/types/scheduledGame';
-import { hasScore } from '@/features/schedule/utils/gameStatusHelper';
+import { ScheduledGame } from '@/domain/scheduledGame';
+import { hasScore } from '@/domain/gameStatus';
 import { isInProgressGameState } from '@/domain/gameStatus';
 import shared from '@/styles/shared.module.css';
 import styles from '@/features/teams/components/TeamPage.module.css';

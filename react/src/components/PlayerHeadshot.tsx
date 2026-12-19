@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
-import FavoritePlayerStar from '@/features/favorite-players/components/FavoritePlayerStar';
+import { PlayerStarSlot } from '@/components/PlayerSlots';
 import type { League } from '@/config/league';
-import styles from '@/features/favorite-players/components/PlayerHeadshot.module.css';
+import styles from '@/components/PlayerHeadshot.module.css';
 
 export interface PlayerHeadshotProps {
   playerId: number;
@@ -24,8 +24,9 @@ export interface PlayerHeadshotProps {
 
 /**
  * A player's headshot with a corner star that favorites the player for the
- * Weekly Player Report. The star is its own button, so tapping the photo keeps
- * whatever the surrounding row or card already does.
+ * Weekly Player Report (filled in by `app/` through `PlayerSlots`). The star
+ * is its own button, so tapping the photo keeps whatever the surrounding row
+ * or card already does.
  */
 export default function PlayerHeadshot({
   playerId,
@@ -56,7 +57,7 @@ export default function PlayerHeadshot({
   return (
     <span className={[styles.frame, className].filter(Boolean).join(' ')}>
       {innerClassName ? <span className={innerClassName}>{photo}</span> : photo}
-      <FavoritePlayerStar
+      <PlayerStarSlot
         playerId={playerId}
         playerName={playerName}
         league={league}

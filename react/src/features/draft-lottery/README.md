@@ -8,6 +8,7 @@
 
 **Used by other code:** `DraftLotteryOddsRow` (`app/DraftLotteryBoard`).
 
-**Uses:** `standings` (`StandingsTeam` model, to build the board).
+**Uses:** no other feature; `domain/standingsTeam` (`StandingsTeam` model, to
+build the board).
 
 **Data:** none of its own; reads the standings context.
