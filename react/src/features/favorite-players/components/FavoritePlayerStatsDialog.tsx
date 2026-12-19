@@ -5,12 +5,12 @@ import {
   getContrastTextColor,
   getTeamPrimaryColor,
   toDarkModeAccentColor,
-} from '@/lib/teamColor';
+} from '@/domain/teamColor';
 import {
   formatTeamAndPosition,
   getInitials,
 } from '@/features/favorite-players/utils/playerCardFormat';
-import { useTheme } from '@/lib/ThemeContext';
+import { useTheme } from '@/hooks/ThemeContext';
 import type { StatsDialogPlayer } from '@/features/favorite-players/types/favoritePlayers';
 
 export interface FavoritePlayerStatsDialogProps {

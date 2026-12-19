@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import SlidingToggle from '@/components/SlidingToggle';
-import { MAX_COMPARE_PLAYERS } from '@/lib/comparePath';
+import { MAX_COMPARE_PLAYERS } from '@/domain/comparePath';
 import { buildCompareSlots } from '@/features/player-compare/utils/compareSlots';
 import { getGroupNoun } from '@/features/player-compare/utils/compareStats';
 import CompareTable from '@/features/player-compare/components/CompareTable';

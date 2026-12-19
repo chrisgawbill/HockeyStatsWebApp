@@ -1,10 +1,10 @@
 import { useMemo } from 'react';
-import { sortByFanTier } from '@/lib/favoriteCategory';
+import { sortByFanTier } from '@/domain/favoriteCategory';
 import { useFavoriteTeams } from '@/features/favorite-teams/hooks/FavoriteTeamsContext';
 import { useFavoritePlayers } from '@/features/favorite-players/hooks/FavoritePlayersContext';
 import type { FavoritePlayer } from '@/features/favorite-players/types/favoritePlayers';
 import type { FeedTeam } from '@/features/my-hockey/types/myHockey';
-import type { League } from '@/lib/league';
+import type { League } from '@/config/league';
 
 /** The one league the games feed and Your players' season lines read. */
 export const FEED_LEAGUE: League = 'nhl';

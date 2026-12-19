@@ -4,13 +4,13 @@ import {
   readCategoryLabel,
   readFanTier,
   type FavoriteCategory,
-} from '@/lib/favoriteCategory';
+} from '@/domain/favoriteCategory';
 import type {
   FavoritePlayer,
   WeeklyPlayerReport,
   WeeklyPlayerReportInbox,
 } from '@/features/favorite-players/types/favoritePlayers';
-import { withLeagueQuery, type League } from '@/lib/league';
+import { withLeagueQuery, type League } from '@/config/league';
 
 type FavoritePlayerDto = Omit<
   FavoritePlayer,

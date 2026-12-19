@@ -31,10 +31,10 @@ import {
 } from '@/features/schedule/utils/scheduleHelper';
 import { filterGames } from '@/features/schedule/utils/scheduleFilterHelper';
 import { parseLocalDate } from '@/lib/dateFormat';
-import { getGamePath } from '@/lib/gamePath';
-import { useLeague } from '@/lib/LeagueContext';
-import { getTeamList } from '@/lib/teamListData';
-import { APP_PATHS } from '@/lib/appRoutes';
+import { getGamePath } from '@/domain/gamePath';
+import { useLeague } from '@/hooks/LeagueContext';
+import { getTeamList } from '@/config/teamListData';
+import { APP_PATHS } from '@/config/appRoutes';
 import LeaguePagesNav from '@/components/LeaguePagesNav';
 
 /**

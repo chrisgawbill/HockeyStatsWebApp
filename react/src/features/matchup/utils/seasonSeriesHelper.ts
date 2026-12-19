@@ -1,5 +1,5 @@
 import { ScheduledGame } from '@/features/schedule/types/scheduledGame';
-import { isCompletedGameState } from '@/lib/gameStatus';
+import { isCompletedGameState } from '@/domain/gameStatus';
 
 export interface SeasonSeriesSummary {
   teamAwins: number;

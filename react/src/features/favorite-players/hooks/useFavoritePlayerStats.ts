@@ -13,7 +13,7 @@ import {
   type StatCell,
 } from '@/features/teams/utils/playerStatsHelper';
 import type { TokenSlot } from '@/features/teams/utils/teamLinesHelper';
-import { getTeamList } from '@/lib/teamListData';
+import { getTeamList } from '@/config/teamListData';
 import type { StatsDialogPlayer } from '@/features/favorite-players/types/favoritePlayers';
 
 export type FavoritePlayerStatsLoad =

@@ -17,7 +17,7 @@ import {
   readCategoryLabel,
   type FanTier,
   type FavoriteCategory,
-} from '@/lib/favoriteCategory';
+} from '@/domain/favoriteCategory';
 import styles from '@/components/FavoriteCategoryMenu.module.css';
 
 /** Width of the menu on screens wide enough for it. */

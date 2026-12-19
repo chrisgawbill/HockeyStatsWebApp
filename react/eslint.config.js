@@ -18,7 +18,8 @@ const SHARED = ['components', 'lib', 'styles', 'hooks', 'config', 'domain'].map(
 /**
  * The only shared files allowed to import features: the PWHL mock fakes the
  * features' API DTOs, and its test checks it against them. The Product Owner
- * left it as is (gap 8, 2026-12-19; ticket ARCH-03).
+ * left it as is (gap 8, 2026-12-19; ticket ARCH-03). They also read the PWHL
+ * team table in config/, since apiClient keeps the mock in lib/ (ARCH-05).
  */
 const SHARED_FEATURE_IMPORT_ALLOWED = [
   `${SRC}/lib/pwhlMock.ts`,
@@ -64,6 +65,33 @@ const SHARED_ZONE = {
     'Shared code imports no feature and nothing from app/ (docs/architecture.md#import-rules).',
 };
 
+/** Shared folders a given shared folder may not import, by folder. */
+const SHARED_FOLDER_RULES = {
+  lib: ['components', 'hooks', 'config', 'domain'],
+  config: ['components', 'hooks', 'lib', 'domain'],
+  domain: ['components', 'hooks'],
+  hooks: ['components'],
+};
+
+/** A shared folder imports only the folders the rules page allows it. */
+function sharedFolderZone(folder, forbidden) {
+  return {
+    target: `${SRC}/${folder}`,
+    from: forbidden.map((other) => `${SRC}/${other}`),
+    message: `${folder}/ may not import ${forbidden.join('/, ')}/ (docs/architecture.md#shared-folders).`,
+  };
+}
+
+/** One zone per shared folder, with optional extra imports allowed. */
+function sharedFolderZones(allowed = {}) {
+  return Object.entries(SHARED_FOLDER_RULES).map(([folder, forbidden]) =>
+    sharedFolderZone(
+      folder,
+      forbidden.filter((other) => !(allowed[folder] ?? []).includes(other)),
+    ),
+  );
+}
+
 /** The import rule over the given zones, as a warning. */
 function restrictedPaths(zones) {
   return [
@@ -94,16 +122,19 @@ export default [
       'import/no-restricted-paths': restrictedPaths([
         ...FEATURE_ZONES,
         SHARED_ZONE,
+        ...sharedFolderZones(),
       ]),
     },
   },
   {
     files: SHARED_FEATURE_IMPORT_ALLOWED,
     rules: {
-      // Allowed to import features only: app/ stays off limits.
+      // Allowed to import features and config/ (for the PWHL team table):
+      // app/ stays off limits.
       'import/no-restricted-paths': restrictedPaths([
         ...FEATURE_ZONES,
         { ...SHARED_ZONE, from: APP },
+        ...sharedFolderZones({ lib: ['config'] }),
       ]),
     },
   },

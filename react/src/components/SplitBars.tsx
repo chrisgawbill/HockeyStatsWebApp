@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { TeamSplit } from '@/lib/teamForm';
+import { TeamSplit } from '@/domain/teamForm';
 import styles from '@/components/TeamFormPanel.module.css';
 
 interface SplitBarsProps {

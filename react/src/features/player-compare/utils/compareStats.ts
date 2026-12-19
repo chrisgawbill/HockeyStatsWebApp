@@ -4,7 +4,7 @@ import {
   formatPlusMinus,
   formatSavePct,
   STAT_DASH,
-} from '@/lib/statFormat';
+} from '@/domain/statFormat';
 import {
   findBestColumns,
   type BetterDirection,

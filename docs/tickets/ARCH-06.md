@@ -27,7 +27,7 @@ by hand.
 
 **Dependencies:** [ARCH-05](ARCH-05.md) (the `config/` folder exists).
 
-**Read:** `lib/teamLogo.ts`, `lib/playerHeadshot.ts`, `features/standings/utils/leagueStandingsHelper.ts`, `lib/ahlTeamListData.ts`, `lib/pwhlTeamListData.ts`, `react/.env.example`, `vite-env.d.ts`.
+**Read:** `domain/teamLogo.ts`, `domain/playerHeadshot.ts`, `features/standings/utils/leagueStandingsHelper.ts`, `config/ahlTeamListData.ts`, `config/pwhlTeamListData.ts`, `react/.env.example`, `vite-env.d.ts`.
 
 **Product Owner checkpoint:** none.
 

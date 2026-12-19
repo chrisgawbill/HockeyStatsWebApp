@@ -1,13 +1,13 @@
 import type { CSSProperties } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { TeamOverview } from '@/features/teams/types/teamPageTypes';
-import { getTeamList } from '@/lib/teamListData';
-import { getTeamLogoUrl } from '@/lib/teamLogo';
-import { useLeague } from '@/lib/LeagueContext';
+import { getTeamList } from '@/config/teamListData';
+import { getTeamLogoUrl } from '@/domain/teamLogo';
+import { useLeague } from '@/hooks/LeagueContext';
 import FavoriteTeamButton from '@/features/favorite-teams/components/FavoriteTeamButton';
 import styles from '@/features/teams/components/TeamPage.module.css';
 import { joinClassNames } from '@/lib/joinClassNames';
-import { APP_PATHS } from '@/lib/appRoutes';
+import { APP_PATHS } from '@/config/appRoutes';
 
 interface TeamHeroProps {
   team: TeamOverview;

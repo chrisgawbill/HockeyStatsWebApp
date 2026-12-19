@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import PageHeader from '@/components/PageHeader';
 import InvitePanel, { type InvitePanelProps } from '@/components/InvitePanel';
 import LoadingState from '@/components/LoadingState';
-import { APP_PATHS } from '@/lib/appRoutes';
+import { APP_PATHS } from '@/config/appRoutes';
 import { useAuth } from '@/lib/auth/AuthContext';
 import { CurrentSeasonScope } from '@/features/season/hooks/SeasonContext';
 import { useAfterActionReports } from '@/features/after-action-reports/hooks/AfterActionReportsContext';

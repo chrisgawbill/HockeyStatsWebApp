@@ -1,10 +1,10 @@
 import { KeyboardEvent, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 
-import { isCompletedGameState } from '@/lib/gameStatus';
-import { getTeamList } from '@/lib/teamListData';
-import { getGamePagePath } from '@/lib/gamePath';
-import { useLeague } from '@/lib/LeagueContext';
+import { isCompletedGameState } from '@/domain/gameStatus';
+import { getTeamList } from '@/config/teamListData';
+import { getGamePagePath } from '@/domain/gamePath';
+import { useLeague } from '@/hooks/LeagueContext';
 
 /**
  * One entry in the global search index: either a team (routes to

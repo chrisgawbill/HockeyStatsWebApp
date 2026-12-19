@@ -1,10 +1,10 @@
-import { isCompletedGameState } from '@/lib/gameStatus';
-import { getPlayoffGameNumber, getPlayoffRound } from '@/lib/nhlGameId';
+import { isCompletedGameState } from '@/domain/gameStatus';
+import { getPlayoffGameNumber, getPlayoffRound } from '@/domain/nhlGameId';
 import {
   SERIES_WINS,
   countSeriesWins,
   findLatestSeriesGames,
-} from '@/lib/playoffSeries';
+} from '@/domain/playoffSeries';
 import type { FeedGame } from '@/features/my-hockey/types/myHockey';
 
 /** The most games a playoff series can take. */

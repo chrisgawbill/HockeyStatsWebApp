@@ -16,9 +16,12 @@ import {
 } from '@/features/game-detail/utils/gameDetailHelper';
 import { ConvertContractsToGames } from '@/features/schedule/utils/scheduleHelper';
 import { useSeason } from '@/features/season/hooks/SeasonContext';
-import { useLeague } from '@/lib/LeagueContext';
-import { League } from '@/lib/league';
-import { isCompletedGameState, isInProgressGameState } from '@/lib/gameStatus';
+import { useLeague } from '@/hooks/LeagueContext';
+import { League } from '@/config/league';
+import {
+  isCompletedGameState,
+  isInProgressGameState,
+} from '@/domain/gameStatus';
 
 interface ListOfGamesData {
   listOfGamesData: ScheduledGame[];

@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import TeamLogo from '@/components/TeamLogo';
-import { getGamePagePath } from '@/lib/gamePath';
-import type { League } from '@/lib/league';
+import { getGamePagePath } from '@/domain/gamePath';
+import type { League } from '@/config/league';
 import type { FeedGameItem } from '@/features/my-hockey/types/myHockey';
 import {
   formatShortDate,

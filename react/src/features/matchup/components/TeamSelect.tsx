@@ -1,4 +1,4 @@
-import { localTeamList } from '@/lib/teamListData';
+import { localTeamList } from '@/config/teamListData';
 import styles from '@/features/matchup/components/MatchupPage.module.css';
 
 interface TeamSelectProps {

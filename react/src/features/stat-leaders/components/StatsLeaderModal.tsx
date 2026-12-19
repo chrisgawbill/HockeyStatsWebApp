@@ -2,7 +2,7 @@ import { PlayerStatLeader } from '@/features/stat-leaders/types/playerStatLeader
 import { useId } from 'react';
 import AppDialog from '@/components/AppDialog';
 import PlayerHeadshot from '@/features/favorite-players/components/PlayerHeadshot';
-import { DEFAULT_HEADSHOT_URL } from '@/lib/playerHeadshot';
+import { DEFAULT_HEADSHOT_URL } from '@/domain/playerHeadshot';
 import styles from '@/features/stat-leaders/components/StatLeaderModal.module.css';
 
 /** One leaderboard row: headshot with the favorite star, name, team, position and value. */

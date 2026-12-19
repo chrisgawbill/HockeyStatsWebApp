@@ -1,4 +1,4 @@
-import type { TeamCardMode } from '@/lib/teamCardMode';
+import type { TeamCardMode } from '@/domain/teamCardMode';
 import {
   formatOddsPercent,
   type SettledOutcome,

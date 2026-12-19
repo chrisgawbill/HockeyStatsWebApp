@@ -1,4 +1,4 @@
-import { TeamResult } from '@/lib/teamForm';
+import { TeamResult } from '@/domain/teamForm';
 import { joinClassNames } from '@/lib/joinClassNames';
 import styles from '@/components/FormStrip.module.css';
 

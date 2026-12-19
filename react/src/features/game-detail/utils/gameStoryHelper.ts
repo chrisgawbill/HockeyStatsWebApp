@@ -1,4 +1,4 @@
-import { isCompletedGameState } from '@/lib/gameStatus';
+import { isCompletedGameState } from '@/domain/gameStatus';
 import {
   GameLanding,
   LandingGoal,

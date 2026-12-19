@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { localTeamList } from '@/lib/teamListData';
+import { localTeamList } from '@/config/teamListData';
 import type { FavoritePlayer } from '@/features/favorite-players/types/favoritePlayers';
 import {
   fetchGameBoxscore,
@@ -8,7 +8,7 @@ import {
   fetchSkaterSeasonTotals,
   fetchTeamGames,
 } from '@/features/my-hockey/api/myHockeyApi';
-import { subscribeToStatsChanges } from '@/lib/statsVersion';
+import { subscribeToStatsChanges } from '@/hooks/statsVersion';
 import {
   applyBoxscores,
   listGamesToRecheck,

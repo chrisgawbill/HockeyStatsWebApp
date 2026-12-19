@@ -1,4 +1,4 @@
-import type { FanTier } from '@/lib/favoriteCategory';
+import type { FanTier } from '@/domain/favoriteCategory';
 import type { FavoritePlayer } from '@/features/favorite-players/types/favoritePlayers';
 
 /** One game from a team's schedule, corrected by its box score when rechecked. */

@@ -12,7 +12,7 @@ import {
   LIVE_POLL_INTERVAL_MS,
   mapGameStateToStatus,
 } from '@/features/game-detail/utils/gameDetailHelper';
-import { League } from '@/lib/league';
+import { League } from '@/config/league';
 
 /**
  * Fetches a game's boxscore and landing payloads together. Other leagues have

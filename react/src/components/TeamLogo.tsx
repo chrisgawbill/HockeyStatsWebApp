@@ -1,6 +1,6 @@
-import type { League } from '@/lib/league';
-import { getTeamLogoUrl } from '@/lib/teamLogo';
-import { useTheme } from '@/lib/ThemeContext';
+import type { League } from '@/config/league';
+import { getTeamLogoUrl } from '@/domain/teamLogo';
+import { useTheme } from '@/hooks/ThemeContext';
 
 export interface TeamLogoProps {
   triCode: string;

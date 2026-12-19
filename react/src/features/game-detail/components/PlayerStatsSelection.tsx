@@ -4,8 +4,8 @@ import {
   BoxscoreGoalie,
   BoxscoreTeamStats,
 } from '@/features/game-detail/types/gameDetail';
-import { getTeamPrimaryColor } from '@/lib/teamColor';
-import { useLeague } from '@/lib/LeagueContext';
+import { getTeamPrimaryColor } from '@/domain/teamColor';
+import { useLeague } from '@/hooks/LeagueContext';
 import FavoritePlayerStar from '@/features/favorite-players/components/FavoritePlayerStar';
 import FavoritePlayerStatsDialog from '@/features/favorite-players/components/FavoritePlayerStatsDialog';
 import type { StatsDialogPlayer } from '@/features/favorite-players/types/favoritePlayers';

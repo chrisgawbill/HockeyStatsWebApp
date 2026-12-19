@@ -4,7 +4,7 @@ import FormStrip from '@/components/FormStrip';
 import PointsPaceSparkline from '@/components/PointsPaceSparkline';
 import SplitBars from '@/components/SplitBars';
 import { joinClassNames } from '@/lib/joinClassNames';
-import { TeamForm } from '@/lib/teamForm';
+import { TeamForm } from '@/domain/teamForm';
 
 interface TeamFormPanelProps {
   teamForm: TeamForm;

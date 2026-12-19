@@ -1,9 +1,9 @@
 import { Link } from 'react-router-dom';
 import FanCategoryBadge from '@/components/FanCategoryBadge';
 import TeamLogo from '@/components/TeamLogo';
-import { getGamePath } from '@/lib/gamePath';
-import type { League } from '@/lib/league';
-import { isInProgressGameState } from '@/lib/gameStatus';
+import { getGamePath } from '@/domain/gamePath';
+import type { League } from '@/config/league';
+import { isInProgressGameState } from '@/domain/gameStatus';
 import type { FeedGameItem } from '@/features/my-hockey/types/myHockey';
 import {
   describeMatchup,

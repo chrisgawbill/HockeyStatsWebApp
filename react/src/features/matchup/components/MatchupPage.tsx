@@ -4,9 +4,9 @@ import PageHeader from '@/components/PageHeader';
 import LoadingState from '@/components/LoadingState';
 import EmptyState from '@/components/EmptyState';
 import FormStrip from '@/components/FormStrip';
-import { localTeamList } from '@/lib/teamListData';
+import { localTeamList } from '@/config/teamListData';
 import { useListOfGames } from '@/features/schedule/hooks/ScheduleContext';
-import { getTeamResults, lastN } from '@/lib/teamForm';
+import { getTeamResults, lastN } from '@/domain/teamForm';
 import { getSeasonSeries } from '@/features/matchup/utils/seasonSeriesHelper';
 import { findMatchupGame } from '@/features/matchup/utils/matchupGameContext';
 import MatchupIntro from '@/features/matchup/components/MatchupIntro';
@@ -15,7 +15,7 @@ import MeetingCard from '@/features/matchup/components/MeetingCard';
 import TeamSelect from '@/features/matchup/components/TeamSelect';
 import shared from '@/styles/shared.module.css';
 import styles from './MatchupPage.module.css';
-import { APP_PATHS } from '@/lib/appRoutes';
+import { APP_PATHS } from '@/config/appRoutes';
 
 const teams = localTeamList;
 

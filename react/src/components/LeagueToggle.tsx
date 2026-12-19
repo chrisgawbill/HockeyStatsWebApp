@@ -1,9 +1,9 @@
 import { useLocation } from 'react-router-dom';
 import ListboxSelect from '@/components/ListboxSelect';
 import SlidingToggle from '@/components/SlidingToggle';
-import { useLeague } from '@/lib/LeagueContext';
-import { useMediaQuery } from '@/lib/useMediaQuery';
-import { League, getLeagueSwitchPath } from '@/lib/league';
+import { useLeague } from '@/hooks/LeagueContext';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { League, getLeagueSwitchPath } from '@/config/league';
 
 const PHONE_QUERY = '(max-width: 576px)';
 

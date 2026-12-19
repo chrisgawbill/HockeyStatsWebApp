@@ -1,6 +1,6 @@
 import { StandingsTeam } from '@/features/standings/types/standingsTeam';
 import { StandingsTeamDto } from '@/features/standings/api/standingsApi';
-import { localTeamList } from '@/lib/teamListData';
+import { localTeamList } from '@/config/teamListData';
 
 const fallbackLogosByTeamName = Object.fromEntries(
   localTeamList.map(({ fullName, triCode }) => [

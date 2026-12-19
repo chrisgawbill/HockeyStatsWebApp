@@ -3,12 +3,16 @@ import TeamDna from '@/components/TeamDna';
 import SlidingToggle from '@/components/SlidingToggle';
 import { useListOfTeamsData } from '@/features/teams/hooks/ListOfTeamsContext';
 import { useSeason } from '@/features/season/hooks/SeasonContext';
-import { buildTeamDna, TeamDnaLeagueTeam, TeamDnaProfile } from '@/lib/teamDna';
-import { getTeamAccentColor } from '@/lib/teamColor';
-import { localTeamList } from '@/lib/teamListData';
-import { useTheme } from '@/lib/ThemeContext';
-import { useMediaQuery } from '@/lib/useMediaQuery';
-import { useHorizontalSwipe } from '@/lib/useHorizontalSwipe';
+import {
+  buildTeamDna,
+  TeamDnaLeagueTeam,
+  TeamDnaProfile,
+} from '@/domain/teamDna';
+import { getTeamAccentColor } from '@/domain/teamColor';
+import { localTeamList } from '@/config/teamListData';
+import { useTheme } from '@/hooks/ThemeContext';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { useHorizontalSwipe } from '@/hooks/useHorizontalSwipe';
 import styles from '@/features/matchup/components/MatchupPage.module.css';
 
 const PHONE_QUERY = '(max-width: 767px)';

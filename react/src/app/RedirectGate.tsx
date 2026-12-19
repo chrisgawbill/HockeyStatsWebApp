@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
-import { buildRedirectTarget, getRedirectPath } from '@/lib/appRoutes';
+import { buildRedirectTarget, getRedirectPath } from '@/config/appRoutes';
 
 export interface RedirectGateProps {
   children: ReactNode;

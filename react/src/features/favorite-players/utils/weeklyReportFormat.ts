@@ -5,7 +5,7 @@ import type {
   WeeklyReportPlayer,
   WeeklyReportTeam,
 } from '@/features/favorite-players/types/favoritePlayers';
-import type { League } from '@/lib/league';
+import type { League } from '@/config/league';
 
 /** Most favorite players a user may have (enforced by the API with a 409). */
 export const MAX_FAVORITE_PLAYERS = 10;

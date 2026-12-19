@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import type { FavoriteCategory } from '@/lib/favoriteCategory';
+import type { FavoriteCategory } from '@/domain/favoriteCategory';
 import FanCategoryBadge from '@/components/FanCategoryBadge';
 import styles from '@/components/FavoriteRow.module.css';
 

@@ -1,6 +1,6 @@
 import DraftLotteryOddsRow from '@/features/draft-lottery/components/DraftLotteryOddsRow';
 import { useStandingsData } from '@/features/standings/hooks/StandingsContext';
-import { DRAFT_LOTTERY_SECTION_ID } from '@/lib/homeSections';
+import { DRAFT_LOTTERY_SECTION_ID } from '@/config/homeSections';
 
 /**
  * The NHL draft lottery board built from the shared standings, with the

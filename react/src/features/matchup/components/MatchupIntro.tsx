@@ -1,6 +1,6 @@
 import { ScheduledGame } from '@/features/schedule/types/scheduledGame';
 import PuckDropStatus from '@/features/matchup/components/PuckDropStatus';
-import { isPreviewGame } from '@/lib/gamePath';
+import { isPreviewGame } from '@/domain/gamePath';
 import styles from '@/features/matchup/components/MatchupPage.module.css';
 
 /** Weekday, month and day of a game, e.g. "Thu, Oct 23". */

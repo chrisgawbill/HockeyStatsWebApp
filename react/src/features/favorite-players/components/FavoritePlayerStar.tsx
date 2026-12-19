@@ -1,15 +1,15 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import FavoriteCategoryMenu from '@/components/FavoriteCategoryMenu';
 import FavoriteStarIcon from '@/components/FavoriteStarIcon';
-import { DEFAULT_FAN_TIER } from '@/lib/favoriteCategory';
+import { DEFAULT_FAN_TIER } from '@/domain/favoriteCategory';
 import {
   FavoriteLimitError,
   useFavoritePlayers,
 } from '@/features/favorite-players/hooks/FavoritePlayersContext';
 import { MAX_FAVORITE_PLAYERS } from '@/features/favorite-players/utils/weeklyReportFormat';
 import styles from '@/components/FavoriteStar.module.css';
-import { useLeague } from '@/lib/LeagueContext';
-import type { League } from '@/lib/league';
+import { useLeague } from '@/hooks/LeagueContext';
+import type { League } from '@/config/league';
 
 /** How long a hint or error toast stays up. */
 const MESSAGE_VISIBLE_MS = 6000;

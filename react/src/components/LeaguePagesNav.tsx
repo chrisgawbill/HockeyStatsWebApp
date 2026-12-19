@@ -1,5 +1,5 @@
 import PillNav from '@/components/PillNav';
-import { LEAGUE_PAGE_LINKS } from '@/lib/appRoutes';
+import { LEAGUE_PAGE_LINKS } from '@/config/appRoutes';
 import styles from '@/components/LeaguePagesNav.module.css';
 
 /**

@@ -1,6 +1,6 @@
 import SectionLoadState from '@/components/SectionLoadState';
-import { toTeamColorProperties } from '@/lib/teamScheme';
-import { isTeamInOffSeason } from '@/lib/teamOffSeason';
+import { toTeamColorProperties } from '@/domain/teamScheme';
+import { isTeamInOffSeason } from '@/domain/teamOffSeason';
 import type { FavoriteTeam } from '@/features/favorite-teams/types/favoriteTeam';
 import { useStandingsData } from '@/features/standings/hooks/StandingsContext';
 import { useListOfGames } from '@/features/schedule/hooks/ScheduleContext';

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { hasStartedPlayoffs } from '@/lib/playoffSeries';
+import { hasStartedPlayoffs } from '@/domain/playoffSeries';
 import type { FeedGame } from '@/features/my-hockey/types/myHockey';
 import {
   buildPlayoffSeriesCard,

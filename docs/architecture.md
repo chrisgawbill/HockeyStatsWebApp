@@ -19,11 +19,28 @@ app/                 routes, root providers, page composition
   ↓
 features/<feature>/  api/  components/  hooks/  types/  utils/
   ↓
-shared code          components/  lib/  styles/
+shared code          components/  hooks/  domain/  config/  lib/  styles/
 ```
 
 An arrow means "may import". Each layer imports only itself and the layers
 below it.
+
+## Shared folders
+
+Each shared folder has one rule, so new shared code has one home:
+
+| Folder | Holds | May import (besides itself) |
+| --- | --- | --- |
+| `components/` | Shared UI primitives, each with its CSS module | any shared folder |
+| `hooks/` | Shared React hooks and the app-wide contexts (`LeagueContext`, `ThemeContext`), no hockey rules of their own | `domain/`, `config/`, `lib/` |
+| `domain/` | Pure hockey rules: no React, no fetch | `config/`, `lib/` |
+| `config/` | Data tables and settings (team lists, routes, league labels, favorite-team limits) | nothing |
+| `lib/` | Plumbing with no hockey words: `apiClient`, `auth/` (with `AuthContext`), browser and DOM helpers | nothing |
+
+A shared hook that applies a hockey rule calls `domain/` for it. A rule used by
+only one feature stays in that feature's `utils/`. `lib/pwhlMock.ts` is the one
+exception to `lib/`'s rule: `apiClient` loads it, and it also reads the PWHL
+team table in `config/` (Product Owner, ARCH-05, 2026-12-19).
 
 ## Import rules
 
@@ -31,7 +48,7 @@ below it.
 - Shared code imports no feature and nothing from `app/`.
 - Features never import `app/`; `app/` composes features into pages and mounts
   their providers.
-- Every feature may read `useLeague()` (`lib/LeagueContext.tsx`) and
+- Every feature may read `useLeague()` (`hooks/LeagueContext.tsx`) and
   `useSeason()`; a helper keyed on bare values (a `gameState` string, a date
   string) goes in shared code, not copied and not reached for in another
   feature.
@@ -42,12 +59,13 @@ below it.
 - One shared file is allowed to import features: `lib/pwhlMock.ts` and its
   test fake the features' API DTOs (Product Owner, gap 8 left as is,
   2026-12-19). `react/eslint.config.js` allows them by name; they still may
-  not import `app/`.
+  not import `app/`, and from shared code they may add only `config/`.
 
 ### How the rules are checked
 
 `react/eslint.config.js` turns the three layer rules above into
-`import/no-restricted-paths` zones; the feature list is read from
+`import/no-restricted-paths` zones, plus one zone per shared folder for the
+directions in [shared folders](#shared-folders); the feature list is read from
 `src/features/`, so a new feature is covered without editing the config.
 Breaking a rule shows a warning on the import line in the editor and in
 `pnpm lint`. `pnpm lint:imports` fails when the warning count differs from
@@ -143,7 +161,10 @@ react/src/
 │   │   ├── hooks/     # Contexts and domain hooks
 │   │   ├── types/     # Domain models and contracts
 │   │   └── utils/     # Mappers and pure calculations
-├── lib/               # apiClient, auth/, LeagueContext, shared helpers and hooks
+├── hooks/             # Shared React hooks, LeagueContext, ThemeContext
+├── domain/            # Pure hockey rules (no React, no fetch)
+├── config/            # Data tables and settings (team lists, routes, league)
+├── lib/               # Plumbing: apiClient, auth/, browser and DOM helpers
 ├── styles/            # Global tokens, reset, design system setup
 ├── test/              # Shared fixtures (README)
 └── types/             # Ambient type declarations

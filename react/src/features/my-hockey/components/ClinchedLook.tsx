@@ -1,9 +1,9 @@
 import { Link } from 'react-router-dom';
-import { getMatchupPreviewPath } from '@/lib/gamePath';
-import { describeTimeUntil } from '@/lib/gameOneCountdown';
-import { isCompletedGameState } from '@/lib/gameStatus';
-import { useHasTimePassed } from '@/lib/useHasTimePassed';
-import { useMinuteClock } from '@/lib/useMinuteClock';
+import { getMatchupPreviewPath } from '@/domain/gamePath';
+import { describeTimeUntil } from '@/domain/gameOneCountdown';
+import { isCompletedGameState } from '@/domain/gameStatus';
+import { useHasTimePassed } from '@/hooks/useHasTimePassed';
+import { useMinuteClock } from '@/hooks/useMinuteClock';
 import type { ClinchStatus } from '@/features/standings/utils/clinchStatus';
 import {
   formatGameDay,

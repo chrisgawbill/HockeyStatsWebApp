@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { localTeamList } from '@/lib/teamListData';
+import { localTeamList } from '@/config/teamListData';
 import {
   areDistinctSeriesColors,
   isUsableMarkColor,

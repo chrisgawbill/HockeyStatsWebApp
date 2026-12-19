@@ -13,9 +13,9 @@ import {
   getContrastTextColor,
   getTeamPrimaryColor,
   toDarkModeAccentColor,
-} from '@/lib/teamColor';
-import { useLeague } from '@/lib/LeagueContext';
-import { useTheme } from '@/lib/ThemeContext';
+} from '@/domain/teamColor';
+import { useLeague } from '@/hooks/LeagueContext';
+import { useTheme } from '@/hooks/ThemeContext';
 
 interface Props {
   roster: Record<Position, RosterPlayer[]>;

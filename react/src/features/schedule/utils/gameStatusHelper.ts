@@ -1,5 +1,8 @@
 import { ScheduledGame } from '@/features/schedule/types/scheduledGame';
-import { isCompletedGameState, isInProgressGameState } from '@/lib/gameStatus';
+import {
+  isCompletedGameState,
+  isInProgressGameState,
+} from '@/domain/gameStatus';
 
 /**
  * Small, presentation-only helpers shared by the schedule's day cards and the

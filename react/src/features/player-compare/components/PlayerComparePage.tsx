@@ -9,7 +9,7 @@ import { formatSeasonLabel } from '@/features/season/utils/seasonHelper';
 import {
   formatComparePlayerIds,
   parseComparePlayerIds,
-} from '@/lib/comparePath';
+} from '@/domain/comparePath';
 import { useSeasonPlayerPool } from '@/features/player-compare/hooks/useSeasonPlayerPool';
 import PlayerComparison from '@/features/player-compare/components/PlayerComparison';
 import styles from '@/features/player-compare/components/PlayerComparePage.module.css';

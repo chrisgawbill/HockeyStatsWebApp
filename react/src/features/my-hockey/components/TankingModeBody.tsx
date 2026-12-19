@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
-import { DRAFT_LOTTERY_SECTION_ID } from '@/lib/homeSections';
-import { APP_PATHS } from '@/lib/appRoutes';
+import { DRAFT_LOTTERY_SECTION_ID } from '@/config/homeSections';
+import { APP_PATHS } from '@/config/appRoutes';
 import type { LeagueCardSections } from '@/features/my-hockey/config/leagueCardConfig';
 import type { LotterySpot } from '@/features/my-hockey/utils/favoriteTeamCard';
 import TopProspects from '@/features/my-hockey/components/TopProspects';

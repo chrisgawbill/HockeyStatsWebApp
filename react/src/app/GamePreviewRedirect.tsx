@@ -6,8 +6,8 @@ import {
   getMatchupPreviewPath,
   isPreviewGame,
   readGameLeague,
-} from '@/lib/gamePath';
-import { useLeague } from '@/lib/LeagueContext';
+} from '@/domain/gamePath';
+import { useLeague } from '@/hooks/LeagueContext';
 
 /**
  * Guards `/game/:gameId`: a game the loaded season list shows as not started

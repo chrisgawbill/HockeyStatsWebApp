@@ -1,7 +1,7 @@
 import PlayerHeadshot from '@/features/favorite-players/components/PlayerHeadshot';
 import { getInitials } from '@/features/favorite-players/utils/playerCardFormat';
 import { formatSeasonLabel } from '@/features/season/utils/seasonHelper';
-import { getSeasonHeadshotUrl } from '@/lib/playerHeadshot';
+import { getSeasonHeadshotUrl } from '@/domain/playerHeadshot';
 import { formatPlayerTeamLine } from '@/features/player-compare/utils/playerLabels';
 import { getGroupNoun } from '@/features/player-compare/utils/compareStats';
 import type {

@@ -3,7 +3,7 @@ import {
   getPositionLabel,
   parseToiLabel,
 } from '@/features/teams/utils/playerStatsHelper';
-import { formatSavePct } from '@/lib/statFormat';
+import { formatSavePct } from '@/domain/statFormat';
 import { lookup } from '@/test/fixtures/teams';
 import { describe, expect, it } from 'vitest';
 

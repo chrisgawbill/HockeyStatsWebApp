@@ -1,6 +1,6 @@
 import { CSSProperties, useMemo } from 'react';
-import { useTheme } from '@/lib/ThemeContext';
-import { isCompletedGameState } from '@/lib/gameStatus';
+import { useTheme } from '@/hooks/ThemeContext';
+import { isCompletedGameState } from '@/domain/gameStatus';
 import ErrorState from '@/components/ErrorState';
 import styles from '@/features/game-detail/components/GameShots.module.css';
 import GameFlowChart from '@/features/game-detail/components/GameFlowChart';

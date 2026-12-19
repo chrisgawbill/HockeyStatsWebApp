@@ -3,7 +3,7 @@ import {
   PlayerStatLine,
 } from '@/features/teams/types/teamPageTypes';
 import { TokenSlot } from '@/features/teams/utils/teamLinesHelper';
-import { formatGaa, formatPlusMinus, formatSavePct } from '@/lib/statFormat';
+import { formatGaa, formatPlusMinus, formatSavePct } from '@/domain/statFormat';
 
 export interface StatCell {
   label: string;

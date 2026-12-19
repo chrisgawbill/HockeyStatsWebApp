@@ -1,9 +1,9 @@
 import { Link } from 'react-router-dom';
 import TeamLogo from '@/components/TeamLogo';
-import { getGamePath, getMatchupPath } from '@/lib/gamePath';
-import type { League } from '@/lib/league';
-import { isInProgressGameState } from '@/lib/gameStatus';
-import { getPlayoffGameNumber } from '@/lib/nhlGameId';
+import { getGamePath, getMatchupPath } from '@/domain/gamePath';
+import type { League } from '@/config/league';
+import { isInProgressGameState } from '@/domain/gameStatus';
+import { getPlayoffGameNumber } from '@/domain/nhlGameId';
 import {
   formatGameDay,
   formatStartTime,

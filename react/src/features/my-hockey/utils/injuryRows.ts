@@ -5,9 +5,9 @@ import {
   getInjuryStatusTone,
   nameStatus,
   sortSoonestBack,
-} from '@/lib/injuryStatus';
-import { getInjuryIconKind } from '@/lib/injuryIcon';
-import { formatPositionCode } from '@/lib/positionName';
+} from '@/domain/injuryStatus';
+import { getInjuryIconKind } from '@/domain/injuryIcon';
+import { formatPositionCode } from '@/domain/positionName';
 
 /** "D · Lower Body", leaving out what is missing; null when both are. */
 function describePlayer({ position, detail }: TeamInjury): string | null {

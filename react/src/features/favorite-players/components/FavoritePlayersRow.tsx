@@ -9,7 +9,7 @@ import {
   getInitials,
 } from '@/features/favorite-players/utils/playerCardFormat';
 import { MAX_FAVORITE_PLAYERS } from '@/features/favorite-players/utils/weeklyReportFormat';
-import { sortByFanTier } from '@/lib/favoriteCategory';
+import { sortByFanTier } from '@/domain/favoriteCategory';
 import type { FavoritePlayer } from '@/features/favorite-players/types/favoritePlayers';
 import styles from '@/features/favorite-players/components/FavoritePlayersRow.module.css';
 

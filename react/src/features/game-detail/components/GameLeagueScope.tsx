@@ -1,7 +1,7 @@
 import { ReactNode } from 'react';
 import { useLocation } from 'react-router-dom';
-import { readGameLeague } from '@/lib/gamePath';
-import { LeagueScope } from '@/lib/LeagueContext';
+import { readGameLeague } from '@/domain/gamePath';
+import { LeagueScope } from '@/hooks/LeagueContext';
 
 /**
  * Shows the game page in the league its link names (`?gameLeague=`), so a
