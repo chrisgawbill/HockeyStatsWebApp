@@ -3,7 +3,7 @@ import {
   describeFavoriteTeamLimit,
   readFavoriteTeamLimit,
   readTrimNotices,
-} from '@/features/after-action-reports/utils/favoriteTeamLimit';
+} from '@/features/favorite-teams/utils/favoriteTeamLimit';
 
 describe('readFavoriteTeamLimit (HOME-HUB-05)', () => {
   it('reads the league and limit from the API 409 body', () => {

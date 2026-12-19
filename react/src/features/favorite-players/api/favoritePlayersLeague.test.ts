@@ -1,12 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
-  addFavorite,
-  fetchFavorites,
-  removeFavorite,
-  setFavoritePushMuted,
-  updateFavoriteTeamCategory,
-} from '@/features/after-action-reports/api/afterActionReportsApi';
-import {
   addFavoritePlayer,
   fetchFavoritePlayers,
   removeFavoritePlayer,
@@ -37,14 +30,9 @@ function sentRequests(): string[] {
   );
 }
 
-describe('league-aware favorites API', () => {
-  it('sends league=ahl on AHL team and player routes and leaves NHL routes unchanged', async () => {
+describe('league-aware favorite players API', () => {
+  it('sends league=ahl on AHL player routes and leaves NHL routes unchanged', async () => {
     const category = { tier: 'fan', label: null } as const;
-    await addFavorite(token, 'TOR', 'nhl');
-    await addFavorite(token, 'TOR', 'ahl');
-    await removeFavorite(token, 'CV', 'ahl');
-    await updateFavoriteTeamCategory(token, 'TOR', 'ahl', category);
-    await setFavoritePushMuted(token, 'TOR', 'ahl', true);
     await addFavoritePlayer(token, 42, 'nhl');
     await addFavoritePlayer(token, 42, 'ahl');
     await removeFavoritePlayer(token, 42, 'ahl');
@@ -52,11 +40,6 @@ describe('league-aware favorites API', () => {
     await setFavoritePlayerPushMuted(token, 42, 'ahl', true);
 
     expect(sentRequests()).toEqual([
-      `PUT ${API}/api/favorites/TOR`,
-      `PUT ${API}/api/favorites/TOR?league=ahl`,
-      `DELETE ${API}/api/favorites/CV?league=ahl`,
-      `PATCH ${API}/api/favorites/TOR?league=ahl`,
-      `PUT ${API}/api/favorites/TOR/push-mute?league=ahl`,
       `PUT ${API}/api/favorite-players/42`,
       `PUT ${API}/api/favorite-players/42?league=ahl`,
       `DELETE ${API}/api/favorite-players/42?league=ahl`,
@@ -65,8 +48,7 @@ describe('league-aware favorites API', () => {
     ]);
   });
 
-  it('keeps the same tri-code and player id once per league, reading a missing league as NHL', async () => {
-    const team = { since: '2026-10-29T00:00:00Z', pushMuted: false };
+  it('keeps the same player id once per league, reading a missing league as NHL', async () => {
     const player = {
       playerId: 42,
       name: 'Sam Skater',
@@ -75,32 +57,16 @@ describe('league-aware favorites API', () => {
       headshot: null,
       since: '2026-10-29T00:00:00Z',
     };
-    fetchMock
-      .mockResolvedValueOnce(
-        new Response(
-          JSON.stringify({
-            favorites: [
-              { ...team, triCode: 'TOR' },
-              { ...team, triCode: 'TOR', league: 'ahl' },
-            ],
-          }),
-        ),
-      )
-      .mockResolvedValueOnce(
-        new Response(
-          JSON.stringify({
-            favorites: [player, { ...player, league: 'ahl' }],
-          }),
-        ),
-      );
+    fetchMock.mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          favorites: [player, { ...player, league: 'ahl' }],
+        }),
+      ),
+    );
 
-    const { favorites: teams } = await fetchFavorites(token);
     const players = await fetchFavoritePlayers(token);
 
-    expect(teams.map((t) => `${t.league} ${t.triCode}`)).toEqual([
-      'nhl TOR',
-      'ahl TOR',
-    ]);
     expect(players.map((p) => `${p.league} ${p.playerId}`)).toEqual([
       'nhl 42',
       'ahl 42',

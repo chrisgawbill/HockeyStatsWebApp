@@ -6,6 +6,7 @@ import { APP_PATHS } from '@/lib/appRoutes';
 import { useAuth } from '@/lib/auth/AuthContext';
 import { CurrentSeasonScope } from '@/features/season/hooks/SeasonContext';
 import { useAfterActionReports } from '@/features/after-action-reports/hooks/AfterActionReportsContext';
+import { useFavoriteTeams } from '@/features/favorite-teams/hooks/FavoriteTeamsContext';
 import { useFavoritePlayers } from '@/features/favorite-players/hooks/FavoritePlayersContext';
 import FavoritePlayersRow from '@/features/favorite-players/components/FavoritePlayersRow';
 import type { FavoritePlayer } from '@/features/favorite-players/types/favoritePlayers';
@@ -90,7 +91,7 @@ const HOME_INVITES: Partial<Record<HomeContent, InvitePanelProps>> = {
 /** What home shows under its title, from the session and every favorite. */
 function useHomeContent(): HomeContent {
   const { isRestoring } = useAuth();
-  const teamFavorites = useAfterActionReports();
+  const teamFavorites = useFavoriteTeams();
   const playerFavorites = useFavoritePlayers();
   return chooseHomeContent({
     isRestoring,

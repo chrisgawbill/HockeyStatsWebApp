@@ -1,5 +1,5 @@
 import type { League } from '@/lib/league';
-import type { FavoriteTeam } from '@/features/after-action-reports/types/afterActionReport';
+import type { FavoriteTeam } from '@/features/favorite-teams/types/favoriteTeam';
 
 /** True when the favorites API reports the primary flag (API-TEAMCARD-01). */
 export function supportsPrimaryTeam(favorites: FavoriteTeam[]): boolean {

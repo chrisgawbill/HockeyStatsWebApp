@@ -8,7 +8,8 @@ import '@/lib/installPrompt';
 import { ThemeProvider } from '@/lib/ThemeContext';
 import { AuthProvider } from '@/lib/auth/AuthContext';
 import { registerServiceWorker } from '@/features/after-action-reports/utils/pushNotifications';
-import { AfterActionReportsProvider } from '@/features/after-action-reports/hooks/AfterActionReportsContext';
+import ReportsProvider from '@/app/ReportsProvider';
+import { FavoriteTeamsProvider } from '@/features/favorite-teams/hooks/FavoriteTeamsContext';
 import { FavoritePlayersProvider } from '@/features/favorite-players/hooks/FavoritePlayersContext';
 
 const root = ReactDOM.createRoot(
@@ -22,11 +23,13 @@ const root = ReactDOM.createRoot(
 root.render(
   <ThemeProvider>
     <AuthProvider>
-      <AfterActionReportsProvider>
-        <FavoritePlayersProvider>
-          <App />
-        </FavoritePlayersProvider>
-      </AfterActionReportsProvider>
+      <FavoriteTeamsProvider>
+        <ReportsProvider>
+          <FavoritePlayersProvider>
+            <App />
+          </FavoritePlayersProvider>
+        </ReportsProvider>
+      </FavoriteTeamsProvider>
     </AuthProvider>
   </ThemeProvider>,
 );

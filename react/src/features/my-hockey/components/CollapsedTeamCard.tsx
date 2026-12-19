@@ -2,7 +2,7 @@ import TeamLogo from '@/components/TeamLogo';
 import { findLatestSeries, hasStartedPlayoffs } from '@/lib/playoffSeries';
 import { hasPlayoffGames, isTeamInOffSeason } from '@/lib/teamOffSeason';
 import { toTeamColorProperties } from '@/lib/teamScheme';
-import type { FavoriteTeam } from '@/features/after-action-reports/types/afterActionReport';
+import type { FavoriteTeam } from '@/features/favorite-teams/types/favoriteTeam';
 import type { PlayoffOdds } from '@/features/my-hockey/api/playoffOddsApi';
 import {
   findLeagueCardMode,

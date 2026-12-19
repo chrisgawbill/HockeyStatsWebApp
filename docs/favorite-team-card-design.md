@@ -116,7 +116,7 @@ the rest of the card stays MD3 as in the other modes.
 | Special-teams ranks | `lib/teamDna.ts`, `components/TeamDna` |
 | Team colors and logos | `lib/teamColor.ts`, `lib/teamLogo.ts`, `components/TeamLogo` |
 | Toggles | `components/SlidingToggle` (young core Season / Last 10) |
-| Favorites and tiers | `after-action-reports` favorites context, `lib/favoriteCategory.ts` |
+| Favorites and tiers | `favorite-teams` favorites context, `lib/favoriteCategory.ts` |
 | Player favoriting | `favorite-players` `PlayerHeadshot` / `FavoritePlayerStar` |
 | Per-section loading | `components/SectionLoadState` (HOME-LOAD-01) |
 

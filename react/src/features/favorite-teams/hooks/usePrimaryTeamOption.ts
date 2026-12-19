@@ -1,7 +1,7 @@
 import type { PrimaryTeamOption } from '@/components/FavoriteCategoryMenu';
 import { allowsPrimaryTeam } from '@/lib/favoriteTeamRules';
-import { useAfterActionReports } from '@/features/after-action-reports/hooks/AfterActionReportsContext';
-import type { FavoriteTeam } from '@/features/after-action-reports/types/afterActionReport';
+import { useFavoriteTeams } from '@/features/favorite-teams/hooks/FavoriteTeamsContext';
+import type { FavoriteTeam } from '@/features/favorite-teams/types/favoriteTeam';
 
 /**
  * The fan category menu's Make primary toggle for a favorite team (one
@@ -11,7 +11,7 @@ import type { FavoriteTeam } from '@/features/after-action-reports/types/afterAc
 export function usePrimaryTeamOption(
   team: FavoriteTeam | undefined,
 ): PrimaryTeamOption | undefined {
-  const { canChoosePrimaryTeam, setTeamPrimary } = useAfterActionReports();
+  const { canChoosePrimaryTeam, setTeamPrimary } = useFavoriteTeams();
   if (!team || !allowsPrimaryTeam(team.league) || !canChoosePrimaryTeam) {
     return undefined;
   }

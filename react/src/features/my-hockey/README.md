@@ -7,8 +7,9 @@ next and Last results, or an invitation.
 
 **Used by other code:** `hooks/useInjuryRows` (`teams` `TeamInjuriesSection`).
 
-**Uses:** `after-action-reports` (favorite teams context and types),
-`favorite-players` (context, types, `FavoritePlayersRow`, `FavoritePlayerStar`),
+**Uses:** `favorite-teams` (context and types), `after-action-reports` (report
+inbox context), `favorite-players` (context, types, `FavoritePlayersRow`,
+`FavoritePlayerStar`),
 `standings` (context, `clinchStatus`), `schedule` (games context), `season`.
 
 **Data:** `api/myHockeyApi.ts` (`/team/schedule/:triCode`, `/schedule/:gameId`,

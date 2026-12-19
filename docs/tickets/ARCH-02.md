@@ -2,7 +2,8 @@
 
 Delivery rules: [development workflow](../agent-development.md).
 
-**Status:** ACTIVE (started 2026-12-19; implementation done, PR open for Product Owner review and merge)
+**Status:** DONE (started 2026-12-19; merged in
+[PR #182](https://github.com/chrisgawbill/HockeyStatsWebApp/pull/182), `7d2de07`)
 
 **Origin:** Front end architecture review, Product Owner picks of 2026-12-19,
 gap 1 ("The layer rules live only in prose, so nothing stops a bad import", option A).

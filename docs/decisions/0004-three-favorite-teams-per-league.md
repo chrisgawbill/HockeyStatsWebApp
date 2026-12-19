@@ -13,4 +13,4 @@ as an accordion; an open-ended list did not fit.
 **Ticket:** [HOME-HUB-05](../tickets/HOME-HUB-05.md).
 
 **Where it shows:** [my-hockey README](../../react/src/features/my-hockey/README.md),
-[after-action-reports README](../../react/src/features/after-action-reports/README.md#favorite-team-limit).
+[favorite-teams README](../../react/src/features/favorite-teams/README.md#favorite-team-limit-home-hub-05).
