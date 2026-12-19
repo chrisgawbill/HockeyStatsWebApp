@@ -1,4 +1,5 @@
-import { get, type QueryParams } from '@/lib/apiClient';
+import { getWithRetry, type QueryParams } from '@/lib/apiClient';
+import { READ_RETRY_POLICY } from '@/config/queryDefaults';
 import type {
   FeedBoxscore,
   FeedGame,
@@ -27,7 +28,7 @@ function getRecent<Response>(
   if (recent && Date.now() - recent.requestedAt < RESPONSE_REUSE_MS) {
     return recent.response as Promise<Response>;
   }
-  const response = get<Response>(path, params);
+  const response = getWithRetry<Response>(READ_RETRY_POLICY, path, params);
   recentResponses.set(requestKey, { requestedAt: Date.now(), response });
   response.catch(() => {
     if (recentResponses.get(requestKey)?.response === response) {

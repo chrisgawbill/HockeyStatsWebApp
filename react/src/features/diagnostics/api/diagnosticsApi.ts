@@ -1,4 +1,5 @@
-import { DIAGNOSTICS_HEADER, get } from '@/lib/apiClient';
+import { DIAGNOSTICS_HEADER, getWithRetry } from '@/lib/apiClient';
+import { READ_RETRY_POLICY } from '@/config/queryDefaults';
 
 export interface HealthDataDto {
   status: string;
@@ -32,13 +33,18 @@ export interface CacheReportDto {
 
 /** Diagnostics endpoints; the passphrase always travels in the header. */
 export function GetHealth(passphrase: string): Promise<HealthDataDto> {
-  return get<HealthDataDto>('/health', undefined, {
+  return getWithRetry<HealthDataDto>(READ_RETRY_POLICY, '/health', undefined, {
     headers: { [DIAGNOSTICS_HEADER]: passphrase },
   });
 }
 /** Cache usage report, authorized by the passphrase. */
 export function GetCacheReport(passphrase: string): Promise<CacheReportDto> {
-  return get<CacheReportDto>('/health/cache-usage', undefined, {
-    headers: { [DIAGNOSTICS_HEADER]: passphrase },
-  });
+  return getWithRetry<CacheReportDto>(
+    READ_RETRY_POLICY,
+    '/health/cache-usage',
+    undefined,
+    {
+      headers: { [DIAGNOSTICS_HEADER]: passphrase },
+    },
+  );
 }

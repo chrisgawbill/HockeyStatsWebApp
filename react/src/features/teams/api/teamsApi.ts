@@ -1,4 +1,5 @@
-import { get } from '@/lib/apiClient';
+import { getWithRetry } from '@/lib/apiClient';
+import { READ_RETRY_POLICY } from '@/config/queryDefaults';
 import { League, getLeagueQueryValue } from '@/config/league';
 import { ScheduleResponseDto } from '@/domain/scheduleContract';
 import {
@@ -69,10 +70,14 @@ export function GetTeamStatsById(
   season?: string,
   league: League = 'nhl',
 ): Promise<TeamHistoryResponseDto | TeamStatsResponseDto> {
-  return get<TeamHistoryResponseDto | TeamStatsResponseDto>(`/team/${teamId}`, {
-    season,
-    league: getLeagueQueryValue(league),
-  });
+  return getWithRetry<TeamHistoryResponseDto | TeamStatsResponseDto>(
+    READ_RETRY_POLICY,
+    `/team/${teamId}`,
+    {
+      season,
+      league: getLeagueQueryValue(league),
+    },
+  );
 }
 /** A team's roster for a season. */
 export function GetTeamRoster(
@@ -80,17 +85,25 @@ export function GetTeamRoster(
   season?: string,
   league: League = 'nhl',
 ): Promise<TeamRosterResponseDto> {
-  return get<TeamRosterResponseDto>(`/team/roster/${triCode}`, {
-    season,
-    league: getLeagueQueryValue(league),
-  });
+  return getWithRetry<TeamRosterResponseDto>(
+    READ_RETRY_POLICY,
+    `/team/roster/${triCode}`,
+    {
+      season,
+      league: getLeagueQueryValue(league),
+    },
+  );
 }
 /** Real forward lines / defense pairs derived from recent shift data. */
 export function GetTeamLines(
   triCode: string,
   season?: string,
 ): Promise<TeamLinesDto> {
-  return get<TeamLinesDto>(`/team/lines/${triCode}`, { season });
+  return getWithRetry<TeamLinesDto>(
+    READ_RETRY_POLICY,
+    `/team/lines/${triCode}`,
+    { season },
+  );
 }
 /** A team's schedule for a season. */
 export function GetTeamSchedule(
@@ -98,10 +111,14 @@ export function GetTeamSchedule(
   season?: string,
   league: League = 'nhl',
 ): Promise<ScheduleResponseDto> {
-  return get<ScheduleResponseDto>(`/team/schedule/${triCode}`, {
-    season,
-    league: getLeagueQueryValue(league),
-  });
+  return getWithRetry<ScheduleResponseDto>(
+    READ_RETRY_POLICY,
+    `/team/schedule/${triCode}`,
+    {
+      season,
+      league: getLeagueQueryValue(league),
+    },
+  );
 }
 /** Skater season totals, optionally for one team. */
 export function GetSkaterSummary(
@@ -109,31 +126,43 @@ export function GetSkaterSummary(
   season?: string,
   league: League = 'nhl',
 ): Promise<SkaterSummaryContract[]> {
-  return get<SkaterSummaryContract[]>('/player/skater/summary', {
-    teamId,
-    season,
-    league: getLeagueQueryValue(league),
-  });
+  return getWithRetry<SkaterSummaryContract[]>(
+    READ_RETRY_POLICY,
+    '/player/skater/summary',
+    {
+      teamId,
+      season,
+      league: getLeagueQueryValue(league),
+    },
+  );
 }
 /** Skater Corsi percentages, optionally for one team. */
 export function GetSkaterCorsi(
   teamId?: string,
   season?: string,
 ): Promise<SkaterCorsiResponseDto> {
-  return get<SkaterCorsiResponseDto>('/player/skater/corsi', {
-    teamId,
-    season,
-  });
+  return getWithRetry<SkaterCorsiResponseDto>(
+    READ_RETRY_POLICY,
+    '/player/skater/corsi',
+    {
+      teamId,
+      season,
+    },
+  );
 }
 /** Skater faceoffs taken by zone, optionally for one team. */
 export function GetSkaterFaceoffs(
   teamId?: string,
   season?: string,
 ): Promise<SkaterFaceoffResponseDto> {
-  return get<SkaterFaceoffResponseDto>('/player/skater/faceoffs', {
-    teamId,
-    season,
-  });
+  return getWithRetry<SkaterFaceoffResponseDto>(
+    READ_RETRY_POLICY,
+    '/player/skater/faceoffs',
+    {
+      teamId,
+      season,
+    },
+  );
 }
 
 /** Goalie season totals, optionally for one team. */
@@ -142,9 +171,13 @@ export function GetGoalieSummary(
   season?: string,
   league: League = 'nhl',
 ): Promise<GoalieSummaryContract[]> {
-  return get<GoalieSummaryContract[]>('/player/goalie/summary', {
-    teamId,
-    season,
-    league: getLeagueQueryValue(league),
-  });
+  return getWithRetry<GoalieSummaryContract[]>(
+    READ_RETRY_POLICY,
+    '/player/goalie/summary',
+    {
+      teamId,
+      season,
+      league: getLeagueQueryValue(league),
+    },
+  );
 }

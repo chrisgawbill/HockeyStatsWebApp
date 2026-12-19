@@ -1,15 +1,18 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { get, post, put } from '@/test/fixtures/apiClient';
+import { getWithRetry, post, put } from '@/test/fixtures/apiClient';
 
 vi.mock('@/lib/apiClient', () => import('@/test/fixtures/apiClient'));
 
 import { discordSignIn, fetchSession, googleSignIn } from '@/lib/auth/authApi';
 import { ApiError } from '@/lib/apiClient';
 
+/** A stand-in read budget; the app passes READ_RETRY_POLICY. */
+const sessionRetryPolicy = { retryDelaysMs: [1_000], retryableStatuses: [503] };
+
 describe('authApi', () => {
   beforeEach(() => {
-    get.mockReset();
+    getWithRetry.mockReset();
     post.mockReset();
     put.mockReset();
   });
@@ -25,13 +28,18 @@ describe('authApi', () => {
     expect(result).toEqual({ token: 'abc', email: 'chris@example.com' });
 
     // fetchSession GETs /api/auth/me with a bearer header.
-    get.mockResolvedValue({ email: 'chris@example.com' });
+    getWithRetry.mockResolvedValue({ email: 'chris@example.com' });
 
-    const session = await fetchSession('token-1');
+    const session = await fetchSession('token-1', sessionRetryPolicy);
 
-    expect(get).toHaveBeenCalledWith('/api/auth/me', undefined, {
-      headers: { Authorization: 'Bearer token-1' },
-    });
+    expect(getWithRetry).toHaveBeenCalledWith(
+      sessionRetryPolicy,
+      '/api/auth/me',
+      undefined,
+      {
+        headers: { Authorization: 'Bearer token-1' },
+      },
+    );
     expect(session).toEqual({ email: 'chris@example.com' });
   });
 
@@ -53,15 +61,19 @@ describe('authApi', () => {
   });
 
   it('fetchSession returns null on a 401 and rethrows other errors', async () => {
-    get.mockRejectedValue(new ApiError(401, 'Unauthorized'));
-    await expect(fetchSession('expired-token')).resolves.toBeNull();
+    getWithRetry.mockRejectedValue(new ApiError(401, 'Unauthorized'));
+    await expect(
+      fetchSession('expired-token', sessionRetryPolicy),
+    ).resolves.toBeNull();
 
     for (const error of [
       new ApiError(500, 'Server Error'),
       new Error('network down'),
     ]) {
-      get.mockRejectedValue(error);
-      await expect(fetchSession('token-1')).rejects.toBe(error);
+      getWithRetry.mockRejectedValue(error);
+      await expect(fetchSession('token-1', sessionRetryPolicy)).rejects.toBe(
+        error,
+      );
     }
   });
 });

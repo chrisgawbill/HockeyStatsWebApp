@@ -4,6 +4,13 @@
  * transport DTOs. Feature mappers then turn DTOs into UI/domain models.
  */
 
+import {
+  NO_RETRY,
+  retryDelayMs,
+  shouldRetryRead,
+  type RetryPolicy,
+} from '@/lib/retryPolicy';
+
 export const DIAGNOSTICS_HEADER = 'x-diagnostics-key';
 
 const apiBaseUrl =
@@ -14,17 +21,12 @@ export function getApiBaseUrl(): string {
   return (apiBaseUrl ?? '').replace(/\/+$/, '');
 }
 
-const REQUEST_TIMEOUT_MS = 15_000;
-
 /**
- * The deployed API sleeps when idle and takes up to about a minute to wake, so
- * the first requests after a quiet period time out or come back as gateway
- * errors. GETs are idempotent, so they retry those transient failures with
- * backoff instead of surfacing an error the user has to retry by hand. The
- * per-attempt timeout plus these delays gives the API roughly 70s to wake.
+ * Each attempt is aborted after this long. Reads make one attempt here; Query
+ * owns their retries, and features not yet on Query use `getWithRetry` with
+ * the budget in `config/queryDefaults.ts`.
  */
-const GET_RETRY_DELAYS_MS = [1_000, 2_000, 4_000];
-const RETRYABLE_STATUSES = new Set([408, 429, 500, 502, 503, 504]);
+const REQUEST_TIMEOUT_MS = 15_000;
 
 if (!apiBaseUrl && import.meta.env.PROD) {
   console.error(
@@ -124,65 +126,93 @@ async function request<T>(
   }
 }
 
-/**
- * Network failures and timeouts have no status and are worth retrying; HTTP
- * errors are retried only for statuses that signal a waking or overloaded API.
- */
-function isTransient(error: unknown): boolean {
-  return !(error instanceof ApiError) || RETRYABLE_STATUSES.has(error.status);
-}
-
 /** Resolves after `ms` milliseconds; used to space out retries. */
 function delay(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 /**
- * Runs one request, retrying transient failures after each delay in
- * `retryDelays`. Logs only the final failure, then re-throws so callers keep
+ * Runs one request, retrying transient failures as `retryPolicy` allows (none
+ * by default). Logs only the final failure, then re-throws so callers keep
  * their own error UI.
  */
 async function send<T>(
   attempt: () => Promise<T>,
-  retryDelays: readonly number[] = [],
+  retryPolicy: RetryPolicy = NO_RETRY,
 ): Promise<T> {
-  for (let i = 0; ; i++) {
+  for (let retryIndex = 0; ; retryIndex++) {
     try {
       return await attempt();
     } catch (error) {
-      if (i >= retryDelays.length || !isTransient(error)) {
+      if (!shouldRetryRead(retryPolicy, retryIndex, error)) {
         console.error('API request failed:', error);
         throw error;
       }
-      await delay(retryDelays[i]);
+      await delay(retryDelayMs(retryPolicy, retryIndex));
     }
   }
 }
 
+/** True when a non-production build answers this PWHL read from the mock. */
+function isPwhlMockRead(params?: QueryParams): boolean {
+  return (
+    import.meta.env.MODE !== 'production' &&
+    import.meta.env.VITE_PWHL_MOCK === 'true' &&
+    params?.league === 'pwhl'
+  );
+}
+
+/** The mock's answer for a PWHL read (see `isPwhlMockRead`). */
+function readPwhlMock<T>(path: string): Promise<T> {
+  return import('@/lib/pwhlMock').then(
+    (mock) => mock.answerPwhlRequest(path) as T,
+  );
+}
+
 /**
- * Shared GET wrapper. Retries transient failures (see GET_RETRY_DELAYS_MS);
- * feature callers retain ownership of user-facing error UI. In a non-production
- * build with `VITE_PWHL_MOCK=true`, `league=pwhl` reads are answered by the
- * mock; the build folds the checks to constants, so production ships no mock.
+ * Sends one GET with `retryPolicy`. In a non-production build with
+ * `VITE_PWHL_MOCK=true`, `league=pwhl` reads are answered by the mock; the
+ * build folds the checks to constants, so production ships no mock.
+ */
+function read<T>(
+  retryPolicy: RetryPolicy,
+  path: string,
+  params?: QueryParams,
+  options?: RequestOptions,
+): Promise<T> {
+  if (isPwhlMockRead(params)) return readPwhlMock<T>(path);
+  return send(
+    () => request<T>('GET', path, undefined, params, options),
+    retryPolicy,
+  );
+}
+
+/**
+ * Shared GET wrapper: one attempt with the request timeout. Query owns the
+ * retries of reads it runs; feature callers retain ownership of user-facing
+ * error UI.
  */
 export function get<T>(
   path: string,
   params?: QueryParams,
   options?: RequestOptions,
 ): Promise<T> {
-  if (
-    import.meta.env.MODE !== 'production' &&
-    import.meta.env.VITE_PWHL_MOCK === 'true' &&
-    params?.league === 'pwhl'
-  ) {
-    return import('@/lib/pwhlMock').then(
-      (mock) => mock.answerPwhlRequest(path) as T,
-    );
-  }
-  return send(
-    () => request<T>('GET', path, undefined, params, options),
-    GET_RETRY_DELAYS_MS,
-  );
+  return read<T>(NO_RETRY, path, params, options);
+}
+
+/**
+ * GET that retries transient failures as `retryPolicy` allows (pass
+ * `READ_RETRY_POLICY` from `config/queryDefaults.ts`). For reads not yet on
+ * Query; each feature drops it when it moves (ARCH-09 to ARCH-11), so no read
+ * is retried twice.
+ */
+export function getWithRetry<T>(
+  retryPolicy: RetryPolicy,
+  path: string,
+  params?: QueryParams,
+  options?: RequestOptions,
+): Promise<T> {
+  return read<T>(retryPolicy, path, params, options);
 }
 
 /**
