@@ -2,7 +2,7 @@
 
 Delivery rules: [development workflow](../agent-development.md).
 
-**Status:** IDEA (Product Owner picked option A, 2026-12-19; not started)
+**Status:** ACTIVE (started 2026-12-19; implementation done, PR open for Spotter and Product Owner review and merge)
 
 **Origin:** Front end architecture review, Product Owner picks of 2026-12-19,
 gap 9 ("Logo and headshot addresses are built in three places", option A).
@@ -68,6 +68,38 @@ task; the PR still lands as one commit):
 
 **Verify:** repo checks; unit tests for each URL builder; logo-heavy `qa/` specs (standings, leagues-page, favorite-team-card, ahl-favorites) unchanged and passing.
 
-**Evidence:** none yet.
+**Evidence:** (branch `feature/asset-url-config`, based on `ff7974c`)
+
+- Step 1 grep of `src/` for image hosts and address patterns, before the
+  change: NHL logo built in `domain/teamLogo.ts` and again in
+  `features/standings/utils/leagueStandingsHelper.ts`; NHL headshot and the
+  silhouette in `domain/playerHeadshot.ts`; full AHL (32) and PWHL (12) logo
+  addresses in `config/ahlTeamListData.ts` and `config/pwhlTeamListData.ts`,
+  read by `domain/teamLogo.ts` and `lib/pwhlMock.ts`. No other image kind was
+  found. Addresses the API sends (box score, schedule, stat leaders) are used
+  as they are and were not touched.
+- `config/assetUrls.ts`: hosts from `VITE_NHL_ASSET_HOST` and
+  `VITE_LEAGUESTAT_ASSET_HOST` (typed in `types/vite-env.d.ts`, listed in
+  `react/.env.example`) with today's hosts as defaults; `teamLogoUrl(league,
+  team, scheme)`, `playerHeadshotUrl(league, player)` (the player carries
+  season and team), `defaultHeadshotUrl`, each from a per-league table, so a
+  new league is one entry. `createAssetUrls(hosts)` builds them for any hosts
+  (used by the tests). Leagues without headshots (AHL, PWHL) get `''`.
+- `getTeamLogoUrl`, `getSeasonHeadshotUrl` and `DEFAULT_HEADSHOT_URL` keep
+  their signatures and build through `assetUrls`; the standings fallback and
+  the PWHL mock call `teamLogoUrl`. The AHL and PWHL tables hold `logoFile`
+  (`402_94.png`, `2.jpg`) in place of `logo`.
+- Acceptance grep after the change: the hosts appear in `src/` only in
+  `config/assetUrls.ts`, unit tests, and the API-answer fixture
+  `test/fixtures/ahlLeague.mjs` (fake API data for the browser specs).
+- Existing logo tests (`domain/teamLogo.test.ts`,
+  `leagueStandingsHelper.test.ts`) unchanged and passing, so each address is
+  the same as before.
+- Repo checks from `react/`: `pnpm tsc` PASS, `pnpm test` PASS (103 files,
+  623 tests), `pnpm format:check` PASS, `pnpm build` PASS, `pnpm lint` PASS,
+  `pnpm lint:imports` PASS (111, baseline 111; no restricted import added
+  or removed, so the baseline is unchanged).
+- Browser specs (standings, leagues-page, favorite-team-card, ahl-favorites):
+  NOT RUN here; for Spotter on the pushed branch.
 
 **Release follow-ups:** none yet.
