@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { StreakData } from '@/features/board-game/data/dailyStreak';
 
-import { get, post, put } from '@/test/fixtures/apiClient';
+import { getWithRetry, post, put } from '@/test/fixtures/apiClient';
+import { READ_RETRY_POLICY } from '@/config/queryDefaults';
 
 vi.mock('@/lib/apiClient', () => import('@/test/fixtures/apiClient'));
 
@@ -12,7 +13,7 @@ import {
 
 describe('streakSync', () => {
   beforeEach(() => {
-    get.mockReset();
+    getWithRetry.mockReset();
     post.mockReset();
     put.mockReset();
   });
@@ -22,13 +23,18 @@ describe('streakSync', () => {
       wins: { '2026-03-10': true },
       lastWinDate: '2026-03-10',
     };
-    get.mockResolvedValue(streak);
+    getWithRetry.mockResolvedValue(streak);
 
     const result = await fetchRemoteStreak('token-1');
 
-    expect(get).toHaveBeenCalledWith('/api/board-game/streak', undefined, {
-      headers: { Authorization: 'Bearer token-1' },
-    });
+    expect(getWithRetry).toHaveBeenCalledWith(
+      READ_RETRY_POLICY,
+      '/api/board-game/streak',
+      undefined,
+      {
+        headers: { Authorization: 'Bearer token-1' },
+      },
+    );
     expect(result).toEqual(streak);
 
     // pushRemoteStreak PUTs the streak and returns the server-merged result.

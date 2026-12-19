@@ -1,4 +1,5 @@
-import { get } from '@/lib/apiClient';
+import { getWithRetry } from '@/lib/apiClient';
+import { READ_RETRY_POLICY } from '@/config/queryDefaults';
 import { League, getLeagueQueryValue } from '@/config/league';
 
 export interface StandingsTeamDto {
@@ -29,7 +30,7 @@ export function GetCurrentStandings(
   season?: string,
   league: League = 'nhl',
 ): Promise<StandingsResponseDto> {
-  return get<StandingsResponseDto>('/standings', {
+  return getWithRetry<StandingsResponseDto>(READ_RETRY_POLICY, '/standings', {
     season,
     league: getLeagueQueryValue(league),
   });

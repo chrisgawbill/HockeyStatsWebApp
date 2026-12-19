@@ -35,7 +35,7 @@ Each shared folder has one rule, so new shared code has one home:
 | `hooks/` | Shared React hooks and the app-wide contexts (`LeagueContext`, `ThemeContext`, `SeasonContext`: the season rides on `?season=`), no hockey rules of their own | `domain/`, `config/`, `lib/` |
 | `domain/` | Pure hockey rules and the models several features share (`scheduledGame`, `standingsTeam`, `favoriteTeam`, `favoritePlayer`, the schedule contract): no React, no fetch | `config/`, `lib/` |
 | `config/` | Data tables and settings (team lists, routes, league labels, favorite-team limits) | nothing |
-| `lib/` | Plumbing with no hockey words: `apiClient`, `auth/` (with `AuthContext`), browser and DOM helpers | nothing |
+| `lib/` | Plumbing with no hockey words: `apiClient`, `retryPolicy`, `auth/` (with `AuthContext`), browser and DOM helpers | nothing |
 
 A shared hook that applies a hockey rule calls `domain/` for it. A rule used by
 only one feature stays in that feature's `utils/`. `lib/pwhlMock.ts` is the one
@@ -105,10 +105,17 @@ its streak sync makes network calls. Its internal layering is in its
 ## API boundary
 
 The front end calls the deployed API through `VITE_API_URL`. Every call goes
-through a feature's `api/` module over `lib/apiClient` (fetch, 15s timeout,
-typed `ApiError`). API modules take a `league` argument and send it only for a
-league other than the NHL, so NHL requests are unchanged. The design library
-has no API or network dependency.
+through a feature's `api/` module over `lib/apiClient` (fetch, typed
+`ApiError`). `get()` makes one attempt with a 15s timeout; writes (`post`,
+`put`, `patch`, `del`) make one attempt too. TanStack Query owns read retries:
+the budget (3 retries after 1s, 2s and 4s, about 70s for the API to wake) and
+the retryable statuses live in `config/queryDefaults.ts`, and the one retry
+rule in `lib/retryPolicy.ts`. Until a feature moves to Query (ARCH-09 to
+ARCH-11), its reads call `getWithRetry(READ_RETRY_POLICY, ...)`, which applies
+the same rule, so no read is retried twice; each feature drops it when it
+moves. API modules take a `league` argument and send it only for a league
+other than the NHL, so NHL requests are unchanged. The design library has no
+API or network dependency.
 
 Logo and headshot addresses are built only by `config/assetUrls.ts`
 (`teamLogoUrl`, `playerHeadshotUrl`, `defaultHeadshotUrl`), from hosts set by
@@ -120,8 +127,23 @@ they are.
 ## Data flow
 
 - **Fetching** lives in a feature's `api/`, one function per endpoint.
-- **Loading, caching and refresh** live in the feature's `hooks/` (contexts and
-  hooks), which own their load state.
+- **Server data** is owned by TanStack Query: caching, retries, polling,
+  refresh on focus and reconnect, and Try again. The one `QueryClient` lives
+  in `app/` (`app/queryClient.ts`, provided by `app/AppQueryProvider`) with
+  defaults from `config/queryDefaults.ts`. Each feature has
+  `api/<feature>Queries.ts` with a key factory (`<feature>Keys`) and
+  `queryOptions(...)` builders (`<feature>Queries.x(args)`); hooks call
+  `useQuery(<feature>Queries.x(args))`, and components never build keys.
+  Errors show the section's existing error state, and Try again calls the
+  query's `refetch`. When the API's stats version changes, `app/` invalidates
+  every query once (`invalidateQueriesOnStatsChange`), except queries whose
+  `meta` sets `SKIP_STATS_INVALIDATION` (data that never changes once
+  fetched, such as a finished game's boxscore); features not yet on
+  Query keep their own `useRefreshOnStatsChange` listener until they move.
+  `schedule` is on Query; the other features move in ARCH-09 to ARCH-11.
+- **Loading, caching and refresh** of features not yet on Query live in the
+  feature's `hooks/` (contexts and hooks), which own their load state. UI
+  state (a chosen day, a filter) stays in hooks and contexts either way.
 - **Mapping and pure calculation** live in `utils/` (feature-only) or shared
   code (used by more than one feature), with no React and no fetch.
 - **Components render** what hooks and utils give them. Each section shows its
@@ -155,21 +177,21 @@ they are.
 
 ```text
 react/src/
-├── app/               # Root providers, HashRouter, routes, Leagues page (README)
+├── app/               # Root providers, QueryClient, HashRouter, routes, Leagues page (README)
 ├── components/        # Shared UI primitives, each with its own CSS module
 ├── features/          # One folder per feature, each with a README
 │   ├── <feature>/     # after-action-reports, board-game, diagnostics, draft-lottery,
 │   │   │              # favorite-players, favorite-teams, game-detail, install-prompt,
 │   │   │              # matchup, my-hockey, player-compare, schedule, standings,
 │   │   │              # stat-leaders, teams
-│   │   ├── api/       # Typed endpoints over @/lib/apiClient
+│   │   ├── api/       # Typed endpoints over @/lib/apiClient; <feature>Queries.ts (keys, queryOptions)
 │   │   ├── components/# Feature UI + colocated CSS modules
 │   │   ├── hooks/     # Contexts and domain hooks
 │   │   ├── types/     # Domain models and contracts
 │   │   └── utils/     # Mappers and pure calculations
 ├── hooks/             # Shared React hooks, LeagueContext, ThemeContext, SeasonContext
 ├── domain/            # Pure hockey rules (no React, no fetch)
-├── config/            # Data tables and settings (team lists, routes, league)
+├── config/            # Data tables and settings (team lists, routes, league, query defaults)
 ├── lib/               # Plumbing: apiClient, auth/, browser and DOM helpers
 ├── styles/            # Global tokens, reset, design system setup
 ├── test/              # Shared fixtures (README)

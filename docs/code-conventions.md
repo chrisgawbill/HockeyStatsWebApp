@@ -26,4 +26,20 @@ Code ships readable by a person new to the file. Apply these rules while impleme
 - puts comments on functions to say what they do; inline comments inside a
   function body are rare and only explain a non-obvious why.
 
+Server data (TanStack Query; rules in [architecture](architecture.md#data-flow)):
+
+- a feature's keys and query options live in `api/<feature>Queries.ts`: a
+  key factory (`scheduleKeys.all`, `scheduleKeys.season(seasonId, league)`)
+  and `queryOptions(...)` builders (`scheduleQueries.season(seasonId, league)`)
+  whose `queryFn` calls the feature's endpoint and maps the DTOs;
+- hooks call `useQuery(scheduleQueries.season(...))` (or `useQueries`) and
+  keep only UI state; no hand caches, timers, request ids or visibility
+  listeners for server data;
+- components never build keys; they get data and `refetch` from hooks;
+- retries, stale time and refetch on focus and reconnect come from the
+  defaults in `config/queryDefaults.ts`; a query overrides one only for a
+  reason in its doc comment (a live game's `refetchInterval`);
+- `apiClient.get()` makes one attempt; `getWithRetry` is only for features
+  not yet on Query.
+
 Behavior must not change: the same checks must still pass afterwards.

@@ -1,5 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { get, post, put } from '@/lib/apiClient';
+import { get, getWithRetry, post, put } from '@/lib/apiClient';
+
+/** The read budget the app passes in (see config/queryDefaults.ts). */
+const retryPolicy = {
+  retryDelaysMs: [1_000, 2_000, 4_000],
+  retryableStatuses: [408, 429, 500, 502, 503, 504],
+};
 
 const fetchMock = vi.fn();
 
@@ -90,49 +96,60 @@ describe('apiClient', () => {
     });
   });
 
-  it('throws a status-bearing error without retrying 4xx responses or writes', async () => {
-    fetchMock.mockResolvedValue(
-      new Response('nope', { status: 404, statusText: 'Not Found' }),
-    );
-
-    await expect(get('/api/example')).rejects.toMatchObject({
+  it('makes one GET attempt, even for gateway errors, network failures and writes', async () => {
+    fetchMock.mockResolvedValue(new Response('', { status: 502 }));
+    await expect(get('/standings')).rejects.toMatchObject({
       name: 'ApiError',
-      status: 404,
+      status: 502,
     });
     expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(console.error).toHaveBeenCalled();
+    expect(console.error).toHaveBeenCalledTimes(1);
 
-    // Does not retry writes.
-    fetchMock.mockClear();
+    fetchMock.mockReset();
+    fetchMock.mockRejectedValue(new TypeError('Failed to fetch'));
+    await expect(get('/standings')).rejects.toThrow('Failed to fetch');
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    fetchMock.mockReset();
     fetchMock.mockResolvedValue(new Response('', { status: 503 }));
-
     await expect(post('/api/example', {})).rejects.toMatchObject({
       status: 503,
     });
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
-  it('retries GETs through gateway errors and network failures, then gives up', async () => {
+  it('getWithRetry does not retry a 4xx response', async () => {
+    fetchMock.mockResolvedValue(
+      new Response('nope', { status: 404, statusText: 'Not Found' }),
+    );
+
+    await expect(
+      getWithRetry(retryPolicy, '/api/example'),
+    ).rejects.toMatchObject({ name: 'ApiError', status: 404 });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(console.error).toHaveBeenCalledTimes(1);
+  });
+
+  it('getWithRetry retries gateway errors and network failures, then gives up', async () => {
     vi.useFakeTimers();
     fetchMock
       .mockResolvedValueOnce(new Response('', { status: 502 }))
       .mockRejectedValueOnce(new TypeError('Failed to fetch'))
       .mockResolvedValueOnce(jsonResponse({ standings: [] }));
 
-    const request = get('/standings');
+    const request = getWithRetry(retryPolicy, '/standings');
     await vi.advanceTimersByTimeAsync(3_000);
 
     await expect(request).resolves.toEqual({ standings: [] });
     expect(fetchMock).toHaveBeenCalledTimes(3);
     expect(console.error).not.toHaveBeenCalled();
 
-    // Gives up on GETs after the last retry.
-    vi.useFakeTimers();
+    // Gives up after the last retry and logs once.
     fetchMock.mockImplementation(
       async () => new Response('', { status: 503, statusText: 'Unavailable' }),
     );
 
-    const exhausted = get('/standings');
+    const exhausted = getWithRetry(retryPolicy, '/standings');
     const rejection = expect(exhausted).rejects.toMatchObject({ status: 503 });
     await vi.advanceTimersByTimeAsync(7_000);
 
@@ -141,7 +158,7 @@ describe('apiClient', () => {
     expect(console.error).toHaveBeenCalledTimes(1);
   });
 
-  it('aborts each attempt after 15 seconds and retries timed-out GETs', async () => {
+  it('aborts each attempt after 15 seconds; get gives up, getWithRetry retries', async () => {
     vi.useFakeTimers();
     const signals: AbortSignal[] = [];
     fetchMock.mockImplementation(
@@ -153,13 +170,17 @@ describe('apiClient', () => {
         }),
     );
 
-    const request = get('/api/slow');
-    const rejection = expect(request).rejects.toThrow('aborted');
+    const single = get('/api/slow');
+    const singleRejection = expect(single).rejects.toThrow('aborted');
     await vi.advanceTimersByTimeAsync(15_000);
+    await singleRejection;
     expect(signals).toHaveLength(1);
     expect(signals[0].aborted).toBe(true);
 
-    await vi.advanceTimersByTimeAsync(3 * 15_000 + 7_000);
+    signals.length = 0;
+    const retried = getWithRetry(retryPolicy, '/api/slow');
+    const rejection = expect(retried).rejects.toThrow('aborted');
+    await vi.advanceTimersByTimeAsync(4 * 15_000 + 7_000);
     await rejection;
     expect(signals).toHaveLength(4);
     expect(signals.every((signal) => signal.aborted)).toBe(true);

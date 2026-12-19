@@ -1,4 +1,5 @@
-import { get } from '@/lib/apiClient';
+import { getWithRetry } from '@/lib/apiClient';
+import { READ_RETRY_POLICY } from '@/config/queryDefaults';
 import { League, getLeagueQueryValue } from '@/config/league';
 
 export interface StatLeaderDto {
@@ -20,10 +21,14 @@ export function GetSkaterStatLeaders(
   season?: string,
   league: League = 'nhl',
 ): Promise<StatLeaderDto[]> {
-  return get<StatLeaderDto[]>(`/player/skater/statLeaders/${statIndicator}`, {
-    season,
-    league: getLeagueQueryValue(league),
-  });
+  return getWithRetry<StatLeaderDto[]>(
+    READ_RETRY_POLICY,
+    `/player/skater/statLeaders/${statIndicator}`,
+    {
+      season,
+      league: getLeagueQueryValue(league),
+    },
+  );
 }
 /** Goalie leaders for one stat category. */
 export function GetGoalieStatLeaders(
@@ -31,8 +36,12 @@ export function GetGoalieStatLeaders(
   season?: string,
   league: League = 'nhl',
 ): Promise<StatLeaderDto[]> {
-  return get<StatLeaderDto[]>(`/player/goalie/statLeaders/${statIndicator}`, {
-    season,
-    league: getLeagueQueryValue(league),
-  });
+  return getWithRetry<StatLeaderDto[]>(
+    READ_RETRY_POLICY,
+    `/player/goalie/statLeaders/${statIndicator}`,
+    {
+      season,
+      league: getLeagueQueryValue(league),
+    },
+  );
 }

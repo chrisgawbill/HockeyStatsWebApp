@@ -1,4 +1,5 @@
-import { get } from '@/lib/apiClient';
+import { getWithRetry } from '@/lib/apiClient';
+import { READ_RETRY_POLICY } from '@/config/queryDefaults';
 
 /** One team's simulated odds; percentages are 0-100. */
 export interface TeamPlayoffOdds {
@@ -20,5 +21,8 @@ export interface PlayoffOdds {
 
 /** The latest simulated playoff odds (`GET /standings/playoff-odds`). */
 export function fetchPlayoffOdds(): Promise<PlayoffOdds> {
-  return get<PlayoffOdds>('/standings/playoff-odds');
+  return getWithRetry<PlayoffOdds>(
+    READ_RETRY_POLICY,
+    '/standings/playoff-odds',
+  );
 }
