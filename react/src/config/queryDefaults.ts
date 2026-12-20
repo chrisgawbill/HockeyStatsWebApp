@@ -1,8 +1,9 @@
 /**
  * Shared server-data settings: the defaults of the app's one QueryClient
  * (`app/queryClient.ts`) and the read retry budget every GET follows, whether
- * Query retries it or, until a feature moves to Query (ARCH-11),
- * `getWithRetry` in `lib/apiClient` does.
+ * Query retries it or, for the few reads Query does not run (the session
+ * and stats-version checks, the board game's streak sync), `getWithRetry` in
+ * `lib/apiClient` does.
  */
 
 /**
@@ -50,3 +51,11 @@ export const REFETCH_ON_RECONNECT = true;
  * that set it, so a final score elsewhere does not refetch them.
  */
 export const SKIP_STATS_INVALIDATION = 'skipStatsInvalidation';
+
+/**
+ * Query `meta` flag for the signed-in user's own data (favorites, reports,
+ * push settings). Such a query's key holds the session token, and `app/`
+ * removes every flagged query of another session when the user signs out or
+ * changes, so no user data stays in the cache.
+ */
+export const USER_DATA = 'userData';

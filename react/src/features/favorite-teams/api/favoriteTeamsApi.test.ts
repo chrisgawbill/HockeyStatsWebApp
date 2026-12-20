@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { del, getWithRetry, put } from '@/test/fixtures/apiClient';
+import { del, get, put } from '@/test/fixtures/apiClient';
 
 vi.mock('@/lib/apiClient', () => import('@/test/fixtures/apiClient'));
 
@@ -17,13 +17,13 @@ describe('favorites API primary flag', () => {
   const team = { since: '2026-10-29T00:00:00Z', pushMuted: false };
 
   beforeEach(() => {
-    getWithRetry.mockReset();
+    get.mockReset();
     put.mockReset();
     del.mockReset();
   });
 
   it('reads isPrimary true as primary, a non-boolean flag as false, and a missing flag as undefined', async () => {
-    getWithRetry.mockResolvedValue({
+    get.mockResolvedValue({
       favorites: [
         { ...team, triCode: 'TOR', isPrimary: true },
         { ...team, triCode: 'MTL' },
@@ -74,16 +74,16 @@ describe('favorites API trim notices (HOME-HUB-05)', () => {
   };
 
   beforeEach(() => {
-    getWithRetry.mockReset();
+    get.mockReset();
     del.mockReset();
   });
 
   it('reads trimNotices with the favorites, and none when the API leaves them out', async () => {
-    getWithRetry.mockResolvedValueOnce({
+    get.mockResolvedValueOnce({
       favorites: [{ ...team, triCode: 'TOR' }],
       trimNotices: [notice],
     });
-    getWithRetry.mockResolvedValueOnce({
+    get.mockResolvedValueOnce({
       favorites: [{ ...team, triCode: 'TOR' }],
     });
 

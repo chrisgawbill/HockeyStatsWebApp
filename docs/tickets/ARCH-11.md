@@ -2,7 +2,7 @@
 
 Delivery rules: [development workflow](../agent-development.md).
 
-**Status:** IDEA (Product Owner picked option A, 2026-12-19; not started)
+**Status:** ACTIVE (Product Owner picked option A, 2026-12-19; in review)
 
 **Origin:** Front end architecture review, Product Owner picks of 2026-12-19,
 gap 3 (finish).
@@ -35,6 +35,22 @@ favorites limit): roll back and show the existing message.
 **Decisions:**
 
 - 2026-12-19, Product Owner: option A, TanStack Query for all server data.
+- 2026-12-20, Product Owner (checkpoint): every refused write rolls back and
+  shows its existing message; writes with no message today (After Action
+  and Weekly Player Report read marks) roll back too, so the unread badge
+  comes back. No new messages are added.
+- 2026-12-20, Product Owner: signed-in data (favorite teams, favorite
+  players, the account and weekly-report push switches) uses the shared
+  defaults (refresh on focus and reconnect once a minute old) and skips the
+  stats-version refresh; the report inboxes keep it, since a finished game
+  brings a report.
+- 2026-12-20, Product Owner: turning phone notifications on or off keeps its
+  busy state (one mutation, the existing failure message, a refetch), not
+  an optimistic flip, since turning on asks for permission first. The weekly
+  Monday switch and the per-team and per-player mutes stay optimistic.
+- 2026-12-20, Product Owner: sign-out clears user data by a `USER_DATA`
+  query `meta` flag (`config/queryDefaults`); `app/UserDataScope` removes
+  every flagged query of another session. Recorded on the rules page.
 
 **Scope:**
 
@@ -69,6 +85,34 @@ task; the PR still lands as one commit):
 
 **Verify:** repo checks; favorites, limit, sign-in, push-settings, weekly report and my-hockey-home `qa/` specs unchanged and passing.
 
-**Evidence:** none yet.
+**Working decisions (PM, 2026-12-20):**
+
+- Signed-in keys hold the session token (as the diagnostics key holds its
+  passphrase); a new sign-in starts from empty keys.
+- One shared write pattern, `lib/optimisticMutation.ts`
+  (`useOptimisticMutation`), replaces `saveFavoritesWithRollback` and the
+  hand-written rollbacks.
+- `teamListRevision` stays: it is a signal, not server data, and the inbox
+  now invalidates its query when it changes.
+- The push config is server configuration fetched once per page load
+  (`staleTime: 'static'`), as before.
+- The weekly report page reads its report through a new
+  `hooks/useWeeklyReport.ts`.
+- `getWithRetry` stays only for reads Query does not run (session check,
+  stats-version check, board game streak), outside this ticket.
+
+**Evidence** (2026-12-20):
+
+- `pnpm tsc` PASS; `pnpm test` PASS (122 files, 673 tests, with new tests
+  for `optimisticMutation` (optimistic, saved, refused rolls back),
+  `UserDataScope` (sign-out leaves no user data; an account switch keeps
+  only the active session's), and the three feature query files (session
+  keys, `USER_DATA`, inbox poll rates, stats-refresh opt-outs));
+  `pnpm format:check` PASS; `pnpm build` PASS; `pnpm lint` PASS.
+- No `setInterval`, `visibilitychange` listener or `getWithRetry` remains
+  in favorite-teams, favorite-players or after-action-reports.
+- Favorites, limit, sign-in, push-settings, weekly report and
+  my-hockey-home `qa/` specs: NOT RUN here; for Spotter on the pushed
+  branch.
 
 **Release follow-ups:** none yet.

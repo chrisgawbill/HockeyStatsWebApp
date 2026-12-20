@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { getWithRetry, post, put } from '@/test/fixtures/apiClient';
-import { READ_RETRY_POLICY } from '@/config/queryDefaults';
+import { get, post, put } from '@/test/fixtures/apiClient';
 
 vi.mock('@/lib/apiClient', () => import('@/test/fixtures/apiClient'));
 
@@ -17,7 +16,7 @@ const signedIn = { headers: { Authorization: 'Bearer token-1' } };
 
 describe('Weekly Player Report API', () => {
   beforeEach(() => {
-    getWithRetry.mockReset();
+    get.mockReset();
     post.mockReset();
     put.mockReset();
   });
@@ -25,20 +24,15 @@ describe('Weekly Player Report API', () => {
   it('reads the inbox and one report, and marks a report read', async () => {
     const inbox = { reports: [], unreadCount: 0 };
     const report = { weekStart: '2026-10-19' };
-    getWithRetry.mockResolvedValueOnce(inbox).mockResolvedValueOnce(report);
+    get.mockResolvedValueOnce(inbox).mockResolvedValueOnce(report);
 
     expect(await fetchWeeklyReports('token-1')).toBe(inbox);
     expect(await fetchWeeklyReport('token-1', '2026-10-19')).toBe(report);
     await markWeeklyReportRead('token-1', '2026-10-19');
 
-    expect(getWithRetry.mock.calls).toEqual([
-      [READ_RETRY_POLICY, '/api/weekly-player-reports', undefined, signedIn],
-      [
-        READ_RETRY_POLICY,
-        '/api/weekly-player-reports/2026-10-19',
-        undefined,
-        signedIn,
-      ],
+    expect(get.mock.calls).toEqual([
+      ['/api/weekly-player-reports', undefined, signedIn],
+      ['/api/weekly-player-reports/2026-10-19', undefined, signedIn],
     ]);
     expect(post).toHaveBeenCalledWith(
       '/api/weekly-player-reports/2026-10-19/read',
@@ -48,14 +42,13 @@ describe('Weekly Player Report API', () => {
   });
 
   it('reads and sets the weekly push switch as a plain boolean', async () => {
-    getWithRetry.mockResolvedValue({ enabled: false });
+    get.mockResolvedValue({ enabled: false });
     put.mockResolvedValue({ enabled: true });
 
     expect(await fetchWeeklyReportPush('token-1')).toBe(false);
     expect(await setWeeklyReportPush('token-1', true)).toBe(true);
 
-    expect(getWithRetry).toHaveBeenCalledWith(
-      READ_RETRY_POLICY,
+    expect(get).toHaveBeenCalledWith(
       '/api/push/weekly-report',
       undefined,
       signedIn,

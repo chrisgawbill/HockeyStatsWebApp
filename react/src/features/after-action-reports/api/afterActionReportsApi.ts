@@ -1,5 +1,4 @@
-import { getWithRetry, post } from '@/lib/apiClient';
-import { READ_RETRY_POLICY } from '@/config/queryDefaults';
+import { get, post } from '@/lib/apiClient';
 import { authHeader } from '@/lib/auth/authApi';
 import type { AfterActionReportInbox } from '@/features/after-action-reports/types/afterActionReport';
 
@@ -7,8 +6,7 @@ import type { AfterActionReportInbox } from '@/features/after-action-reports/typ
 export function fetchAfterActionReports(
   token: string,
 ): Promise<AfterActionReportInbox> {
-  return getWithRetry<AfterActionReportInbox>(
-    READ_RETRY_POLICY,
+  return get<AfterActionReportInbox>(
     '/api/after-action-reports',
     undefined,
     authHeader(token),

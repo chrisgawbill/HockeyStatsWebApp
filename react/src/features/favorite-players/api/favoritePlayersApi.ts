@@ -1,5 +1,4 @@
-import { del, getWithRetry, patch, post, put } from '@/lib/apiClient';
-import { READ_RETRY_POLICY } from '@/config/queryDefaults';
+import { del, get, patch, post, put } from '@/lib/apiClient';
 import { authHeader } from '@/lib/auth/authApi';
 import {
   readCategoryLabel,
@@ -44,8 +43,7 @@ function readFavoritePlayers(
 export async function fetchFavoritePlayers(
   token: string,
 ): Promise<FavoritePlayer[]> {
-  const response = await getWithRetry<FavoritePlayersResponseDto>(
-    READ_RETRY_POLICY,
+  const response = await get<FavoritePlayersResponseDto>(
     '/api/favorite-players',
     undefined,
     authHeader(token),
@@ -113,8 +111,7 @@ export async function setFavoritePlayerPushMuted(
 export function fetchWeeklyReports(
   token: string,
 ): Promise<WeeklyPlayerReportInbox> {
-  return getWithRetry<WeeklyPlayerReportInbox>(
-    READ_RETRY_POLICY,
+  return get<WeeklyPlayerReportInbox>(
     '/api/weekly-player-reports',
     undefined,
     authHeader(token),
@@ -125,8 +122,7 @@ export function fetchWeeklyReport(
   token: string,
   weekStart: string,
 ): Promise<WeeklyPlayerReport> {
-  return getWithRetry<WeeklyPlayerReport>(
-    READ_RETRY_POLICY,
+  return get<WeeklyPlayerReport>(
     `/api/weekly-player-reports/${encodeURIComponent(weekStart)}`,
     undefined,
     authHeader(token),
@@ -146,8 +142,7 @@ export async function markWeeklyReportRead(
 
 /** The one on/off switch for the Monday weekly-report push. */
 export async function fetchWeeklyReportPush(token: string): Promise<boolean> {
-  const { enabled } = await getWithRetry<{ enabled: boolean }>(
-    READ_RETRY_POLICY,
+  const { enabled } = await get<{ enabled: boolean }>(
     '/api/push/weekly-report',
     undefined,
     authHeader(token),

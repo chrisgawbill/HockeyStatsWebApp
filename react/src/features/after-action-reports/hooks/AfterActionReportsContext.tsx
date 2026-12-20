@@ -8,16 +8,22 @@ import {
   useRef,
   useState,
 } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { getServiceWorkerContainer } from '@/lib/serviceWorker';
 import { useAuth } from '@/lib/auth/AuthContext';
+import { useOptimisticMutation } from '@/lib/optimisticMutation';
 import {
-  fetchAfterActionReports,
   markAfterActionReportRead,
   markAllAfterActionReportsRead,
 } from '@/features/after-action-reports/api/afterActionReportsApi';
 import {
+  afterActionReportsKeys,
+  afterActionReportsQueries,
+} from '@/features/after-action-reports/api/afterActionReportsQueries';
+import {
   AFTER_ACTION_REPORT_LEAGUE,
   type AfterActionReport,
+  type AfterActionReportInbox,
 } from '@/features/after-action-reports/types/afterActionReport';
 import { getGamePagePath } from '@/domain/gamePath';
 import {
@@ -32,11 +38,6 @@ import {
   storeRememberedAlerts,
   type AlertPermission,
 } from '@/features/after-action-reports/utils/browserAlerts';
-
-/** Background refresh cadence while a tab is open. */
-const POLL_INTERVAL_MS = 5 * 60 * 1000;
-/** Returning to the tab refreshes at most this often. */
-const FOCUS_REFRESH_MIN_MS = 60 * 1000;
 
 export interface AfterActionReportsState {
   reports: AfterActionReport[];
@@ -63,168 +64,189 @@ const AfterActionReportsContext = createContext<AfterActionReportsState | null>(
   null,
 );
 
-function withReadFlag(reports: AfterActionReport[], gameId: number) {
-  return reports.map((report) =>
-    report.gameId === gameId ? { ...report, read: true } : report,
+const NO_REPORTS: AfterActionReport[] = [];
+
+/** The inbox with the given games' reports marked read (all when null). */
+function withGamesRead(
+  inbox: AfterActionReportInbox,
+  gameIds: number[] | null,
+): AfterActionReportInbox {
+  const reports = inbox.reports.map((report) =>
+    gameIds === null || gameIds.includes(report.gameId)
+      ? { ...report, read: true }
+      : report,
   );
+  return {
+    reports,
+    unreadCount: reports.filter((report) => !report.read).length,
+  };
+}
+
+/** Opens a game's detail page from a report alert or notification. */
+function openReportGame(gameId: number) {
+  window.location.hash = `#${getGamePagePath(gameId, AFTER_ACTION_REPORT_LEAGUE)}`;
 }
 
 /**
- * The After Action Report inbox for the signed-in user. Reports are fetched on
- * sign-in, every few minutes while the tab is open, and when the tab regains
- * focus. New unread reports raise a browser alert once per browser when the
- * user has granted permission; clicking it opens the game's detail page.
+ * Raises one browser alert for reports not alerted in this browser yet,
+ * unless phone push is on (it would duplicate it) or alerts are not allowed.
+ * Clicking the alert opens the game and marks its report read.
  */
-export function AfterActionReportsProvider({
-  teamListRevision,
-  children,
-}: AfterActionReportsProviderProps) {
-  const { token } = useAuth();
-  const [reports, setReports] = useState<AfterActionReport[]>([]);
-  const [permission, setPermission] = useState<AlertPermission>(() =>
-    alertPermission(),
-  );
-  const lastFetchRef = useRef(0);
-  const previousTokenRef = useRef<string | null>(null);
-  const teamListRevisionRef = useRef(teamListRevision);
-  // Alerts outlive the render that raised them, so their click handler reads
-  // the current session rather than the one captured when they were shown.
-  const tokenRef = useRef(token);
-  tokenRef.current = token;
-  const push = usePushNotifications(token);
-  // With push on, tab-only browser alerts would duplicate it.
-  const pushOnRef = useRef(false);
-  pushOnRef.current = push.status === 'on';
+function raiseReportAlert(
+  reports: AfterActionReport[],
+  isPushOn: boolean,
+  markRead: (gameId: number) => void,
+) {
+  const plan = planAlerts(reports, readRememberedAlerts());
+  storeRememberedAlerts(plan.remembered);
+  if (plan.fresh.length === 0 || isPushOn || alertPermission() !== 'granted') {
+    return;
+  }
 
-  const applyReports = useCallback((next: AfterActionReport[]) => {
-    setReports(next);
-    const plan = planAlerts(next, readRememberedAlerts());
-    storeRememberedAlerts(plan.remembered);
-    if (
-      plan.fresh.length === 0 ||
-      pushOnRef.current ||
-      alertPermission() !== 'granted'
-    ) {
-      return;
-    }
-
-    const { title, body, gameId } = alertContent(plan.fresh);
-    try {
-      const alert = new Notification(title, {
-        body,
-        tag: gameId ? `aar-${gameId}` : 'aar-summary',
-        icon: plan.fresh[0].homeLogo || undefined,
-      });
-      alert.onclick = () => {
-        window.focus();
-        alert.close();
-        if (gameId === null) return;
-        window.location.hash = `#${getGamePagePath(
-          gameId,
-          AFTER_ACTION_REPORT_LEAGUE,
-        )}`;
-        const activeToken = tokenRef.current;
-        if (!activeToken) return;
-        setReports((current) => withReadFlag(current, gameId));
-        markAfterActionReportRead(activeToken, gameId).catch((error) =>
-          console.error('Failed to mark After Action Report read:', error),
-        );
-      };
-    } catch (error) {
-      // Some mobile browsers only allow notifications from a service worker.
-      console.error('After Action Report alert failed:', error);
-    }
-  }, []);
-
-  const refreshReports = useCallback(
-    async (activeToken: string) => {
-      lastFetchRef.current = Date.now();
-      try {
-        const inbox = await fetchAfterActionReports(activeToken);
-        applyReports(inbox.reports);
-      } catch (error) {
-        console.error('Failed to load After Action Reports:', error);
-      }
-    },
-    [applyReports],
-  );
-
-  useEffect(() => {
-    const previous = previousTokenRef.current;
-    previousTokenRef.current = token;
-    if (!token) {
-      setReports([]);
-      if (previous) storeRememberedAlerts(null);
-      return;
-    }
-
-    refreshReports(token);
-
-    const interval = window.setInterval(() => {
-      if (document.visibilityState === 'visible') refreshReports(token);
-    }, POLL_INTERVAL_MS);
-    const onVisible = () => {
-      if (
-        document.visibilityState === 'visible' &&
-        Date.now() - lastFetchRef.current > FOCUS_REFRESH_MIN_MS
-      ) {
-        refreshReports(token);
-      }
+  const { title, body, gameId } = alertContent(plan.fresh);
+  try {
+    const alert = new Notification(title, {
+      body,
+      tag: gameId ? `aar-${gameId}` : 'aar-summary',
+      icon: plan.fresh[0].homeLogo || undefined,
+    });
+    alert.onclick = () => {
+      window.focus();
+      alert.close();
+      if (gameId === null) return;
+      openReportGame(gameId);
+      markRead(gameId);
     };
-    document.addEventListener('visibilitychange', onVisible);
+  } catch (error) {
+    // Some mobile browsers only allow notifications from a service worker.
+    console.error('After Action Report alert failed:', error);
+  }
+}
 
-    return () => {
-      window.clearInterval(interval);
-      document.removeEventListener('visibilitychange', onVisible);
-    };
-  }, [token, refreshReports]);
-
-  // The service worker tells open tabs when a notification was tapped.
+/**
+ * Refreshes the inbox when the service worker says a report was read on this
+ * device, and opens a game whose notification was tapped.
+ */
+function useReportMessages(token: string | null) {
+  const client = useQueryClient();
   useEffect(() => {
     const serviceWorker = getServiceWorkerContainer();
     if (!serviceWorker) return;
     const onMessage = (event: MessageEvent) => {
       const data = event.data as { type?: string; gameId?: unknown } | null;
       if (data?.type === 'aar-navigate' && data.gameId != null) {
-        window.location.hash = `#${getGamePagePath(
-          Number(data.gameId),
-          AFTER_ACTION_REPORT_LEAGUE,
-        )}`;
-      } else if (data?.type === 'aar-report-read' && tokenRef.current) {
-        refreshReports(tokenRef.current);
+        openReportGame(Number(data.gameId));
+      } else if (data?.type === 'aar-report-read' && token) {
+        client.invalidateQueries({
+          queryKey: afterActionReportsKeys.inbox(token),
+        });
       }
     };
     serviceWorker.addEventListener('message', onMessage);
     return () => serviceWorker.removeEventListener('message', onMessage);
-  }, [refreshReports]);
+  }, [client, token]);
+}
 
-  // Following or unfollowing a team changes which games get reports.
+/**
+ * Refreshes the inbox when the followed teams change (reports follow them),
+ * not on the first render.
+ */
+function useRefreshOnTeamListChange(
+  token: string | null,
+  teamListRevision: number,
+) {
+  const client = useQueryClient();
+  const seenRevisionRef = useRef(teamListRevision);
   useEffect(() => {
-    if (teamListRevisionRef.current === teamListRevision) return;
-    teamListRevisionRef.current = teamListRevision;
-    if (tokenRef.current) refreshReports(tokenRef.current);
-  }, [teamListRevision, refreshReports]);
+    if (seenRevisionRef.current === teamListRevision) return;
+    seenRevisionRef.current = teamListRevision;
+    if (token) {
+      client.invalidateQueries({
+        queryKey: afterActionReportsKeys.inbox(token),
+      });
+    }
+  }, [client, token, teamListRevision]);
+}
+
+/** Forgets which reports this browser alerted once the session ends. */
+function useForgetAlertsOnSignOut(token: string | null) {
+  const previousTokenRef = useRef<string | null>(null);
+  useEffect(() => {
+    const previous = previousTokenRef.current;
+    previousTokenRef.current = token;
+    if (!token && previous) storeRememberedAlerts(null);
+  }, [token]);
+}
+
+/**
+ * The After Action Report inbox for the signed-in user, read through
+ * `afterActionReportsQueries.inbox` (polled every 5 minutes while visible,
+ * refreshed on focus and when the followed teams change). New unread reports
+ * raise a browser alert once per browser when the user has granted
+ * permission; clicking it opens the game's detail page. Read marks are
+ * optimistic mutations that roll back when the save fails.
+ */
+export function AfterActionReportsProvider({
+  teamListRevision,
+  children,
+}: AfterActionReportsProviderProps) {
+  const { token } = useAuth();
+  // Writes run only while signed in, so the empty session is never sent.
+  const sessionToken = token ?? '';
+  const [permission, setPermission] = useState<AlertPermission>(() =>
+    alertPermission(),
+  );
+  const inboxQuery = useQuery({
+    ...afterActionReportsQueries.inbox(sessionToken),
+    enabled: token !== null,
+  });
+  const reports = (token ? inboxQuery.data?.reports : undefined) ?? NO_REPORTS;
+  const push = usePushNotifications(token);
+  const isPushOn = push.status === 'on';
+  useReportMessages(token);
+  useRefreshOnTeamListChange(token, teamListRevision);
+  useForgetAlertsOnSignOut(token);
+
+  const inboxKey = afterActionReportsKeys.inbox(sessionToken);
+  const { mutate: saveGameRead } = useOptimisticMutation({
+    queryKey: inboxKey,
+    save: (gameId: number) => markAfterActionReportRead(sessionToken, gameId),
+    showOptimistic: (current: AfterActionReportInbox, gameId) =>
+      withGamesRead(current, [gameId]),
+    failureDescription: 'mark After Action Report read',
+  });
+  const { mutate: saveAllRead } = useOptimisticMutation({
+    queryKey: inboxKey,
+    save: () => markAllAfterActionReportsRead(sessionToken),
+    showOptimistic: (current: AfterActionReportInbox) =>
+      withGamesRead(current, null),
+    showSaved: (_current, saved) => saved,
+    failureDescription: 'mark After Action Reports read',
+  });
 
   const markRead = useCallback(
     (gameId: number) => {
-      if (!token) return;
-      setReports((current) => withReadFlag(current, gameId));
-      markAfterActionReportRead(token, gameId).catch((error) =>
-        console.error('Failed to mark After Action Report read:', error),
-      );
+      if (token) saveGameRead(gameId);
     },
-    [token],
+    [token, saveGameRead],
   );
 
   const markAllRead = useCallback(() => {
-    if (!token) return;
-    setReports((current) => current.map((r) => ({ ...r, read: true })));
-    markAllAfterActionReportsRead(token)
-      .then((inbox) => setReports(inbox.reports))
-      .catch((error) =>
-        console.error('Failed to mark After Action Reports read:', error),
-      );
-  }, [token]);
+    if (token) saveAllRead();
+  }, [token, saveAllRead]);
+
+  // Alerts outlive the render that raised them, so they read the current
+  // push state and session rather than those captured when they were shown.
+  const isPushOnRef = useRef(isPushOn);
+  isPushOnRef.current = isPushOn;
+  const markReadRef = useRef(markRead);
+  markReadRef.current = markRead;
+  useEffect(() => {
+    if (!inboxQuery.data) return;
+    raiseReportAlert(inboxQuery.data.reports, isPushOnRef.current, (gameId) =>
+      markReadRef.current(gameId),
+    );
+  }, [inboxQuery.data]);
 
   const enableAlerts = useCallback(async () => {
     if (typeof Notification === 'undefined') return;

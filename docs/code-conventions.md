@@ -42,7 +42,12 @@ Server data (TanStack Query; rules in [architecture](architecture.md#data-flow))
 - retries, stale time and refetch on focus and reconnect come from the
   defaults in `config/queryDefaults.ts`; a query overrides one only for a
   reason in its doc comment (a live game's `refetchInterval`);
-- `apiClient.get()` makes one attempt; `getWithRetry` is only for features
-  not yet on Query.
+- writes are `useOptimisticMutation` (`lib/optimisticMutation.ts`) with the
+  query's key, the optimistic change and the saved answer; no hand-written
+  rollback;
+- a signed-in read puts the session token in its key and sets `meta`
+  `USER_DATA`, so sign-out removes it;
+- `apiClient.get()` makes one attempt; `getWithRetry` is only for reads
+  Query does not run.
 
 Behavior must not change: the same checks must still pass afterwards.

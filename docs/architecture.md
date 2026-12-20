@@ -110,10 +110,10 @@ through a feature's `api/` module over `lib/apiClient` (fetch, typed
 `put`, `patch`, `del`) make one attempt too. TanStack Query owns read retries:
 the budget (3 retries after 1s, 2s and 4s, about 70s for the API to wake) and
 the retryable statuses live in `config/queryDefaults.ts`, and the one retry
-rule in `lib/retryPolicy.ts`. Until a feature moves to Query (ARCH-11), its
-reads call `getWithRetry(READ_RETRY_POLICY, ...)`, which applies
-the same rule, so no read is retried twice; each feature drops it when it
-moves. API modules take a `league` argument and send it only for a league
+rule in `lib/retryPolicy.ts`. Reads that Query does not run (the session
+check in `lib/auth`, the stats-version check, the board game's streak sync)
+call `getWithRetry(READ_RETRY_POLICY, ...)`, which applies the same rule, so
+no read is retried twice. API modules take a `league` argument and send it only for a league
 other than the NHL, so NHL requests are unchanged. The design library has no
 API or network dependency.
 
@@ -145,12 +145,21 @@ they are.
   when a game ends; hidden tabs do not poll.
   `schedule` (ARCH-08), `standings`, `stat-leaders`, `teams`,
   `draft-lottery` (through standings), `player-compare` and `diagnostics`
-  (ARCH-09), and `game-detail` and `my-hockey` (ARCH-10) are on Query; the
-  other features move in ARCH-11.
+  (ARCH-09), `game-detail` and `my-hockey` (ARCH-10), and `favorite-teams`,
+  `favorite-players` and `after-action-reports` (ARCH-11) are on Query.
   A context left holding only data is removed: its hook reads the query.
-- **Loading, caching and refresh** of features not yet on Query live in the
-  feature's `hooks/` (contexts and hooks), which own their load state. UI
-  state (a chosen day, a filter) stays in hooks and contexts either way.
+- **Writes** to cached server data are `useMutation`s built by
+  `lib/optimisticMutation` (`useOptimisticMutation`): `onMutate` shows the
+  change at once, `onError` restores the previous data (the caller shows its
+  existing message), `onSuccess` shows the API's answer and `onSettled`
+  refetches. A write whose result cannot be guessed (turning phone push on,
+  which asks for permission) shows a busy state instead.
+- **Signed-in data** (favorites, reports, push settings) is keyed on the
+  session token and sets `meta` `USER_DATA`; `app/UserDataScope` removes
+  every such query of another session when the user signs out or changes
+  (Product Owner, ARCH-11, 2026-12-20), so no user data stays in the cache.
+- **UI state** (a chosen day, a filter, a notice dismissed) stays in hooks
+  and contexts.
 - **Mapping and pure calculation** live in `utils/` (feature-only) or shared
   code (used by more than one feature), with no React and no fetch.
 - **Components render** what hooks and utils give them. Each section shows its
