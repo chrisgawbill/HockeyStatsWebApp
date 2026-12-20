@@ -110,8 +110,8 @@ through a feature's `api/` module over `lib/apiClient` (fetch, typed
 `put`, `patch`, `del`) make one attempt too. TanStack Query owns read retries:
 the budget (3 retries after 1s, 2s and 4s, about 70s for the API to wake) and
 the retryable statuses live in `config/queryDefaults.ts`, and the one retry
-rule in `lib/retryPolicy.ts`. Until a feature moves to Query (ARCH-10 and
-ARCH-11), its reads call `getWithRetry(READ_RETRY_POLICY, ...)`, which applies
+rule in `lib/retryPolicy.ts`. Until a feature moves to Query (ARCH-11), its
+reads call `getWithRetry(READ_RETRY_POLICY, ...)`, which applies
 the same rule, so no read is retried twice; each feature drops it when it
 moves. API modules take a `league` argument and send it only for a league
 other than the NHL, so NHL requests are unchanged. The design library has no
@@ -140,11 +140,13 @@ they are.
   a failed load shows loading again while it is retried. When the API's stats version changes, `app/` invalidates
   every query once (`invalidateQueriesOnStatsChange`), except queries whose
   `meta` sets `SKIP_STATS_INVALIDATION` (data that never changes once
-  fetched, such as a finished game's boxscore); `my-hockey`, not yet on
-  Query, subscribes through `subscribeToStatsChanges` until it moves.
-  `schedule` (ARCH-08) and `standings`, `stat-leaders`, `teams`,
+  fetched, such as a finished game's boxscore). Live data polls with a
+  `refetchInterval` that is a function of the game state, so polling stops
+  when a game ends; hidden tabs do not poll.
+  `schedule` (ARCH-08), `standings`, `stat-leaders`, `teams`,
   `draft-lottery` (through standings), `player-compare` and `diagnostics`
-  (ARCH-09) are on Query; the other features move in ARCH-10 and ARCH-11.
+  (ARCH-09), and `game-detail` and `my-hockey` (ARCH-10) are on Query; the
+  other features move in ARCH-11.
   A context left holding only data is removed: its hook reads the query.
 - **Loading, caching and refresh** of features not yet on Query live in the
   feature's `hooks/` (contexts and hooks), which own their load state. UI

@@ -1,5 +1,4 @@
-import { getWithRetry, type QueryParams } from '@/lib/apiClient';
-import { READ_RETRY_POLICY } from '@/config/queryDefaults';
+import { get } from '@/lib/apiClient';
 import type {
   FeedBoxscore,
   FeedGame,
@@ -7,41 +6,10 @@ import type {
   SeasonTotals,
 } from '@/features/my-hockey/types/myHockey';
 
-/** How long a response is reused, so home and /my-hockey share one fetch. */
-const RESPONSE_REUSE_MS = 60 * 1000;
-
-const recentResponses = new Map<
-  string,
-  { requestedAt: number; response: Promise<unknown> }
->();
-
-/**
- * GETs a path, reusing the same request made in the last minute. A failed
- * request is forgotten so the next call tries again.
+/*
+ * The feed's reads. Each makes one attempt: they are read through Query
+ * (`api/myHockeyQueries.ts`), which owns retries and caching.
  */
-function getRecent<Response>(
-  path: string,
-  params?: QueryParams,
-): Promise<Response> {
-  const requestKey = `${path}?${JSON.stringify(params ?? {})}`;
-  const recent = recentResponses.get(requestKey);
-  if (recent && Date.now() - recent.requestedAt < RESPONSE_REUSE_MS) {
-    return recent.response as Promise<Response>;
-  }
-  const response = getWithRetry<Response>(READ_RETRY_POLICY, path, params);
-  recentResponses.set(requestKey, { requestedAt: Date.now(), response });
-  response.catch(() => {
-    if (recentResponses.get(requestKey)?.response === response) {
-      recentResponses.delete(requestKey);
-    }
-  });
-  return response;
-}
-
-/** Drops the reused responses, so the next calls fetch fresh data. */
-export function forgetRecentResponses() {
-  recentResponses.clear();
-}
 
 interface TeamScheduleGameDto {
   gameId: number;
@@ -56,7 +24,7 @@ interface TeamScheduleGameDto {
 
 /** One team's current-season games, by start time (`/team/schedule/:triCode`). */
 export async function fetchTeamGames(triCode: string): Promise<FeedGame[]> {
-  const { games } = await getRecent<{ games: TeamScheduleGameDto[] }>(
+  const { games } = await get<{ games: TeamScheduleGameDto[] }>(
     `/team/schedule/${encodeURIComponent(triCode)}`,
   );
   return games
@@ -132,7 +100,7 @@ function readPlayerLines(
 
 /** A game's box score (`/schedule/:gameId`, refreshed every few minutes by the API). */
 export async function fetchGameBoxscore(gameId: number): Promise<FeedBoxscore> {
-  const boxscore = await getRecent<BoxscoreDto>(`/schedule/${gameId}`);
+  const boxscore = await get<BoxscoreDto>(`/schedule/${gameId}`);
   const hasStarted =
     boxscore.gameState !== 'FUT' && boxscore.gameState !== 'PRE';
   return {
@@ -181,10 +149,9 @@ interface GoalieSummaryDto {
 export async function fetchSkaterSeasonTotals(
   teamId: number,
 ): Promise<Map<number, SeasonTotals>> {
-  const skaters = await getRecent<SkaterSummaryDto[]>(
-    '/player/skater/summary',
-    { teamId: String(teamId) },
-  );
+  const skaters = await get<SkaterSummaryDto[]>('/player/skater/summary', {
+    teamId: String(teamId),
+  });
   return new Map(
     skaters.map((skater) => [
       skater.playerId,
@@ -203,10 +170,9 @@ export async function fetchSkaterSeasonTotals(
 export async function fetchGoalieSeasonTotals(
   teamId: number,
 ): Promise<Map<number, SeasonTotals>> {
-  const goalies = await getRecent<GoalieSummaryDto[]>(
-    '/player/goalie/summary',
-    { teamId: String(teamId) },
-  );
+  const goalies = await get<GoalieSummaryDto[]>('/player/goalie/summary', {
+    teamId: String(teamId),
+  });
   return new Map(
     goalies.map((goalie) => [
       goalie.goalieId,

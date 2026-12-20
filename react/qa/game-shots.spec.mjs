@@ -400,6 +400,52 @@ test.describe('game shots', () => {
   });
 });
 
+test.describe('live game polling', () => {
+  test.use({ viewport: { width: 1280, height: 900 } });
+
+  test('ARCH-10 Verify: a live game updates every 5 minutes and stops polling once final', async ({
+    page,
+  }) => {
+    await page.clock.install({ time: new Date('2026-10-24T23:30:00Z') });
+    let gameState = 'LIVE';
+    let boxscoreRequests = 0;
+    let playByPlayRequests = 0;
+    await page.route(`${API}/schedule/${GAME_ID}`, (route) => {
+      boxscoreRequests += 1;
+      return route.fulfill({ json: boxscore(gameState) });
+    });
+    await page.route(`${API}/schedule/landing/${GAME_ID}`, (route) =>
+      route.fulfill({
+        json: {
+          id: GAME_ID,
+          gameState,
+          summary: { scoring: [], threeStars: [] },
+        },
+      }),
+    );
+    await page.route(`${API}/schedule/playbyplay/${GAME_ID}`, (route) => {
+      playByPlayRequests += 1;
+      return route.fulfill({ json: playByPlay(gameState, EVENTS) });
+    });
+
+    await openGame(page);
+    await expect(page.getByText('Live · P1')).toBeVisible();
+    await expect(shotMap(page)).toBeVisible();
+    const liveBoxscoreRequests = boxscoreRequests;
+
+    gameState = 'OFF';
+    await page.clock.runFor('05:01');
+    await expect(page.getByText('F/OT')).toBeVisible();
+    expect(boxscoreRequests).toBe(liveBoxscoreRequests + 1);
+
+    const finalBoxscoreRequests = boxscoreRequests;
+    const finalPlayByPlayRequests = playByPlayRequests;
+    await page.clock.runFor('20:00');
+    expect(boxscoreRequests).toBe(finalBoxscoreRequests);
+    expect(playByPlayRequests).toBe(finalPlayByPlayRequests);
+  });
+});
+
 for (const width of [375, 1280]) {
   for (const colorScheme of ['light', 'dark']) {
     test.describe(`${width} ${colorScheme}`, () => {

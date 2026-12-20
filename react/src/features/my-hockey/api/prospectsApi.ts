@@ -1,5 +1,4 @@
-import { getWithRetry } from '@/lib/apiClient';
-import { READ_RETRY_POLICY } from '@/config/queryDefaults';
+import { get } from '@/lib/apiClient';
 
 /** A prospect's real stats with their current club this season. */
 export interface ProspectSeason {
@@ -48,8 +47,5 @@ export interface TeamProspects {
 
 /** An NHL team's prospects (`GET /team/prospects/:triCode`). */
 export function fetchTeamProspects(triCode: string): Promise<TeamProspects> {
-  return getWithRetry<TeamProspects>(
-    READ_RETRY_POLICY,
-    `/team/prospects/${encodeURIComponent(triCode)}`,
-  );
+  return get<TeamProspects>(`/team/prospects/${encodeURIComponent(triCode)}`);
 }

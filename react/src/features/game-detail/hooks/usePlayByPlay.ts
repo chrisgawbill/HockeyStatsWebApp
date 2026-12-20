@@ -1,9 +1,8 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { ApiError } from '@/lib/apiClient';
-import { GetGamePlayByPlay } from '@/features/game-detail/api/gameDetailApi';
+import { queryLoadState, type QueryLoadState } from '@/lib/queryLoadState';
+import { gameDetailQueries } from '@/features/game-detail/api/gameDetailQueries';
 import { GameDetailStatus } from '@/features/game-detail/types/gameDetail';
-import { GamePlayByPlay } from '@/features/game-detail/types/playByPlay';
-import { LIVE_POLL_INTERVAL_MS } from '@/config/livePolling';
 
 /**
  * `unavailable` means the API answered 404: the route is not deployed yet or
@@ -11,53 +10,39 @@ import { LIVE_POLL_INTERVAL_MS } from '@/config/livePolling';
  */
 export type PlayByPlayState = 'loading' | 'ready' | 'unavailable' | 'error';
 
+/** The shot views' state from the query's load state and error. */
+function readPlayByPlayState(
+  { isLoading, hasLoadError }: QueryLoadState,
+  error: unknown,
+): PlayByPlayState {
+  if (isLoading) return 'loading';
+  if (!hasLoadError) return 'ready';
+  const isMissing = error instanceof ApiError && error.status === 404;
+  return isMissing ? 'unavailable' : 'error';
+}
+
 /**
- * Loads a started game's shot events. While the game is live they refresh on
- * the game page's polling interval; a failed refresh keeps the last events.
- * Nothing is fetched for a game that has not started.
+ * Loads a started game's shot events. While the game is live Query refreshes
+ * them on the game page's polling rate; a failed refresh keeps the last
+ * events. Nothing is fetched for a game that has not started.
  */
 export function usePlayByPlay(
   gameId: string | undefined,
   status: GameDetailStatus,
 ) {
-  const [playByPlay, setPlayByPlay] = useState<GamePlayByPlay | null>(null);
-  const [state, setState] = useState<PlayByPlayState>('loading');
-  const [loadCount, setLoadCount] = useState(0);
-  const hasStarted = status !== 'preview';
+  const playByPlayQuery = useQuery({
+    ...gameDetailQueries.playByPlay(Number(gameId), status),
+    enabled: Boolean(gameId) && status !== 'preview',
+  });
 
-  useEffect(() => {
-    if (!gameId || !hasStarted) return;
-    let isCurrent = true;
-    setState('loading');
-    GetGamePlayByPlay(Number(gameId))
-      .then((loaded) => {
-        if (!isCurrent) return;
-        setPlayByPlay(loaded);
-        setState('ready');
-      })
-      .catch((error: unknown) => {
-        if (!isCurrent) return;
-        const isMissing = error instanceof ApiError && error.status === 404;
-        setState(isMissing ? 'unavailable' : 'error');
-      });
-    return () => {
-      isCurrent = false;
-    };
-  }, [gameId, hasStarted, loadCount]);
-
-  useEffect(() => {
-    if (!gameId || status !== 'live' || state !== 'ready') return;
-    const intervalId = window.setInterval(() => {
-      GetGamePlayByPlay(Number(gameId))
-        .then(setPlayByPlay)
-        .catch(() => {
-          // Transient poll failure: keep the last events and retry on the next tick.
-        });
-    }, LIVE_POLL_INTERVAL_MS);
-    return () => window.clearInterval(intervalId);
-  }, [gameId, status, state]);
-
-  const retry = useCallback(() => setLoadCount((count) => count + 1), []);
-
-  return { playByPlay, state, retry };
+  return {
+    playByPlay: playByPlayQuery.data ?? null,
+    state: readPlayByPlayState(
+      queryLoadState(playByPlayQuery),
+      playByPlayQuery.error,
+    ),
+    retry: () => {
+      playByPlayQuery.refetch();
+    },
+  };
 }

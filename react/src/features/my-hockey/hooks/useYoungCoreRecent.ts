@@ -1,9 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { getCurrentSeasonId } from '@/domain/season';
-import {
-  fetchYoungCoreRecent,
-  type YoungCoreRecentLine,
-} from '@/features/my-hockey/api/youngCoreRecentApi';
+import type { YoungCoreRecentLine } from '@/features/my-hockey/api/youngCoreRecentApi';
+import { myHockeyQueries } from '@/features/my-hockey/api/myHockeyQueries';
 
 /**
  * The young core's last-10 totals for the current season once `enabled`
@@ -15,25 +13,9 @@ export function useYoungCoreRecent(
   triCode: string,
   enabled: boolean,
 ): Map<number, YoungCoreRecentLine> | null {
-  const [recent, setRecent] = useState<Map<number, YoungCoreRecentLine> | null>(
-    null,
-  );
-
-  useEffect(() => {
-    if (!enabled) return;
-    let isCurrent = true;
-    setRecent(null);
-    fetchYoungCoreRecent(triCode, getCurrentSeasonId())
-      .then((lines) => {
-        if (isCurrent) setRecent(lines);
-      })
-      .catch(() => {
-        if (isCurrent) setRecent(null);
-      });
-    return () => {
-      isCurrent = false;
-    };
-  }, [triCode, enabled]);
-
-  return recent;
+  const recentQuery = useQuery({
+    ...myHockeyQueries.youngCoreRecent(triCode, getCurrentSeasonId()),
+    enabled,
+  });
+  return recentQuery.data ?? null;
 }
