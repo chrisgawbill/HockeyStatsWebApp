@@ -1,5 +1,4 @@
-import { getWithRetry } from '@/lib/apiClient';
-import { READ_RETRY_POLICY } from '@/config/queryDefaults';
+import { get } from '@/lib/apiClient';
 
 /** A young player's totals over their last 10 regular-season games (fewer when they have played fewer). */
 export type YoungCoreRecentLine =
@@ -29,8 +28,7 @@ export async function fetchYoungCoreRecent(
   triCode: string,
   season: string,
 ): Promise<Map<number, YoungCoreRecentLine>> {
-  const response = await getWithRetry<{ players: RecentPlayerDto[] }>(
-    READ_RETRY_POLICY,
+  const response = await get<{ players: RecentPlayerDto[] }>(
     `/team/young-core-recent/${triCode}`,
     { season },
   );

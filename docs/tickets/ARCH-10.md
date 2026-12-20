@@ -2,7 +2,7 @@
 
 Delivery rules: [development workflow](../agent-development.md).
 
-**Status:** IDEA (Product Owner picked option A, 2026-12-19; not started)
+**Status:** ACTIVE (Product Owner picked option A, 2026-12-19; in review)
 
 **Origin:** Front end architecture review, Product Owner picks of 2026-12-19,
 gap 3 (continued).
@@ -34,6 +34,18 @@ hand-written timers.
 **Decisions:**
 
 - 2026-12-19, Product Owner: option A, TanStack Query for all server data.
+- 2026-12-20, Product Owner: every My Hockey read moves, not only the hooks
+  with timers or the hand cache: playoff odds, prospects, young core and young
+  core last-10 too, so they also refresh on focus once a minute old and when
+  the stats version changes.
+- 2026-12-20, Product Owner: a final game's boxscore and play-by-play are
+  fetched once and never refetched (`staleTime: 'static'`: no focus,
+  reconnect or stats-change refetch); a preview game keeps the shared
+  defaults, so a return to the tab can turn it live.
+- 2026-12-20, Product Owner: the My Hockey feed is one query polled every
+  5 minutes whose queryFn reads each schedule, box score and season-totals
+  request through its own key (`client.fetchQuery`), so the cards and the
+  feed share them in place of the 60-second hand cache.
 
 **Scope:**
 
@@ -66,6 +78,35 @@ task; the PR still lands as one commit):
 
 **Verify:** repo checks; game-detail, shot map, game-link and my-hockey-home `qa/` specs unchanged and passing, including a live-to-final mock.
 
-**Evidence:** none yet.
+**Working decisions (PM, 2026-12-20):**
+
+- The team page reads (page data, line combinations, player season stats,
+  injuries), named by no ticket, were already moved to Query by ARCH-09
+  (its 2026-12-20 decision); nothing is added here for them.
+- Play-by-play polls on the boxscore's status (passed in), as before, so the
+  shot views stop with the page; it has one caller (`GameShots`), so the game
+  flow and shot map read one key. The game story reads the landing payload.
+- Live games also refresh on focus once a minute old (shared defaults); the
+  poll rate is unchanged.
+- The feed keeps the last feed on screen while a changed favorite reloads
+  (`placeholderData: keepPreviousData`), and carries its own `loadedAt`.
+- `subscribeToStatsChanges` has no feature caller left; `app/` uses it for
+  the one stats-version invalidation.
+
+**Evidence** (2026-12-20):
+
+- `pnpm tsc` PASS; `pnpm test` PASS (117 files, 666 tests, with new tests
+  for `gameDetailQueries` (live poll, final frozen, preview not polled,
+  NHL-only landing) and `myHockeyQueries` (order-free feed key, 5-minute poll,
+  shared schedule key, a failed schedule leaves only its team out));
+  `pnpm format:check` PASS; `pnpm build` PASS; `pnpm lint` PASS.
+- New `qa/game-shots.spec.mjs` test "ARCH-10 Verify: a live game updates
+  every 5 minutes and stops polling once final" (Playwright clock).
+- Local run against a preview build with a stand-in for the Spotter module
+  (no real signed-in session): `game-shots` all PASS, including the new
+  live-to-final test. `game-link-league`, `my-hockey-home`,
+  `favorite-team-card` and `home-loading` show the same failing tests on
+  main as on this branch, so the change adds no failures there; those are
+  NOT RUN for acceptance until Spotter runs them on the pushed branch.
 
 **Release follow-ups:** none yet.

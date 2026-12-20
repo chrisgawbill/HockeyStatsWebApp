@@ -15,4 +15,13 @@ in `domain/gameBroadcast`, the live poll interval in `config/livePolling`.
 `components/PlayerSlots` star and stats dialog.
 
 **Data:** `api/gameDetailApi.ts` (`/schedule/:gameId`, `/schedule/landing/:gameId`,
-`/schedule/playbyplay/:gameId`).
+`/schedule/playbyplay/:gameId`), read through TanStack Query in
+`api/gameDetailQueries.ts` (`gameDetailKeys`, `gameDetailQueries.game` for the
+boxscore and landing together, `gameDetailQueries.playByPlay` for the game
+flow and shot map, fetched once the game has started). A live game polls every
+`LIVE_POLL_INTERVAL_MS` and stops once it is final; hidden tabs do not poll; a
+failed poll keeps what is shown. A final game's data is `'static'`: it is not
+refetched on focus, reconnect or a stats change. A preview game refreshes on
+return to the tab once a minute old, so it can turn live. The play-by-play
+route answering 404 hides the shot views; another failure shows Try again,
+which calls `refetch` (ARCH-10).

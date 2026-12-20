@@ -1,5 +1,4 @@
-import { getWithRetry } from '@/lib/apiClient';
-import { READ_RETRY_POLICY } from '@/config/queryDefaults';
+import { get } from '@/lib/apiClient';
 
 /** A roster player as `/team/roster/:triCode` returns them. */
 export interface YoungCoreRosterPlayer {
@@ -43,16 +42,8 @@ async function fetchSeasonLines(
 ): Promise<Map<number, YoungCoreSeasonLine>> {
   const params = { season, teamId: teamId ? String(teamId) : undefined };
   const [skaters, goalies] = await Promise.all([
-    getWithRetry<SkaterSummaryDto[]>(
-      READ_RETRY_POLICY,
-      '/player/skater/summary',
-      params,
-    ),
-    getWithRetry<GoalieSummaryDto[]>(
-      READ_RETRY_POLICY,
-      '/player/goalie/summary',
-      params,
-    ),
+    get<SkaterSummaryDto[]>('/player/skater/summary', params),
+    get<GoalieSummaryDto[]>('/player/goalie/summary', params),
   ]);
   const lines = new Map<number, YoungCoreSeasonLine>();
   for (const skater of skaters) {
@@ -88,8 +79,7 @@ export async function fetchYoungCoreSource({
   season: string;
   lastSeason: string;
 }): Promise<YoungCoreSource> {
-  const roster = await getWithRetry<{ players: YoungCoreRosterPlayer[] }>(
-    READ_RETRY_POLICY,
+  const roster = await get<{ players: YoungCoreRosterPlayer[] }>(
     `/team/roster/${triCode}`,
     { season },
   );

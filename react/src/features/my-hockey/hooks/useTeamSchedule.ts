@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState } from 'react';
-import { fetchTeamGames } from '@/features/my-hockey/api/myHockeyApi';
+import { useQuery } from '@tanstack/react-query';
+import { queryLoadState } from '@/lib/queryLoadState';
+import { myHockeyQueries } from '@/features/my-hockey/api/myHockeyQueries';
 import type { FeedGame } from '@/features/my-hockey/types/myHockey';
 
 export type TeamScheduleLoad =
@@ -14,33 +15,30 @@ export interface TeamSchedule {
 
 /**
  * One team's current-season schedule, with its own error and retry. Shares
- * the request with Up next (the API module reuses responses for a minute).
- * Pass null to load nothing.
+ * its key with the feed, so Up next and the card make one request. Pass null
+ * to load nothing.
  */
 export function useTeamSchedule(triCode: string | null): TeamSchedule {
-  const [load, setLoad] = useState<TeamScheduleLoad>({ status: 'idle' });
-  const [attempt, setAttempt] = useState(0);
+  const scheduleQuery = useQuery({
+    ...myHockeyQueries.teamGames(triCode ?? ''),
+    enabled: Boolean(triCode),
+  });
+  const { isLoading, hasLoadError } = queryLoadState(scheduleQuery);
+  const retry = () => {
+    scheduleQuery.refetch();
+  };
 
-  useEffect(() => {
-    if (!triCode) {
-      setLoad({ status: 'idle' });
-      return;
-    }
-    let isCurrent = true;
-    setLoad({ status: 'loading' });
-    fetchTeamGames(triCode)
-      .then((games) => {
-        if (isCurrent)
-          setLoad({ status: 'ready', games, loadedAt: Date.now() });
-      })
-      .catch(() => {
-        if (isCurrent) setLoad({ status: 'error' });
-      });
-    return () => {
-      isCurrent = false;
-    };
-  }, [triCode, attempt]);
-
-  const retry = useCallback(() => setAttempt((count) => count + 1), []);
-  return { load, retry };
+  if (!triCode) return { load: { status: 'idle' }, retry };
+  if (isLoading) return { load: { status: 'loading' }, retry };
+  if (hasLoadError || !scheduleQuery.data) {
+    return { load: { status: 'error' }, retry };
+  }
+  return {
+    load: {
+      status: 'ready',
+      games: scheduleQuery.data,
+      loadedAt: scheduleQuery.dataUpdatedAt,
+    },
+    retry,
+  };
 }

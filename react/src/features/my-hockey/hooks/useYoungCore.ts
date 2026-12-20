@@ -1,15 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { getCurrentSeasonId } from '@/domain/season';
-import {
-  fetchYoungCoreSource,
-  type YoungCoreSource,
-} from '@/features/my-hockey/api/youngCoreApi';
-
-/** The season before `seasonId`, e.g. "20252026" for "20262027". */
-function getPreviousSeasonId(seasonId: string): string {
-  const startYear = Number(seasonId.slice(0, 4)) - 1;
-  return `${startYear}${startYear + 1}`;
-}
+import type { YoungCoreSource } from '@/features/my-hockey/api/youngCoreApi';
+import { myHockeyQueries } from '@/features/my-hockey/api/myHockeyQueries';
 
 /**
  * The young core's roster and season lines for the current season. Null
@@ -21,28 +13,8 @@ export function useYoungCore(
   triCode: string,
   teamId: number,
 ): YoungCoreSource | null {
-  const [loaded, setLoaded] = useState<YoungCoreSource | null>(null);
-
-  useEffect(() => {
-    let isCurrent = true;
-    setLoaded(null);
-    const season = getCurrentSeasonId();
-    fetchYoungCoreSource({
-      triCode,
-      teamId,
-      season,
-      lastSeason: getPreviousSeasonId(season),
-    })
-      .then((source) => {
-        if (isCurrent) setLoaded(source);
-      })
-      .catch(() => {
-        if (isCurrent) setLoaded(null);
-      });
-    return () => {
-      isCurrent = false;
-    };
-  }, [triCode, teamId]);
-
-  return loaded;
+  const youngCoreQuery = useQuery(
+    myHockeyQueries.youngCore(triCode, teamId, getCurrentSeasonId()),
+  );
+  return youngCoreQuery.data ?? null;
 }
