@@ -1,20 +1,10 @@
-import { useEffect, useState } from 'react';
-import {
-  GetGoalieSummary,
-  GetSkaterSummary,
-} from '@/features/teams/api/teamsApi';
-import {
-  transformGoalieStats,
-  transformPlayerStats,
-} from '@/features/teams/utils/teamPageHelper';
+import { useQuery } from '@tanstack/react-query';
 import type { StatCell } from '@/components/PlayerStatsDialog';
-import {
-  buildPlayerStatCells,
-  buildStatsLookup,
-} from '@/features/teams/utils/playerStatsHelper';
+import { teamsQueries } from '@/features/teams/api/teamsQueries';
 import type { TokenSlot } from '@/features/teams/utils/teamLinesHelper';
 import { getTeamList } from '@/config/teamListData';
 import type { StatsDialogPlayer } from '@/domain/favoritePlayer';
+import { queryLoadState } from '@/lib/queryLoadState';
 
 export type PlayerSeasonStatsLoad =
   | { status: 'loading' }
@@ -28,73 +18,32 @@ function getStatSlot(position: string | null): TokenSlot {
 }
 
 /**
- * Fetches the season totals of the player's team and returns the player's
- * stat cells, or null when the team has no stat line for them (for example
- * after a trade).
+ * Reads a player's season stats for the stats dialog. A player whose team is
+ * not in the league's team list has no stat line, so nothing is fetched.
+ * Keyed on the fields that pick the stats, not the player object, so a tier
+ * change (which replaces the object) does not refetch.
  */
-async function loadStatCells(
-  player: StatsDialogPlayer,
-  teamId: number,
-  season: string,
-): Promise<StatCell[] | null> {
-  const slot = getStatSlot(player.position);
-  const lookup =
-    slot === 'G'
-      ? buildStatsLookup(
-          [],
-          transformGoalieStats(
-            await GetGoalieSummary(String(teamId), season, player.league),
-          ),
-        )
-      : buildStatsLookup(
-          transformPlayerStats(
-            await GetSkaterSummary(String(teamId), season, player.league),
-            null,
-          ),
-          [],
-        );
-  return buildPlayerStatCells(player.playerId, slot, lookup);
-}
-
-/** Loads a player's season stats for the stats dialog. */
 export function usePlayerSeasonStats(
   player: StatsDialogPlayer,
   season: string,
 ): PlayerSeasonStatsLoad {
-  const [statsLoad, setStatsLoad] = useState<PlayerSeasonStatsLoad>({
-    status: 'loading',
+  const teamId = getTeamList(player.league).find(
+    (team) => team.triCode === player.teamTriCode,
+  )?.id;
+  const statsQuery = useQuery({
+    ...teamsQueries.playerSeasonStats({
+      league: player.league,
+      teamId: teamId ?? 0,
+      playerId: player.playerId,
+      slot: getStatSlot(player.position),
+      season,
+    }),
+    enabled: Boolean(teamId),
   });
+  const { isLoading, hasLoadError } = queryLoadState(statsQuery);
 
-  useEffect(() => {
-    const teamId = getTeamList(player.league).find(
-      (team) => team.triCode === player.teamTriCode,
-    )?.id;
-    if (!teamId) {
-      setStatsLoad({ status: 'loaded', statCells: null });
-      return;
-    }
-    let isCurrentRequest = true;
-    setStatsLoad({ status: 'loading' });
-    loadStatCells(player, teamId, season)
-      .then((statCells) => {
-        if (isCurrentRequest) setStatsLoad({ status: 'loaded', statCells });
-      })
-      .catch((error) => {
-        console.error('Failed to load favorite player stats:', error);
-        if (isCurrentRequest) setStatsLoad({ status: 'failed' });
-      });
-    return () => {
-      isCurrentRequest = false;
-    };
-    // Keyed on the fields that pick the stats, not the player object, so a
-    // tier change (which replaces the object) does not refetch.
-  }, [
-    player.league,
-    player.playerId,
-    player.teamTriCode,
-    player.position,
-    season,
-  ]);
-
-  return statsLoad;
+  if (!teamId) return { status: 'loaded', statCells: null };
+  if (hasLoadError) return { status: 'failed' };
+  if (isLoading || statsQuery.data === undefined) return { status: 'loading' };
+  return { status: 'loaded', statCells: statsQuery.data };
 }

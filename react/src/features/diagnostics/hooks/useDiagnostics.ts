@@ -1,11 +1,10 @@
-import { FormEvent, useCallback, useEffect, useState } from 'react';
+import { FormEvent, useEffect, useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 import {
-  CacheReportDto,
-  GetCacheReport,
-  GetHealth,
-  HealthDataDto,
-} from '@/features/diagnostics/api/diagnosticsApi';
+  diagnosticsKeys,
+  diagnosticsQueries,
+} from '@/features/diagnostics/api/diagnosticsQueries';
 
 const SESSION_KEY = 'diagnostics-key';
 
@@ -18,54 +17,50 @@ function isUnauthorizedError(error: unknown): boolean {
 }
 
 /**
- * Passphrase-gated diagnostics session. `loadDiagnostics` fetches health and
- * cache reports with a passphrase and, on success, remembers it in
- * sessionStorage so a refresh within the tab session keeps the user unlocked
- * (the stored passphrase is reused automatically on mount). `handleSubmit`
- * unlocks from the form; `handleLock` forgets the passphrase and data.
+ * Remembers the passphrase in sessionStorage once the reports load with it,
+ * so a refresh within the tab session keeps the user unlocked, and forgets it
+ * when they fail.
+ */
+function useRememberPassphrase(
+  unlockedKey: string | null,
+  status: 'pending' | 'error' | 'success',
+) {
+  useEffect(() => {
+    if (!unlockedKey) return;
+    if (status === 'success') sessionStorage.setItem(SESSION_KEY, unlockedKey);
+    if (status === 'error') sessionStorage.removeItem(SESSION_KEY);
+  }, [unlockedKey, status]);
+}
+
+/**
+ * Passphrase-gated diagnostics session. `loadDiagnostics` reads the health
+ * and cache reports with a passphrase through Query (see
+ * `api/diagnosticsQueries.ts`); a stored passphrase from this tab session is
+ * reused on mount. `handleSubmit` unlocks from the form; `handleLock` forgets
+ * the passphrase and the reports.
  */
 export function useDiagnostics() {
-  const [passphrase, setPassphrase] = useState('');
-  const [health, setHealth] = useState<HealthDataDto | null>(null);
-  const [cacheReport, setCacheReport] = useState<CacheReportDto | null>(null);
-  const [authed, setAuthed] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [authError, setAuthError] = useState(false);
-  const [fetchError, setFetchError] = useState(false);
+  const queryClient = useQueryClient();
+  const [passphrase, setPassphrase] = useState(
+    () => sessionStorage.getItem(SESSION_KEY) ?? '',
+  );
+  const [unlockedKey, setUnlockedKey] = useState<string | null>(() =>
+    sessionStorage.getItem(SESSION_KEY),
+  );
+  const reportQuery = useQuery({
+    ...diagnosticsQueries.report(unlockedKey ?? ''),
+    enabled: unlockedKey !== null,
+  });
+  useRememberPassphrase(unlockedKey, reportQuery.status);
 
-  const loadDiagnostics = useCallback(async (key: string) => {
-    setLoading(true);
-    setAuthError(false);
-    setFetchError(false);
-    try {
-      const [healthData, cacheData] = await Promise.all([
-        GetHealth(key),
-        GetCacheReport(key),
-      ]);
-      setHealth(healthData);
-      setCacheReport(cacheData);
-      setAuthed(true);
-      sessionStorage.setItem(SESSION_KEY, key);
-    } catch (error: unknown) {
-      sessionStorage.removeItem(SESSION_KEY);
-      setAuthed(false);
-      if (isUnauthorizedError(error)) {
-        setAuthError(true);
-      } else {
-        setFetchError(true);
-      }
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const hasFailed = reportQuery.isError && !reportQuery.isFetching;
+  const isUnauthorized = hasFailed && isUnauthorizedError(reportQuery.error);
 
-  useEffect(() => {
-    const storedPassphrase = sessionStorage.getItem(SESSION_KEY);
-    if (storedPassphrase) {
-      setPassphrase(storedPassphrase);
-      loadDiagnostics(storedPassphrase);
-    }
-  }, [loadDiagnostics]);
+  /** Loads the reports with `key`, again if it is the one already unlocked. */
+  const loadDiagnostics = (key: string) => {
+    if (key === unlockedKey) reportQuery.refetch();
+    else setUnlockedKey(key);
+  };
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
@@ -76,21 +71,20 @@ export function useDiagnostics() {
 
   const handleLock = () => {
     sessionStorage.removeItem(SESSION_KEY);
-    setAuthed(false);
-    setHealth(null);
-    setCacheReport(null);
+    queryClient.removeQueries({ queryKey: diagnosticsKeys.all });
+    setUnlockedKey(null);
     setPassphrase('');
   };
 
   return {
     passphrase,
     setPassphrase,
-    health,
-    cacheReport,
-    authed,
-    loading,
-    authError,
-    fetchError,
+    health: reportQuery.data?.health ?? null,
+    cacheReport: reportQuery.data?.cacheReport ?? null,
+    authed: reportQuery.isSuccess,
+    loading: reportQuery.isFetching,
+    authError: isUnauthorized,
+    fetchError: hasFailed && !isUnauthorized,
     loadDiagnostics,
     handleSubmit,
     handleLock,

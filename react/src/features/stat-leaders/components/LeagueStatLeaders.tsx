@@ -2,7 +2,7 @@ import StatLeadersSection from '@/features/stat-leaders/components/StatLeadersSe
 import {
   useGoalieLeaderData,
   useSkaterLeaderData,
-} from '@/features/stat-leaders/hooks/StatLeadersContext';
+} from '@/features/stat-leaders/hooks/useStatLeaders';
 
 /**
  * Stat leaders for the league and season the site shows: skater goals,

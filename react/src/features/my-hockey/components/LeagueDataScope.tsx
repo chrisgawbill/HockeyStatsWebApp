@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import type { League } from '@/config/league';
 import { useLeague } from '@/hooks/LeagueContext';
 import { useSeason } from '@/hooks/SeasonContext';
-import { StandingsDataProvider } from '@/features/standings/hooks/StandingsContext';
+import { StandingsLeagueScope } from '@/features/standings/hooks/StandingsContext';
 import { ListOfGamesProvider } from '@/features/schedule/hooks/ScheduleContext';
 
 export interface LeagueDataScopeProps {
@@ -25,8 +25,8 @@ export default function LeagueDataScope({
   const { isScoped } = useSeason();
   if (league === selectedLeague && !isScoped) return children;
   return (
-    <StandingsDataProvider league={league}>
+    <StandingsLeagueScope league={league}>
       <ListOfGamesProvider league={league}>{children}</ListOfGamesProvider>
-    </StandingsDataProvider>
+    </StandingsLeagueScope>
   );
 }

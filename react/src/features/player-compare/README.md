@@ -11,7 +11,12 @@
 `domain/playerCardFormat`.
 
 **Data:** `api/playerCompareApi.ts` (`/player/skater/summary`,
-`/player/goalie/summary`).
+`/player/goalie/summary`) and `api/playerCompareQueries.ts` (TanStack Query,
+ARCH-09: `playerCompareQueries.seasonPool(season)`, both summaries indexed by
+player id, read by `hooks/useSeasonPlayerPool`). Query owns caching, retries, refresh on focus and reconnect (once a
+minute old), refresh when the API's stats version changes, and Try again
+(`refetch`); a failed background refresh keeps what is shown, and a failed
+load shows loading again while Try again runs (`lib/queryLoadState`).
 
 ## Behavior notes
 

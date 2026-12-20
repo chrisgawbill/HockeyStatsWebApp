@@ -35,7 +35,7 @@ Each shared folder has one rule, so new shared code has one home:
 | `hooks/` | Shared React hooks and the app-wide contexts (`LeagueContext`, `ThemeContext`, `SeasonContext`: the season rides on `?season=`), no hockey rules of their own | `domain/`, `config/`, `lib/` |
 | `domain/` | Pure hockey rules and the models several features share (`scheduledGame`, `standingsTeam`, `favoriteTeam`, `favoritePlayer`, the schedule contract): no React, no fetch | `config/`, `lib/` |
 | `config/` | Data tables and settings (team lists, routes, league labels, favorite-team limits) | nothing |
-| `lib/` | Plumbing with no hockey words: `apiClient`, `retryPolicy`, `auth/` (with `AuthContext`), browser and DOM helpers | nothing |
+| `lib/` | Plumbing with no hockey words: `apiClient`, `retryPolicy`, `queryLoadState`, `auth/` (with `AuthContext`), browser and DOM helpers | nothing |
 
 A shared hook that applies a hockey rule calls `domain/` for it. A rule used by
 only one feature stays in that feature's `utils/`. `lib/pwhlMock.ts` is the one
@@ -89,7 +89,7 @@ approval and a line here.
 | Importer | May import | Why |
 | --- | --- | --- |
 | `after-action-reports` | `favorite-players/hooks/FavoritePlayersContext.tsx` | The bell lists the weekly player reports |
-| `matchup` | `schedule/hooks/ScheduleContext.tsx`, `teams/hooks/ListOfTeamsContext.tsx` | Head-to-head games and both teams' DNA |
+| `matchup` | `schedule/hooks/ScheduleContext.tsx`, `teams/hooks/useListOfTeams.ts` | Head-to-head games and both teams' DNA |
 | `my-hockey` | the context files of `after-action-reports`, `favorite-players`, `favorite-teams`, `schedule`, `standings` | Home shows the fan's favorites and reports, and mounts a league's own standings and games providers for a card of another league |
 | `schedule` | `game-detail/api/liveGameScore.ts` | Live games refresh their score and clock from the box score |
 | `standings` | `schedule/hooks/ScheduleContext.tsx` | The playoff race reads the season's games |
@@ -110,7 +110,7 @@ through a feature's `api/` module over `lib/apiClient` (fetch, typed
 `put`, `patch`, `del`) make one attempt too. TanStack Query owns read retries:
 the budget (3 retries after 1s, 2s and 4s, about 70s for the API to wake) and
 the retryable statuses live in `config/queryDefaults.ts`, and the one retry
-rule in `lib/retryPolicy.ts`. Until a feature moves to Query (ARCH-09 to
+rule in `lib/retryPolicy.ts`. Until a feature moves to Query (ARCH-10 and
 ARCH-11), its reads call `getWithRetry(READ_RETRY_POLICY, ...)`, which applies
 the same rule, so no read is retried twice; each feature drops it when it
 moves. API modules take a `league` argument and send it only for a league
@@ -135,12 +135,17 @@ they are.
   `queryOptions(...)` builders (`<feature>Queries.x(args)`); hooks call
   `useQuery(<feature>Queries.x(args))`, and components never build keys.
   Errors show the section's existing error state, and Try again calls the
-  query's `refetch`. When the API's stats version changes, `app/` invalidates
+  query's `refetch`; hooks read a query's loading and error state through
+  `lib/queryLoadState`, so only a load with nothing to show is an error and
+  a failed load shows loading again while it is retried. When the API's stats version changes, `app/` invalidates
   every query once (`invalidateQueriesOnStatsChange`), except queries whose
   `meta` sets `SKIP_STATS_INVALIDATION` (data that never changes once
-  fetched, such as a finished game's boxscore); features not yet on
-  Query keep their own `useRefreshOnStatsChange` listener until they move.
-  `schedule` is on Query; the other features move in ARCH-09 to ARCH-11.
+  fetched, such as a finished game's boxscore); `my-hockey`, not yet on
+  Query, subscribes through `subscribeToStatsChanges` until it moves.
+  `schedule` (ARCH-08) and `standings`, `stat-leaders`, `teams`,
+  `draft-lottery` (through standings), `player-compare` and `diagnostics`
+  (ARCH-09) are on Query; the other features move in ARCH-10 and ARCH-11.
+  A context left holding only data is removed: its hook reads the query.
 - **Loading, caching and refresh** of features not yet on Query live in the
   feature's `hooks/` (contexts and hooks), which own their load state. UI
   state (a chosen day, a filter) stays in hooks and contexts either way.

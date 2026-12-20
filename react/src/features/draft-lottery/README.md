@@ -11,4 +11,6 @@
 **Uses:** no other feature; `domain/standingsTeam` (`StandingsTeam` model, to
 build the board).
 
-**Data:** none of its own; reads the standings context.
+**Data:** none of its own; `app/DraftLotteryBoard` reads the lottery list from
+the standings query (`useStandingsData`), so the board and standings load,
+fail and recover together.

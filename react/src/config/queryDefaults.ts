@@ -1,7 +1,7 @@
 /**
  * Shared server-data settings: the defaults of the app's one QueryClient
  * (`app/queryClient.ts`) and the read retry budget every GET follows, whether
- * Query retries it or, until a feature moves to Query (ARCH-09 to ARCH-11),
+ * Query retries it or, until a feature moves to Query (ARCH-10 and ARCH-11),
  * `getWithRetry` in `lib/apiClient` does.
  */
 

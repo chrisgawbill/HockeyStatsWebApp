@@ -17,6 +17,7 @@ import {
 import { useSeason } from '@/hooks/SeasonContext';
 import { useLeague } from '@/hooks/LeagueContext';
 import { League } from '@/config/league';
+import { queryLoadState } from '@/lib/queryLoadState';
 
 interface ListOfGamesData {
   listOfGamesData: ScheduledGame[];
@@ -106,10 +107,9 @@ function ListOfGamesProvider({
   const selectedDateGames =
     selectedDay.scheduleScope === scheduleScope ? selectedDay.games : NO_GAMES;
   const { games, seasonQuery } = useSeasonGames(season, league);
-  const { isPending: loadingListOfGamesData, refetch } = seasonQuery;
-  // Only a load with nothing to show is an error; a failed background
-  // refresh keeps the games on screen.
-  const hasLoadError = seasonQuery.isLoadingError;
+  const { refetch } = seasonQuery;
+  const { isLoading: loadingListOfGamesData, hasLoadError } =
+    queryLoadState(seasonQuery);
   const listOfGamesData = hasLoadError ? NO_GAMES : games;
 
   /**

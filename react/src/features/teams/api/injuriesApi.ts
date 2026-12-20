@@ -1,5 +1,4 @@
-import { getWithRetry } from '@/lib/apiClient';
-import { READ_RETRY_POLICY } from '@/config/queryDefaults';
+import { get } from '@/lib/apiClient';
 
 /** One injured player (`GET /team/injuries/:triCode`, API-TEAMCARD-05). */
 export interface TeamInjury {
@@ -27,8 +26,5 @@ export interface TeamInjuries {
 
 /** An NHL team's injured players (`GET /team/injuries/:triCode`); 503 when no source answers. */
 export function fetchTeamInjuries(triCode: string): Promise<TeamInjuries> {
-  return getWithRetry<TeamInjuries>(
-    READ_RETRY_POLICY,
-    `/team/injuries/${encodeURIComponent(triCode)}`,
-  );
+  return get<TeamInjuries>(`/team/injuries/${encodeURIComponent(triCode)}`);
 }

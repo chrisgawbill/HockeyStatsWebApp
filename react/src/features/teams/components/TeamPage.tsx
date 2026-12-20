@@ -19,14 +19,14 @@ import {
   TEAM_SECTIONS,
 } from '@/features/teams/types/teamPageTypes';
 import { buildTeamOverview } from '@/features/teams/utils/teamPageHelper';
-import { useStandingsContext } from '@/features/standings/hooks/StandingsContext';
+import { useStandingsData } from '@/features/standings/hooks/StandingsContext';
 import { useSeason } from '@/hooks/SeasonContext';
 import { getCurrentSeasonId } from '@/domain/season';
 import { useLeague } from '@/hooks/LeagueContext';
 import { useTheme } from '@/hooks/ThemeContext';
 import { toDarkModeAccentColor } from '@/domain/teamColor';
 import styles from '@/features/teams/components/TeamPage.module.css';
-import { useListOfTeamsData } from '@/features/teams/hooks/ListOfTeamsContext';
+import { useListOfTeamsData } from '@/features/teams/hooks/useListOfTeams';
 import { useListOfGames } from '@/features/schedule/hooks/ScheduleContext';
 import { useStickyOffsets } from '@/features/teams/hooks/useStickyOffsets';
 import { useTeamPageData } from '@/features/teams/hooks/useTeamPageData';
@@ -99,7 +99,7 @@ export default function TeamPage({ renderFavoriteButton }: TeamPageProps) {
   } | null;
   const triCode: string = teamId?.toUpperCase() ?? '';
   const teamSourcePath = location.pathname;
-  const { easternStandingsData, westernStandingsData } = useStandingsContext();
+  const { easternStandingsData, westernStandingsData } = useStandingsData();
   const { season } = useSeason();
   const { league } = useLeague();
   const { listOfGamesData } = useListOfGames();

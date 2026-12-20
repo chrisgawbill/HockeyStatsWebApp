@@ -35,6 +35,9 @@ Server data (TanStack Query; rules in [architecture](architecture.md#data-flow))
 - hooks call `useQuery(scheduleQueries.season(...))` (or `useQueries`) and
   keep only UI state; no hand caches, timers, request ids or visibility
   listeners for server data;
+- hooks turn a query into the section's loading and error state with
+  `queryLoadState` (`lib/queryLoadState.ts`), never by reading `isPending`
+  or `isError` on their own;
 - components never build keys; they get data and `refetch` from hooks;
 - retries, stale time and refetch on focus and reconnect come from the
   defaults in `config/queryDefaults.ts`; a query overrides one only for a
