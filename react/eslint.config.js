@@ -41,7 +41,7 @@ const NAMED_EXCEPTIONS = {
   matchup: [
     // The head-to-head games and both teams' DNA.
     'schedule/hooks/ScheduleContext.tsx',
-    'teams/hooks/ListOfTeamsContext.tsx',
+    'teams/hooks/useListOfTeams.ts',
   ],
   'my-hockey': [
     // Home shows the fan's favorites, their reports and each league's

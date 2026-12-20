@@ -1,5 +1,4 @@
-import { getWithRetry } from '@/lib/apiClient';
-import { READ_RETRY_POLICY } from '@/config/queryDefaults';
+import { get } from '@/lib/apiClient';
 import type {
   GoalieSeason,
   SkaterSeason,
@@ -42,13 +41,9 @@ function getLatestTeam(teamTriCodes: string[] | undefined): string | null {
 export async function fetchSkaterSeasons(
   season: string,
 ): Promise<SkaterSeason[]> {
-  const skaters = await getWithRetry<SkaterSummaryDto[]>(
-    READ_RETRY_POLICY,
-    '/player/skater/summary',
-    {
-      season,
-    },
-  );
+  const skaters = await get<SkaterSummaryDto[]>('/player/skater/summary', {
+    season,
+  });
   return skaters.map((skater) => ({
     group: 'skater',
     playerId: skater.playerId,
@@ -70,13 +65,9 @@ export async function fetchSkaterSeasons(
 export async function fetchGoalieSeasons(
   season: string,
 ): Promise<GoalieSeason[]> {
-  const goalies = await getWithRetry<GoalieSummaryDto[]>(
-    READ_RETRY_POLICY,
-    '/player/goalie/summary',
-    {
-      season,
-    },
-  );
+  const goalies = await get<GoalieSummaryDto[]>('/player/goalie/summary', {
+    season,
+  });
   return goalies.map((goalie) => ({
     group: 'goalie',
     playerId: goalie.goalieId,

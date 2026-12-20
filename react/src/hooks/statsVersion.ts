@@ -1,5 +1,3 @@
-import { useEffect, useRef } from 'react';
-
 import { getWithRetry } from '@/lib/apiClient';
 import { READ_RETRY_POLICY } from '@/config/queryDefaults';
 
@@ -67,19 +65,4 @@ export function subscribeToStatsChanges(listener: () => void): () => void {
     window.clearInterval(pollTimer);
     document.removeEventListener('visibilitychange', checkOnReturn);
   };
-}
-
-/**
- * Calls `refresh` whenever the API's stored stats change (see
- * subscribeToStatsChanges). `refresh` should update quietly, keeping what is
- * shown when it fails.
- */
-export function useRefreshOnStatsChange(refresh: () => void, enabled = true) {
-  const refreshRef = useRef(refresh);
-  refreshRef.current = refresh;
-
-  useEffect(() => {
-    if (!enabled) return;
-    return subscribeToStatsChanges(() => refreshRef.current());
-  }, [enabled]);
 }

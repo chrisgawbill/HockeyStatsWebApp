@@ -2,7 +2,7 @@
 
 Delivery rules: [development workflow](../agent-development.md).
 
-**Status:** IDEA (Product Owner picked option A, 2026-12-19; not started)
+**Status:** ACTIVE (started 2026-12-20; built, awaiting Spotter and Product Owner merge)
 
 **Origin:** Front end architecture review, Product Owner picks of 2026-12-19,
 gap 3 (continued).
@@ -33,6 +33,19 @@ and diagnostics read through queries, so their contexts hold UI state only.
 **Decisions:**
 
 - 2026-12-19, Product Owner: option A, TanStack Query for all server data.
+- 2026-12-20, Product Owner: the team page reads (season data, line
+  combinations, the player stats dialog, injuries), named by no ticket, move
+  here too.
+- 2026-12-20, Product Owner: contexts left holding only data are removed.
+  The team list and stat leaders providers go; `teams/hooks/ListOfTeamsContext.tsx`
+  becomes `teams/hooks/useListOfTeams.ts` (the matchup named exception now
+  names that file; same exception). `StandingsContext.tsx` keeps only the
+  league home's other-league cards pin (`StandingsLeagueScope`).
+- 2026-12-20, Product Owner: a shared `lib/queryLoadState.ts` decides every
+  migrated section's loading and error state, the schedule included: a failed
+  load shows loading again while Try again (or a return to the tab) retries.
+- 2026-12-20, Product Owner: accepted the differences that come with Query
+  (below), and diagnostics as a snapshot fetched on unlock and Refresh only.
 
 **Scope:**
 
@@ -66,6 +79,37 @@ task; the PR still lands as one commit):
 
 **Verify:** repo checks; standings, leaders, compare, leagues-page and draft `qa/` specs unchanged and passing.
 
-**Evidence:** none yet.
+**Working decisions (PM, 2026-12-20):**
+
+- Seasons have no endpoint: `SeasonContext` is URL state only, so step 1 is
+  the team list alone, and `SeasonContext` stays as it is.
+- Standings are split into their lists inside the fetch, not a `select`, so
+  each list keeps its identity until the standings change (the draft lottery
+  restarts when its list changes).
+- `useRefreshOnStatsChange` lost its last caller and is removed;
+  `my-hockey` keeps `subscribeToStatsChanges` until ARCH-10.
+- Differences that come with Query: standings, stat leaders, the team list,
+  the team page, injuries and the compare player pool refresh on focus and
+  reconnect once a minute old and when the stats version changes (standings
+  and injuries did not refresh on stats changes before); a failed background
+  refresh keeps what is shown; Try again on stat leaders keeps shown
+  categories instead of clearing them; the removed root providers no longer
+  fetch standings, stat leaders and the team list on every page, so each is
+  fetched where it is shown (and cached for the next page).
+- Not changed: `useDiagnostics` tells a wrong passphrase by
+  `error.response.status`, which `ApiError` (which carries `status`) never
+  sets, so a 401 shows the generic fetch error rather than the passphrase
+  error. Kept as is (behavior does not change); a follow-up can fix it.
+
+**Evidence** (2026-12-20):
+
+- `pnpm tsc` PASS; `pnpm test` PASS (115 files, 656 tests, including new
+  tests for `queryLoadState`, standings slicing, and the standings, stat
+  leaders, teams and diagnostics query options); `pnpm format:check` PASS;
+  `pnpm build` PASS; `pnpm lint` PASS (no new exceptions or disables).
+- `qa/leagues-page.spec.mjs`: NOT RUN (Spotter, on the pushed branch). The
+  standings, leaders, compare and draft specs named under Verify do not
+  exist; the Leagues page, `home-loading`, `team-page-sections` and
+  `team-page-injuries` specs cover the same pages.
 
 **Release follow-ups:** none yet.

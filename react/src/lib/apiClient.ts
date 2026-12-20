@@ -203,7 +203,7 @@ export function get<T>(
 /**
  * GET that retries transient failures as `retryPolicy` allows (pass
  * `READ_RETRY_POLICY` from `config/queryDefaults.ts`). For reads not yet on
- * Query; each feature drops it when it moves (ARCH-09 to ARCH-11), so no read
+ * Query; each feature drops it when it moves (ARCH-10 and ARCH-11), so no read
  * is retried twice.
  */
 export function getWithRetry<T>(

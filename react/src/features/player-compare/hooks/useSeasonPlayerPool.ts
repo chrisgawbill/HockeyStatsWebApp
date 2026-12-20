@@ -1,76 +1,29 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import {
-  fetchGoalieSeasons,
-  fetchSkaterSeasons,
-} from '@/features/player-compare/api/playerCompareApi';
-import type {
-  ComparePlayer,
-  SeasonPlayerPool,
-} from '@/features/player-compare/types/playerCompare';
-import { useRefreshOnStatsChange } from '@/hooks/statsVersion';
+import { useQuery } from '@tanstack/react-query';
+import { playerCompareQueries } from '@/features/player-compare/api/playerCompareQueries';
+import type { SeasonPlayerPool } from '@/features/player-compare/types/playerCompare';
+import { queryLoadState } from '@/lib/queryLoadState';
 
 export type SeasonPlayerPoolLoad =
   | { status: 'loading' }
   | { status: 'failed' }
   | { status: 'loaded'; pool: SeasonPlayerPool };
 
-/** Fetches every skater's and goalie's season totals, indexed by player id. */
-async function fetchSeasonPlayerPool(
-  season: string,
-): Promise<SeasonPlayerPool> {
-  const [skaters, goalies] = await Promise.all([
-    fetchSkaterSeasons(season),
-    fetchGoalieSeasons(season),
-  ]);
-  const byId = new Map<number, ComparePlayer>();
-  for (const player of [...skaters, ...goalies]) {
-    byId.set(player.playerId, player);
-  }
-  return { skaters, goalies, byId };
-}
-
 /**
- * Loads every skater's and goalie's season totals (two league-wide summary
- * calls) for searching and comparing. `retry` loads again after a failure.
- * When the API's stored stats change the totals refresh in the background,
- * keeping the shown pool when a refresh fails.
+ * Reads every skater's and goalie's season totals for searching and
+ * comparing. Query owns the caching, retries and refresh (see
+ * `api/playerCompareQueries.ts`), keeping the shown pool when a background
+ * refresh fails; `retry` loads again after a failure.
  */
 export function useSeasonPlayerPool(season: string): {
   load: SeasonPlayerPoolLoad;
   retry: () => void;
 } {
-  const [load, setLoad] = useState<SeasonPlayerPoolLoad>({
-    status: 'loading',
-  });
-  const [attempt, setAttempt] = useState(0);
-  const seasonRef = useRef(season);
-  seasonRef.current = season;
-
-  useEffect(() => {
-    let isCurrent = true;
-    setLoad({ status: 'loading' });
-    fetchSeasonPlayerPool(season)
-      .then((pool) => {
-        if (isCurrent) setLoad({ status: 'loaded', pool });
-      })
-      .catch(() => {
-        if (isCurrent) setLoad({ status: 'failed' });
-      });
-    return () => {
-      isCurrent = false;
-    };
-  }, [season, attempt]);
-
-  useRefreshOnStatsChange(() => {
-    const refreshedSeason = season;
-    fetchSeasonPlayerPool(refreshedSeason)
-      .then((pool) => {
-        if (seasonRef.current === refreshedSeason)
-          setLoad({ status: 'loaded', pool });
-      })
-      .catch(() => {});
-  });
-
-  const retry = useCallback(() => setAttempt((count) => count + 1), []);
-  return { load, retry };
+  const poolQuery = useQuery(playerCompareQueries.seasonPool(season));
+  const { hasLoadError } = queryLoadState(poolQuery);
+  const retry = () => {
+    poolQuery.refetch();
+  };
+  if (hasLoadError) return { load: { status: 'failed' }, retry };
+  if (!poolQuery.data) return { load: { status: 'loading' }, retry };
+  return { load: { status: 'loaded', pool: poolQuery.data }, retry };
 }

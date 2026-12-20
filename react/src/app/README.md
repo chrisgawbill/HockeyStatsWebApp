@@ -4,7 +4,8 @@
 through `AppQueryProvider`, auth, favorite teams,
 After Action Reports through `ReportsProvider`, favorite players, install
 prompt capture), `App.tsx` (HashRouter, league
-and season providers, data providers, routes), `RedirectGate` (old paths),
+and season providers, the schedule provider, routes; standings, stat
+leaders and the team list read their queries where they are shown), `RedirectGate` (old paths),
 `GamePreviewRedirect`, `ReportsProvider` (hands the reports provider the
 favorite teams' `teamListRevision`), `AppHeaderSlots`, `AppPlayerSlots` (the
 favorite star and stats dialog for `components/PlayerSlots`), `MyHockeyRoute`

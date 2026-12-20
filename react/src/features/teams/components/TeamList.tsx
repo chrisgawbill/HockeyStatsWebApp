@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import styles from '@/features/teams/components/TeamList.module.css';
 import PageHeader from '@/components/PageHeader';
 import TeamListCard from '@/features/teams/components/TeamListCard';
-import { useListOfTeamsData } from '@/features/teams/hooks/ListOfTeamsContext';
+import { useListOfTeamsData } from '@/features/teams/hooks/useListOfTeams';
 import { useStandingsData } from '@/features/standings/hooks/StandingsContext';
 import {
   TeamFilter,
