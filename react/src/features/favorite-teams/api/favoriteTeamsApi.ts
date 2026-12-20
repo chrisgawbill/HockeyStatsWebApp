@@ -1,5 +1,4 @@
-import { del, getWithRetry, patch, put } from '@/lib/apiClient';
-import { READ_RETRY_POLICY } from '@/config/queryDefaults';
+import { del, get, patch, put } from '@/lib/apiClient';
 import { authHeader } from '@/lib/auth/authApi';
 import {
   readCategoryLabel,
@@ -52,8 +51,7 @@ function readFavoriteTeams(response: FavoritesResponseDto): FavoriteTeam[] {
 export async function fetchFavorites(
   token: string,
 ): Promise<FavoriteTeamsSnapshot> {
-  const response = await getWithRetry<FavoritesResponseDto>(
-    READ_RETRY_POLICY,
+  const response = await get<FavoritesResponseDto>(
     '/api/favorites',
     undefined,
     authHeader(token),

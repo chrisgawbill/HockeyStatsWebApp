@@ -1,15 +1,14 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import PageHeader from '@/components/PageHeader';
 import PageIntro from '@/components/PageIntro';
 import EmptyState from '@/components/EmptyState';
 import ErrorState from '@/components/ErrorState';
 import LoadingState from '@/components/LoadingState';
-import { ApiError } from '@/lib/apiClient';
 import { useAuth } from '@/lib/auth/AuthContext';
 import { getGamePagePath } from '@/domain/gamePath';
-import { fetchWeeklyReport } from '@/features/favorite-players/api/favoritePlayersApi';
 import { useFavoritePlayers } from '@/features/favorite-players/hooks/FavoritePlayersContext';
+import { useWeeklyReport } from '@/features/favorite-players/hooks/useWeeklyReport';
 import PlayerHeadshot from '@/components/PlayerHeadshot';
 import WeeklyReportTeamCard from '@/features/favorite-players/components/WeeklyReportTeamCard';
 import type {
@@ -18,7 +17,6 @@ import type {
 } from '@/domain/favoritePlayer';
 import {
   didNotPlayText,
-  isWeekStart,
   MAX_FAVORITE_PLAYERS,
   playerStatItems,
   reportEntryLeague,
@@ -163,12 +161,6 @@ function FavoritePlayersList() {
   );
 }
 
-type LoadState =
-  | { status: 'loading' }
-  | { status: 'ready'; report: WeeklyPlayerReport }
-  | { status: 'missing' }
-  | { status: 'error' };
-
 /**
  * One week's frozen Weekly Player Report (`/weekly-report/:weekStart`), or the
  * newest one (`/weekly-report`). Opening it marks it read. The favorite
@@ -178,41 +170,9 @@ type LoadState =
 export default function WeeklyReportPage() {
   const { weekStart } = useParams();
   const { token } = useAuth();
-  const { available, reports, markReportRead } = useFavoritePlayers();
-  const [state, setState] = useState<LoadState>({ status: 'loading' });
-  const [attempt, setAttempt] = useState(0);
+  const { available, reports } = useFavoritePlayers();
   const target = weekStart ?? reports[0]?.weekStart ?? null;
-
-  useEffect(() => {
-    if (!token) return;
-    if (!target) {
-      setState({ status: 'missing' });
-      return;
-    }
-    if (!isWeekStart(target)) {
-      setState({ status: 'missing' });
-      return;
-    }
-    let cancelled = false;
-    setState({ status: 'loading' });
-    fetchWeeklyReport(token, target)
-      .then((report) => {
-        if (cancelled) return;
-        setState({ status: 'ready', report });
-        if (!report.read) markReportRead(target);
-      })
-      .catch((error) => {
-        if (cancelled) return;
-        setState(
-          error instanceof ApiError && error.status === 404
-            ? { status: 'missing' }
-            : { status: 'error' },
-        );
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [token, target, attempt, markReportRead]);
+  const { load: state, retry } = useWeeklyReport(target);
 
   const report = state.status === 'ready' ? state.report : null;
   const others = reports.filter((r) => r.weekStart !== report?.weekStart);
@@ -239,7 +199,7 @@ export default function WeeklyReportPage() {
       <ErrorState
         title="Couldn't load this report"
         message="The report service may be waking up."
-        onRetry={() => setAttempt((n) => n + 1)}
+        onRetry={retry}
       />
     );
   } else if (state.status === 'missing' || !report) {

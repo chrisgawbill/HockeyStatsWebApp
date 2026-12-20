@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   deleteSubscription,
-  fetchAccountPush,
-  fetchPushConfig,
   saveSubscription,
   setAccountPush,
-  type PushConfig,
 } from '@/features/after-action-reports/api/pushApi';
+import {
+  afterActionReportsKeys,
+  afterActionReportsQueries,
+} from '@/features/after-action-reports/api/afterActionReportsQueries';
 import {
   derivePushStatus,
   getDeviceSubscription,
@@ -51,53 +53,77 @@ async function syncDeviceSubscription(
   }
 }
 
+/** The message shown when turning notifications on or off failed. */
+function describeSwitchFailure(turningOn: boolean): string {
+  return turningOn
+    ? "Couldn't turn on phone notifications. Try again."
+    : "Couldn't turn off phone notifications. Try again.";
+}
+
+/** Removes this device's subscription from the account that just signed out. */
+async function removeDeviceSubscription(endedToken: string): Promise<void> {
+  const subscription = await getDeviceSubscription();
+  if (!subscription) return;
+  try {
+    await deleteSubscription(endedToken, subscription.endpoint);
+  } catch (error) {
+    console.error('Failed to remove push subscription:', error);
+  }
+  await subscription.unsubscribe();
+}
+
 /**
  * Phone push for the signed-in user. Settings belong to the account: the
- * on/off control is the account-wide switch. A device whose browser already
- * allows notifications is subscribed (or re-synced) automatically on sign-in
- * and on every load, without a prompt; permission is only ever asked from
- * `enable`. When the session ends, this device's subscription is removed
- * (best effort).
+ * on/off control is the account-wide switch, read through
+ * `afterActionReportsQueries.accountPush` and saved by one mutation that shows
+ * a busy state (no optimistic flip: turning on asks for permission first).
+ * A device whose browser already allows notifications is subscribed (or
+ * re-synced) automatically on sign-in and on every load, without a prompt;
+ * permission is only ever asked from `enable`. When the session ends, this
+ * device's subscription is removed (best effort).
  */
 export function usePushNotifications(
   token: string | null,
 ): PushNotificationsState {
-  const [config, setConfig] = useState<PushConfig | null>(null);
+  const client = useQueryClient();
   const [subscribed, setSubscribed] = useState(false);
-  const [accountEnabled, setAccountEnabled] = useState<boolean | null>(null);
   const [permission, setPermission] = useState(readPermission);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const previousTokenRef = useRef<string | null>(null);
+  // Writes run only while signed in, so the empty session is never sent.
+  const sessionToken = token ?? '';
+  const accountKey = afterActionReportsKeys.accountPush(sessionToken);
 
   // Config is only requested for signed-in users so visitors never wake the API.
-  useEffect(() => {
-    if (!token || config) return;
-    let cancelled = false;
-    fetchPushConfig()
-      .then((next) => {
-        if (!cancelled) setConfig(next);
-      })
-      .catch((error) => console.error('Failed to load push config:', error));
-    return () => {
-      cancelled = true;
-    };
-  }, [token, config]);
+  const { data: config } = useQuery({
+    ...afterActionReportsQueries.pushConfig(),
+    enabled: token !== null,
+  });
+  const { data: accountEnabled } = useQuery({
+    ...afterActionReportsQueries.accountPush(sessionToken),
+    enabled: token !== null && config?.enabled === true,
+  });
 
-  useEffect(() => {
-    if (!token || !config?.enabled) return;
-    let cancelled = false;
-    fetchAccountPush(token)
-      .then((enabled) => {
-        if (!cancelled) setAccountEnabled(enabled);
-      })
-      .catch((error) =>
-        console.error('Failed to load notification setting:', error),
-      );
-    return () => {
-      cancelled = true;
-    };
-  }, [token, config]);
+  const switchMutation = useMutation({
+    mutationFn: async (turnOn: boolean): Promise<boolean | null> => {
+      if (!turnOn) return setAccountPush(sessionToken, false);
+      const result = await Notification.requestPermission();
+      setPermission(result);
+      if (result !== 'granted' || !config?.publicKey) return null;
+      await syncDeviceSubscription(sessionToken, config.publicKey);
+      setSubscribed(true);
+      return setAccountPush(sessionToken, true);
+    },
+    onSuccess: (enabled) => {
+      if (enabled !== null) client.setQueryData(accountKey, enabled);
+    },
+    onError: (failure, turnOn) =>
+      console.error(
+        `Failed to turn ${turnOn ? 'on' : 'off'} phone notifications:`,
+        failure,
+      ),
+    onSettled: () => client.invalidateQueries({ queryKey: accountKey }),
+  });
+  const { mutateAsync: saveSwitch, reset: resetSwitch } = switchMutation;
 
   // Automatic subscription: a device that already allows notifications is
   // (re)registered to this account; one that does not keeps its state.
@@ -125,56 +151,23 @@ export function usePushNotifications(
     previousTokenRef.current = token;
     if (token || !previous) return;
     setSubscribed(false);
-    setAccountEnabled(null);
-    setError(null);
-    (async () => {
-      const sub = await getDeviceSubscription();
-      if (!sub) return;
-      try {
-        await deleteSubscription(previous, sub.endpoint);
-      } catch (error) {
-        console.error('Failed to remove push subscription:', error);
-      }
-      await sub.unsubscribe();
-    })().catch((error) =>
+    resetSwitch();
+    removeDeviceSubscription(previous).catch((error) =>
       console.error('Push sign-out cleanup failed:', error),
     );
-  }, [token]);
+  }, [token, resetSwitch]);
 
   const enable = useCallback(async () => {
     if (!token || !config?.publicKey) return;
-    setBusy(true);
-    setError(null);
-    try {
-      const result = await Notification.requestPermission();
-      setPermission(result);
-      if (result !== 'granted') return;
-      await syncDeviceSubscription(token, config.publicKey);
-      setSubscribed(true);
-      setAccountEnabled(await setAccountPush(token, true));
-    } catch (failure) {
-      console.error('Failed to turn on phone notifications:', failure);
-      setError("Couldn't turn on phone notifications. Try again.");
-    } finally {
-      setBusy(false);
-    }
-  }, [token, config]);
+    await saveSwitch(true).catch(() => undefined);
+  }, [token, config, saveSwitch]);
 
   // Off is account-wide: devices stay subscribed (so turning it back on needs
   // no prompt) but nothing is sent to any of them.
   const disable = useCallback(async () => {
     if (!token) return;
-    setBusy(true);
-    setError(null);
-    try {
-      setAccountEnabled(await setAccountPush(token, false));
-    } catch (failure) {
-      console.error('Failed to turn off phone notifications:', failure);
-      setError("Couldn't turn off phone notifications. Try again.");
-    } finally {
-      setBusy(false);
-    }
-  }, [token]);
+    await saveSwitch(false).catch(() => undefined);
+  }, [token, saveSwitch]);
 
   const status = derivePushStatus({
     serverEnabled: token !== null && config?.enabled === true,
@@ -183,8 +176,16 @@ export function usePushNotifications(
     standalone: isStandaloneDisplay(),
     permission,
     subscribed,
-    accountEnabled: accountEnabled === true,
+    accountEnabled: token !== null && accountEnabled === true,
   });
 
-  return { status, busy, error, enable, disable };
+  return {
+    status,
+    busy: switchMutation.isPending,
+    error: switchMutation.isError
+      ? describeSwitchFailure(switchMutation.variables)
+      : null,
+    enable,
+    disable,
+  };
 }

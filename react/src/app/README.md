@@ -50,6 +50,14 @@ query except those whose `meta` sets `SKIP_STATS_INVALIDATION`, and lazy-loads R
 (production builds ship none). `index.tsx` also passes `READ_RETRY_POLICY` to
 `AuthProvider` (`sessionRetryPolicy`), since `lib/` reads no config.
 
+### Signed-in data in the cache (ARCH-11)
+
+`UserDataScope` (inside `AuthProvider`, around the favorites and reports
+providers) watches the session token. When the user signs out or another
+account signs in, it removes every query whose `meta` sets `USER_DATA` and
+whose key does not hold the current token (`removeOtherSessionsUserData`),
+so no favorites, reports or push settings stay in the cache.
+
 ### Site-wide account
 
 Sign-in is optional and shared by every page. `lib/auth/AuthContext.tsx` (`AuthProvider`/`useAuth`, mounted in `app/index.tsx`) owns the app session token; `lib/auth/authApi.ts` exchanges Google Identity Services credentials for it. Discord sign-in (API-AUTH-02) is OAuth code plus PKCE in `lib/auth/discordAuth.ts`: `useAuth().signInWithDiscord()` keeps the state and verifier in sessionStorage (every access guarded) and leaves for Discord; on return to the app root `AuthProvider` removes `code`/`state` from the URL, checks the state, and posts `/api/auth/discord`; a cancel, deny or mismatched state leaves the user signed out. The global header (`components/AccountCorner.tsx`) shows `SignInIconButton` when signed out (SIGNIN-01: the bell's glass circle with a person figure, opening `SignInDialog` with Google and Discord; `lib/auth/signInProviders.ts` hides a provider whose `VITE_*_CLIENT_ID` was not set at build time) and its `notifications` slot (the After Action Report bell) plus avatar menu when signed in. The home Up next strip's signed-out prompt uses `components/SignInButton.tsx` (a "Sign in" text button opening the same `SignInDialog`); Rink Quest's pre-game screen opens `SignInDialog` from a pixel-style `GameButton` "Sign in". `GoogleSignInButton` is used only inside the dialog. Features react to `useAuth().token` for their own sync; nothing else stores credentials. `useAuth().isRestoring` is true while a saved token is being checked on load, so signed-out prompts (the home Up next strip's sign-in line) do not flash for returning users. Service worker access goes through `lib/serviceWorker.ts` `getServiceWorkerContainer()`: Firefox private windows keep `navigator.serviceWorker` but set it to undefined, and the root favorites providers crashed the whole app on it.

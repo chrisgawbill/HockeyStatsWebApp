@@ -28,12 +28,16 @@ route but the list takes the league query. No local storage.
 
 ### Loading and writes (ARCH-04)
 
-`hooks/FavoriteTeamsContext.tsx` loads `/api/favorites` once per session
-(sign-in or restore), the only place that list is fetched, and clears it on
-sign-out; `hasLoadedFavorites` turns true once that request answers or
-fails. Every write shows its result at once and restores the previous
-favorites when the save fails (`utils/favoriteTeamUpdates.ts`
-`saveFavoritesWithRollback`). Each saved follow or unfollow raises
+`hooks/FavoriteTeamsContext.tsx` reads `/api/favorites` through
+`api/favoriteTeamsQueries.ts` (`favoriteTeamsQueries.snapshot(token)`, keyed
+on the session, ARCH-11), the only place that list is fetched; it refreshes
+on focus and reconnect once a minute old (picking up another device's
+changes) but not on a stats change, and sign-out removes it from the cache.
+`hasLoadedFavorites` turns true once that request answers or fails. Every
+write (follow, tier and label, primary, push mute, trim notice) is a
+`useOptimisticMutation` (`lib/optimisticMutation.ts`): it shows its result at
+once, restores the previous favorites and rejects with the existing error
+when the save fails, and refetches the list either way. Each saved follow or unfollow raises
 `teamListRevision`; `app/ReportsProvider` hands it to the After Action Report
 inbox, which refreshes then, because reports follow the followed teams.
 

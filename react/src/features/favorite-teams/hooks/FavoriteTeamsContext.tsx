@@ -3,12 +3,14 @@ import {
   ReactNode,
   useCallback,
   useContext,
-  useEffect,
   useMemo,
   useState,
 } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { ApiError } from '@/lib/apiClient';
 import { useAuth } from '@/lib/auth/AuthContext';
+import { queryLoadState } from '@/lib/queryLoadState';
+import { useOptimisticMutation } from '@/lib/optimisticMutation';
 import {
   DEFAULT_FAN_TIER,
   type FavoriteCategory,
@@ -18,20 +20,23 @@ import {
   addFavorite,
   clearPrimaryTeam,
   dismissTrimNotice as dismissTrimNoticeRequest,
-  fetchFavorites,
   removeFavorite,
   setFavoritePushMuted,
   setPrimaryTeam,
   updateFavoriteTeamCategory,
 } from '@/features/favorite-teams/api/favoriteTeamsApi';
 import {
+  favoriteTeamsKeys,
+  favoriteTeamsQueries,
+} from '@/features/favorite-teams/api/favoriteTeamsQueries';
+import {
   FavoriteTeamLimitError,
   type FavoriteTeam,
+  type FavoriteTeamsSnapshot,
   type TrimNotice,
 } from '@/domain/favoriteTeam';
 import { readFavoriteTeamLimit } from '@/features/favorite-teams/utils/favoriteTeamLimit';
 import {
-  saveFavoritesWithRollback,
   supportsPrimaryTeam,
   withPrimaryTeam,
 } from '@/features/favorite-teams/utils/favoriteTeamUpdates';
@@ -83,11 +88,20 @@ export interface FavoriteTeamsState {
 
 const FavoriteTeamsContext = createContext<FavoriteTeamsState | null>(null);
 
-function isTeam(favorite: FavoriteTeam, triCode: string, league: League) {
+const NO_FAVORITES: FavoriteTeam[] = [];
+const NO_TRIM_NOTICES: TrimNotice[] = [];
+
+/** One team's place in the list: a league and a tri-code. */
+interface TeamRef {
+  triCode: string;
+  league: League;
+}
+
+function isTeam(favorite: FavoriteTeam, { triCode, league }: TeamRef) {
   return favorite.league === league && favorite.triCode === triCode;
 }
 
-function newFavorite(triCode: string, league: League): FavoriteTeam {
+function newFavorite({ triCode, league }: TeamRef): FavoriteTeam {
   return {
     league,
     triCode,
@@ -98,157 +112,233 @@ function newFavorite(triCode: string, league: League): FavoriteTeam {
   };
 }
 
+/** The snapshot with its favorites replaced. */
+function withFavorites(
+  snapshot: FavoriteTeamsSnapshot,
+  favorites: FavoriteTeam[],
+): FavoriteTeamsSnapshot {
+  return { ...snapshot, favorites };
+}
+
+/** The snapshot with one team's fields changed. */
+function withTeamFields(
+  snapshot: FavoriteTeamsSnapshot,
+  team: TeamRef,
+  fields: Partial<FavoriteTeam>,
+): FavoriteTeamsSnapshot {
+  return withFavorites(
+    snapshot,
+    snapshot.favorites.map((favorite) =>
+      isTeam(favorite, team) ? { ...favorite, ...fields } : favorite,
+    ),
+  );
+}
+
+/** The snapshot after following the team, or unfollowing it if followed. */
+function withTeamToggled(
+  snapshot: FavoriteTeamsSnapshot,
+  team: TeamRef,
+): FavoriteTeamsSnapshot {
+  const isFollowed = snapshot.favorites.some((f) => isTeam(f, team));
+  return withFavorites(
+    snapshot,
+    isFollowed
+      ? snapshot.favorites.filter((f) => !isTeam(f, team))
+      : [...snapshot.favorites, newFavorite(team)],
+  );
+}
+
+/** Saves a follow or unfollow; a refusal past the limit names the limit. */
+async function saveTeamToggled(
+  token: string,
+  team: TeamRef,
+  isFollowed: boolean,
+): Promise<FavoriteTeam[]> {
+  try {
+    return isFollowed
+      ? await removeFavorite(token, team.triCode, team.league)
+      : await addFavorite(token, team.triCode, team.league);
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 409) {
+      throw new FavoriteTeamLimitError(
+        readFavoriteTeamLimit(error.body, team.league),
+      );
+    }
+    throw error;
+  }
+}
+
 /**
- * The signed-in fan's favorite teams and trim notices, loaded once per
- * session (sign-in or restore). Every write shows its result at once and
- * restores the previous favorites when the save fails.
+ * Dismisses a trim notice and returns those left, or null when another device
+ * already dismissed it (a 404), so the notice stays hidden.
+ */
+async function saveTrimNoticeDismissed(
+  token: string,
+  league: League,
+): Promise<TrimNotice[] | null> {
+  try {
+    return await dismissTrimNoticeRequest(token, league);
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) return null;
+    throw error;
+  }
+}
+
+/** Shows a saved favorites list in the snapshot. */
+function showSavedFavorites(
+  snapshot: FavoriteTeamsSnapshot,
+  favorites: FavoriteTeam[],
+): FavoriteTeamsSnapshot {
+  return withFavorites(snapshot, favorites);
+}
+
+/**
+ * The signed-in fan's favorite teams and trim notices, read through
+ * `favoriteTeamsQueries.snapshot`. Every write is an optimistic mutation
+ * (`useOptimisticMutation`): it shows its result at once and restores the
+ * previous favorites when the save fails. The provider keeps only the team
+ * list revision.
  */
 export function FavoriteTeamsProvider({ children }: { children: ReactNode }) {
   const { token } = useAuth();
-  const [favorites, setFavorites] = useState<FavoriteTeam[]>([]);
-  const [trimNotices, setTrimNotices] = useState<TrimNotice[]>([]);
-  const [favoritesLoadedFor, setFavoritesLoadedFor] = useState<string | null>(
-    null,
-  );
   const [teamListRevision, setTeamListRevision] = useState(0);
+  // Writes run only while signed in, so the empty session is never sent.
+  const sessionToken = token ?? '';
+  const snapshotQuery = useQuery({
+    ...favoriteTeamsQueries.snapshot(sessionToken),
+    enabled: token !== null,
+  });
+  const queryKey = favoriteTeamsKeys.snapshot(sessionToken);
+  const snapshot = token ? snapshotQuery.data : undefined;
+  const favorites = snapshot?.favorites ?? NO_FAVORITES;
+  const trimNotices = snapshot?.trimNotices ?? NO_TRIM_NOTICES;
+  const hasLoadedFavorites =
+    token !== null && !queryLoadState(snapshotQuery).isLoading;
 
-  useEffect(() => {
-    if (!token) {
-      setFavorites([]);
-      setTrimNotices([]);
-      return;
-    }
+  const toggleMutation = useOptimisticMutation({
+    queryKey,
+    save: ({ team, isFollowed }: { team: TeamRef; isFollowed: boolean }) =>
+      saveTeamToggled(sessionToken, team, isFollowed),
+    showOptimistic: (snapshot: FavoriteTeamsSnapshot, { team }) =>
+      withTeamToggled(snapshot, team),
+    showSaved: showSavedFavorites,
+    failureDescription: 'update favorite team',
+  });
+  const pushMuteMutation = useOptimisticMutation({
+    queryKey,
+    save: ({ team, muted }: { team: TeamRef; muted: boolean }) =>
+      setFavoritePushMuted(sessionToken, team.triCode, team.league, muted),
+    showOptimistic: (snapshot: FavoriteTeamsSnapshot, { team, muted }) =>
+      withTeamFields(snapshot, team, { pushMuted: muted }),
+    showSaved: showSavedFavorites,
+    failureDescription: 'update push mute',
+  });
+  const categoryMutation = useOptimisticMutation({
+    queryKey,
+    save: ({ team, category }: { team: TeamRef; category: FavoriteCategory }) =>
+      updateFavoriteTeamCategory(
+        sessionToken,
+        team.triCode,
+        team.league,
+        category,
+      ),
+    showOptimistic: (snapshot: FavoriteTeamsSnapshot, { team, category }) =>
+      withTeamFields(snapshot, team, category),
+    showSaved: showSavedFavorites,
+    failureDescription: 'update favorite team category',
+  });
+  const primaryMutation = useOptimisticMutation({
+    queryKey,
+    save: ({ team, isPrimary }: { team: TeamRef; isPrimary: boolean }) =>
+      isPrimary
+        ? setPrimaryTeam(sessionToken, team.triCode, team.league)
+        : clearPrimaryTeam(sessionToken, team.triCode, team.league),
+    showOptimistic: (snapshot: FavoriteTeamsSnapshot, { team, isPrimary }) =>
+      withFavorites(
+        snapshot,
+        withPrimaryTeam(
+          snapshot.favorites,
+          team.league,
+          team.triCode,
+          isPrimary,
+        ),
+      ),
+    showSaved: showSavedFavorites,
+    failureDescription: 'update primary team',
+  });
+  const trimNoticeMutation = useOptimisticMutation({
+    queryKey,
+    save: (league: League) => saveTrimNoticeDismissed(sessionToken, league),
+    showOptimistic: (snapshot: FavoriteTeamsSnapshot, league) => ({
+      ...snapshot,
+      trimNotices: snapshot.trimNotices.filter(
+        (notice) => notice.league !== league,
+      ),
+    }),
+    showSaved: (snapshot, remaining) =>
+      remaining === null ? snapshot : { ...snapshot, trimNotices: remaining },
+    failureDescription: 'dismiss trim notice',
+  });
 
-    let cancelled = false;
-    fetchFavorites(token)
-      .then((next) => {
-        if (cancelled) return;
-        setFavorites(next.favorites);
-        setTrimNotices(next.trimNotices);
-      })
-      .catch((error) => console.error('Failed to load favorites:', error))
-      .finally(() => {
-        if (!cancelled) setFavoritesLoadedFor(token);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [token]);
+  const { mutateAsync: saveToggle } = toggleMutation;
+  const { mutateAsync: savePushMute } = pushMuteMutation;
+  const { mutateAsync: saveCategory } = categoryMutation;
+  const { mutateAsync: savePrimary } = primaryMutation;
+  const { mutateAsync: saveTrimNotice } = trimNoticeMutation;
 
   const isFavorite = useCallback(
     (triCode: string, league: League) =>
-      favorites.some((f) => isTeam(f, triCode, league)),
+      favorites.some((f) => isTeam(f, { triCode, league })),
     [favorites],
   );
 
   const toggleFavorite = useCallback(
     async (triCode: string, league: League) => {
       if (!token) return;
-      const wasFavorite = favorites.some((f) => isTeam(f, triCode, league));
-      const previous = favorites;
-      setFavorites(
-        wasFavorite
-          ? favorites.filter((f) => !isTeam(f, triCode, league))
-          : [...favorites, newFavorite(triCode, league)],
-      );
-      try {
-        const next = wasFavorite
-          ? await removeFavorite(token, triCode, league)
-          : await addFavorite(token, triCode, league);
-        setFavorites(next);
-        setTeamListRevision((revision) => revision + 1);
-      } catch (error) {
-        setFavorites(previous);
-        if (error instanceof ApiError && error.status === 409) {
-          throw new FavoriteTeamLimitError(
-            readFavoriteTeamLimit(error.body, league),
-          );
-        }
-        console.error('Failed to update favorite team:', error);
-        throw error;
-      }
+      const team = { triCode, league };
+      await saveToggle({ team, isFollowed: isFavorite(triCode, league) });
+      setTeamListRevision((revision) => revision + 1);
     },
-    [token, favorites],
+    [token, isFavorite, saveToggle],
   );
 
   const setTeamPushMuted = useCallback(
     async (triCode: string, league: League, muted: boolean) => {
       if (!token) return;
-      await saveFavoritesWithRollback({
-        previousFavorites: favorites,
-        optimisticFavorites: favorites.map((f) =>
-          isTeam(f, triCode, league) ? { ...f, pushMuted: muted } : f,
-        ),
-        save: () => setFavoritePushMuted(token, triCode, league, muted),
-        showFavorites: setFavorites,
-        failureDescription: 'update push mute',
-      });
+      await savePushMute({ team: { triCode, league }, muted });
     },
-    [token, favorites],
+    [token, savePushMute],
   );
 
   const updateTeamCategory = useCallback(
     async (triCode: string, league: League, category: FavoriteCategory) => {
       if (!token) return;
-      await saveFavoritesWithRollback({
-        previousFavorites: favorites,
-        optimisticFavorites: favorites.map((f) =>
-          isTeam(f, triCode, league) ? { ...f, ...category } : f,
-        ),
-        save: () =>
-          updateFavoriteTeamCategory(token, triCode, league, category),
-        showFavorites: setFavorites,
-        failureDescription: 'update favorite team category',
-      });
+      await saveCategory({ team: { triCode, league }, category });
     },
-    [token, favorites],
+    [token, saveCategory],
   );
 
   const setTeamPrimary = useCallback(
     async (triCode: string, league: League, isPrimary: boolean) => {
       if (!token) return;
-      await saveFavoritesWithRollback({
-        previousFavorites: favorites,
-        optimisticFavorites: withPrimaryTeam(
-          favorites,
-          league,
-          triCode,
-          isPrimary,
-        ),
-        save: () =>
-          isPrimary
-            ? setPrimaryTeam(token, triCode, league)
-            : clearPrimaryTeam(token, triCode, league),
-        showFavorites: setFavorites,
-        failureDescription: 'update primary team',
-      });
+      await savePrimary({ team: { triCode, league }, isPrimary });
     },
-    [token, favorites],
+    [token, savePrimary],
   );
 
   const dismissTrimNotice = useCallback(
     async (league: League) => {
       if (!token) return;
-      const previous = trimNotices;
-      setTrimNotices(previous.filter((notice) => notice.league !== league));
-      try {
-        setTrimNotices(await dismissTrimNoticeRequest(token, league));
-      } catch (error) {
-        // A 404 means it was already dismissed, from another device.
-        if (error instanceof ApiError && error.status === 404) return;
-        console.error('Failed to dismiss trim notice:', error);
-        setTrimNotices(previous);
-        throw error;
-      }
+      await saveTrimNotice(league);
     },
-    [token, trimNotices],
+    [token, saveTrimNotice],
   );
 
   const value = useMemo<FavoriteTeamsState>(
     () => ({
       isSignedIn: token !== null,
       favorites,
-      hasLoadedFavorites: token !== null && favoritesLoadedFor === token,
+      hasLoadedFavorites,
       teamListRevision,
       trimNotices,
       dismissTrimNotice,
@@ -262,7 +352,7 @@ export function FavoriteTeamsProvider({ children }: { children: ReactNode }) {
     [
       token,
       favorites,
-      favoritesLoadedFor,
+      hasLoadedFavorites,
       teamListRevision,
       trimNotices,
       dismissTrimNotice,
